@@ -84,7 +84,9 @@ fido*)		 targ_archs=bfd_m68k_arch ;;
 hppa*)		 targ_archs=bfd_hppa_arch ;;
 i[3-7]86)	 targ_archs=bfd_i386_arch ;;
 i370)		 targ_archs=bfd_i370_arch ;;
-lm32)	         targ_archs=bfd_lm32_arch ;;
+k1om)		 targ_archs=bfd_i386_arch ;;
+l1om)		 targ_archs=bfd_i386_arch ;;
+lm32)		 targ_archs=bfd_lm32_arch ;;
 m6811*|m68hc11*) targ_archs="bfd_m68hc11_arch bfd_m68hc12_arch" ;;
 m6812*|m68hc12*) targ_archs="bfd_m68hc12_arch bfd_m68hc11_arch" ;;
 m68*)		 targ_archs=bfd_m68k_arch ;;
@@ -469,6 +471,16 @@ case "${targ}" in
     targ_selvecs="bfd_elf64_x86_64_sol2_vec bfd_elf64_l1om_vec bfd_elf64_k1om_vec i386coff_vec"
     want64=true
     ;;
+  k1om-*-solaris2*)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="bfd_elf32_i386_sol2_vec bfd_elf64_x86_64_sol2_vec bfd_elf64_l1om_vec i386coff_vec"
+    want64=true
+    ;;
+  l1om-*-solaris2*)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="bfd_elf32_i386_sol2_vec bfd_elf64_x86_64_sol2_vec bfd_elf64_k1om_vec i386coff_vec"
+    want64=true
+    ;;
 #endif
   i[3-7]86-*-kaos*)
     targ_defvec=bfd_elf32_i386_vec
@@ -609,7 +621,79 @@ case "${targ}" in
     ;;
   x86_64-*-mingw* | x86_64-*-pe | x86_64-*-pep)
     targ_defvec=x86_64pe_vec
-    targ_selvecs="x86_64pe_vec x86_64pei_vec bfd_elf64_x86_64_vec bfd_elf64_l1om_vec bfd_elf64_k1om_vec i386pe_vec i386pei_vec bfd_elf32_i386_vec"
+    targ_selvecs="x86_64pei_vec bfd_elf64_x86_64_vec bfd_elf64_l1om_vec bfd_elf64_k1om_vec i386pe_vec i386pei_vec bfd_elf32_i386_vec"
+    want64=true
+    targ_underscore=no
+    ;;
+  k1om-*-dicos*)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf64_l1om_vec"
+    want64=true
+    ;;
+  k1om-*-elf*)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf64_l1om_vec i386coff_vec"
+    want64=true
+    ;;
+  k1om-*-dragonfly*)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf64_l1om_vec"
+    want64=true
+    ;;
+  k1om-*-freebsd* | k1om-*-kfreebsd*-gnu)
+    targ_defvec=bfd_elf64_k1om_freebsd_vec
+    targ_selvecs="bfd_elf64_x86_64_freebsd_vec bfd_elf32_i386_freebsd_vec i386coff_vec i386pei_vec x86_64pei_vec bfd_elf32_i386_vec bfd_elf64_x86_64_vec bfd_elf64_l1om_vec bfd_elf64_l1om_freebsd_vec bfd_elf64_k1om_vec"
+    want64=true
+    ;;
+  k1om-*-netbsd* | k1om-*-openbsd*)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec i386netbsd_vec i386coff_vec i386pei_vec x86_64pei_vec bfd_elf64_l1om_vec"
+    want64=true
+    ;;
+  k1om-*-linux-*)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf32_x86_64_vec i386linux_vec i386pei_vec x86_64pei_vec bfd_elf64_l1om_vec"
+    want64=true
+    ;;
+  k1om-*-mingw* | k1om-*-pe | k1om-*-pep)
+    targ_defvec=bfd_elf64_k1om_vec
+    targ_selvecs="x86_64pe_vec x86_64pei_vec bfd_elf64_x86_64_vec bfd_elf64_l1om_vec i386pe_vec i386pei_vec bfd_elf32_i386_vec"
+    want64=true
+    targ_underscore=no
+    ;;
+  l1om-*-dicos*)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf64_k1om_vec"
+    want64=true
+    ;;
+  l1om-*-elf*)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf64_k1om_vec i386coff_vec"
+    want64=true
+    ;;
+  l1om-*-dragonfly*)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf64_k1om_vec"
+    want64=true
+    ;;
+  l1om-*-freebsd* | l1om-*-kfreebsd*-gnu)
+    targ_defvec=bfd_elf64_l1om_freebsd_vec
+    targ_selvecs="bfd_elf64_x86_64_freebsd_vec bfd_elf32_i386_freebsd_vec i386coff_vec i386pei_vec x86_64pei_vec bfd_elf32_i386_vec bfd_elf64_x86_64_vec bfd_elf64_l1om_vec bfd_elf64_k1om_vec bfd_elf64_k1om_freebsd_vec"
+    want64=true
+    ;;
+  l1om-*-netbsd* | l1om-*-openbsd*)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec i386netbsd_vec i386coff_vec i386pei_vec x86_64pei_vec bfd_elf64_k1om_vec"
+    want64=true
+    ;;
+  l1om-*-linux-*)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="bfd_elf64_x86_64_vec bfd_elf32_i386_vec bfd_elf32_x86_64_vec i386linux_vec i386pei_vec x86_64pei_vec bfd_elf64_k1om_vec"
+    want64=true
+    ;;
+  l1om-*-mingw* | l1om-*-pe | l1om-*-pep)
+    targ_defvec=bfd_elf64_l1om_vec
+    targ_selvecs="x86_64pe_vec x86_64pei_vec bfd_elf64_x86_64_vec bfd_elf64_k1om_vec i386pe_vec i386pei_vec bfd_elf32_i386_vec"
     want64=true
     targ_underscore=no
     ;;
