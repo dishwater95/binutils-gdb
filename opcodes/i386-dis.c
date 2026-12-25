@@ -94,11 +94,13 @@ static void OP_EX_VexW (int, int);
 static void OP_EX_VexImmW (int, int);
 static void OP_XMM_Vex (int, int);
 static void OP_XMM_VexW (int, int);
+static void OP_Rounding (int, int);
 static void OP_REG_VexI4 (int, int);
 static void PCLMUL_Fixup (int, int);
 static void VEXI4_Fixup (int, int);
 static void VZERO_Fixup (int, int);
 static void VCMP_Fixup (int, int);
+static void VPCMP_Fixup (int, int);
 static void OP_0f07 (int, int);
 static void OP_Monitor (int, int);
 static void OP_Mwait (int, int);
@@ -122,6 +124,15 @@ static void OP_Vex_2src_2 (int, int);
 
 static void MOVBE_Fixup (int, int);
 
+static void OP_Mask (int, int);
+
+static void OP_L1OM_E (int, int);
+static void OP_L1OM_R (int, int);
+static void OP_L1OM_G (int, int);
+static void OP_L1OM_I (int, int);
+static void OP_L1OM_M (int, int);
+static void OP_L1OM_Reg (int, int);
+
 struct dis_private {
   /* Points to first byte not fetched.  */
   bfd_byte *max_fetched;
@@ -143,7 +154,7 @@ enum address_mode address_mode;
 /* Flags for the prefixes for the current instruction.  See below.  */
 static int prefixes;
 
-/* REX prefix the current instruction.  See below.  */
+/* Effective REX prefix for the current instruction.  See below.  */
 static int rex;
 /* Bits of REX we've already used.  */
 static int rex_used;
@@ -252,6 +263,7 @@ fetch_data (struct disassemble_info *info, bfd_byte *addr)
 #define Gm { OP_G, m_mode }
 #define Gw { OP_G, w_mode }
 #define Rd { OP_R, d_mode }
+#define Rdq { OP_R, dq_mode }
 #define Rm { OP_R, m_mode }
 #define Ib { OP_I, b_mode }
 #define sIb { OP_sI, b_mode }	/* sign extened byte */
@@ -366,6 +378,36 @@ fetch_data (struct disassemble_info *info, bfd_byte *addr)
 #define EXymmq { OP_EX, ymmq_mode }
 #define EXVexWdq { OP_EX, vex_w_dq_mode }
 #define EXVexWdqScalar { OP_EX, vex_scalar_w_dq_mode }
+#define EXxEVexWpX { OP_EX, evex_w_fp_mode }
+#define EXxEVexWpXR { OP_EX, evex_w_fp_rounding_mode }
+#define EXxEVexWdq { OP_EX, evex_w_dq_mode }
+#define EXxEVexWdqR { OP_EX, evex_w_dq_rounding_mode }
+#define EXxEVexW { OP_EX, evex_w_mode }
+#define EXxEVexWR { OP_EX, evex_w_rounding_mode }
+#define EXxEVexR { OP_Rounding, evex_rounding_mode }
+#define EXxEVexS { OP_Rounding, evex_sae_mode }
+#define EXxEVexBcstOnlyHalfW { OP_EX, evex_bcstonly_half_w_mode }
+#define EXxEVexBcstOnly2W { OP_EX, evex_bcstonly2_w_mode }
+#define EXxEVexBcstOnly2WR { OP_EX, evex_bcstonly2_w_rounding_mode }
+#define EXxEVexUpNoBcstWpX { OP_EX, evex_up_nobcst_w_fp_mode }
+#define EXxEVexUpNoBcstWdq { OP_EX, evex_up_nobcst_w_dq_mode }
+#define XMEVexDownWpX { OP_XMM, evex_down_w_fp_mode }
+#define XMEVexDownWdq { OP_XMM, evex_down_w_dq_mode }
+#define XMEVexUpWpX { OP_XMM, evex_up_w_fp_mode }
+#define XMEVexUpWdq { OP_XMM, evex_up_w_dq_mode }
+#define MEVexDownWpX { OP_M, evex_down_w_fp_mode }
+#define MEVexDownWdq { OP_M, evex_down_w_dq_mode }
+#define MEVexUpWpX { OP_M, evex_up_w_fp_mode }
+#define MEVexUpWdq { OP_M, evex_up_w_dq_mode }
+#define MEVexDownNoBcstWpX { OP_M, evex_down_nobcst_w_fp_mode }
+#define MEVexDownNoBcstWdq { OP_M, evex_down_nobcst_w_dq_mode }
+#define MEVexUpBcstX4WpX { OP_M, evex_up_bcstx4_w_fp_mode }
+#define MEVexUpBcstX4Wdq { OP_M, evex_up_bcstx4_w_dq_mode }
+#define MEVexDownVSIBWpX { OP_M, evex_down_vsib_w_fp_mode }
+#define MEVexDownVSIBWdq { OP_M, evex_down_vsib_w_dq_mode }
+#define MEVexUpVSIBWpX { OP_M, evex_up_vsib_w_fp_mode }
+#define MEVexUpVSIBWdq { OP_M, evex_up_vsib_w_dq_mode }
+#define MEVexPFVSIBWpX { OP_M, evex_pf_vsib_w_fp_mode }
 #define MS { OP_MS, v_mode }
 #define XS { OP_XS, v_mode }
 #define EMCq { OP_EMC, q_mode }
@@ -378,6 +420,7 @@ fetch_data (struct disassemble_info *info, bfd_byte *addr)
 #define Vex_2src_2 { OP_Vex_2src_2, 0 }
 
 #define Vex { OP_VEX, vex_mode }
+#define VexMask { OP_VEX, vex_mask_mode }
 #define VexScalar { OP_VEX, vex_scalar_mode }
 #define VexGatherQ { OP_VEX, vex_vsib_q_w_dq_mode }
 #define Vex128 { OP_VEX, vex128_mode }
@@ -401,6 +444,7 @@ fetch_data (struct disassemble_info *info, bfd_byte *addr)
 #define PCLMUL { PCLMUL_Fixup, 0 }
 #define VZERO { VZERO_Fixup, 0 }
 #define VCMP { VCMP_Fixup, 0 }
+#define VPCMP { VPCMP_Fixup, 0 }
 
 #define MVexVSIBDWpX { OP_M, vex_vsib_d_w_dq_mode }
 #define MVexVSIBQWpX { OP_M, vex_vsib_q_w_dq_mode }
@@ -425,6 +469,65 @@ fetch_data (struct disassemble_info *info, bfd_byte *addr)
 
 #define cond_jump_flag { NULL, cond_jump_mode }
 #define loop_jcxz_flag { NULL, loop_jcxz_mode }
+
+#define MaskR { OP_R, mask_mode }
+#define MaskG { OP_G, mask_mode }
+#define MaskVex128 { OP_VEX, mask_mode }
+#define MaskVexZMM { OP_VEX, mask_zmm_mode }
+#define MVec { OP_M, vec_mem_mode }
+#define XMask { OP_Mask, mask_mode }
+
+#define L1OMMaskR { OP_L1OM_R, mask_mode }
+#define L1OMMaskG { OP_L1OM_G, mask_mode }
+#define L1OMGv { OP_L1OM_G, v_mode }
+#define L1OMRv { OP_L1OM_R, v_mode }
+#define L1OMMb { OP_L1OM_M, b_mode }
+#define L1OMMd { OP_L1OM_M, d_mode }
+#define L1OMImm5 { OP_L1OM_I, imm5_mode }
+
+#define L1OMVecENormFP { OP_L1OM_E, vec_norm_fp_mode }
+#define L1OMVecENormFP32 { OP_L1OM_E, vec_norm_fp32_mode }
+#define L1OMVecENormFP64 { OP_L1OM_E, vec_norm_fp64_mode }
+#define L1OMVecENormInt32 { OP_L1OM_E, vec_norm_int32_mode }
+#define L1OMVecENormInt64 { OP_L1OM_E, vec_norm_int64_mode }
+#define L1OMVecEShuf { OP_L1OM_E, vec_shuf_mode }
+#define L1OMVecM { OP_L1OM_M, vec_mem_mode }
+#define L1OMVecMLoad { OP_L1OM_M, vec_load_mode }
+#define L1OMVecMStore { OP_L1OM_M, vec_store_mode }
+#define L1OMVecMStoreBMSK { OP_L1OM_M, vec_storebmsk_mode }
+#define L1OMVecDest { OP_L1OM_Reg, vec_dest_mode }
+#define L1OMVecStore { OP_L1OM_Reg, vec_store_mode }
+#define L1OMVecStoreBMSK { OP_L1OM_Reg, vec_storebmsk_mode }
+#define L1OMVecMid { OP_L1OM_Reg, vec_mid_mode }
+#define L1OMElmtMLoad { OP_L1OM_M, vec_elmt_load_mode }
+#define L1OMElmtMStore { OP_L1OM_M, vec_elmt_store_mode }
+#define L1OMMaskMid { OP_L1OM_Reg, mask_mid_mode }
+#define L1OMMaskDest { OP_L1OM_Reg, mask_dest_mode }
+#define L1OMI2Cmpbmsk { OP_L1OM_I, imm2_cmpbmsk_mode }
+#define L1OMI2CvtFloat { OP_L1OM_I, imm2_cvt_float_mode }
+#define L1OMI2CvtInf { OP_L1OM_I, imm2_cvt_inf_mode }
+#define L1OMI2Scalar { OP_L1OM_I, imm2_scalar_mode }
+#define L1OMI2Store { OP_L1OM_I, imm2_store_mode }
+#define L1OMI3Cmp { OP_L1OM_I, imm3_cmp_mode }
+#define L1OMI3Cmpbmsk { OP_L1OM_I, imm3_cmpbmsk_mode }
+#define L1OMI3Cvt { OP_L1OM_I, imm3_cvt_mode }
+#define L1OMI3Expadj { OP_L1OM_I, imm3_expadj_mode }
+#define L1OMI3Scalar { OP_L1OM_I, imm3_scalar_mode }
+#define L1OMI5Low { OP_L1OM_I, imm5_low_mode }
+#define L1OMI5High { OP_L1OM_I, imm5_high_mode }
+#define L1OMI6Rot { OP_L1OM_I, imm6_rot_mode }
+#define L1OMI8Low { OP_L1OM_I, imm8_low_mode }
+#define L1OMI8High { OP_L1OM_I, imm8_high_mode }
+#define L1OMI8P32 { OP_L1OM_I, imm8_perm32_mode }
+#define L1OMI8P128 { OP_L1OM_I, imm8_perm128_mode }
+#define L1OMI16Rot { OP_L1OM_I, imm16_rot_mode }
+#define L1OMI21 { OP_L1OM_I, imm21_mode }
+
+#define L1OMVecMGather { OP_L1OM_M, vec_gather_mode }
+#define L1OMVecMGatherPF { OP_L1OM_M, vec_gather_prefetch_mode }
+#define L1OMVecMScatter { OP_L1OM_M, vec_scatter_mode }
+#define L1OMVecMScatterPF { OP_L1OM_M, vec_scatter_prefetch_mode }
+#define L1OMVecScatter { OP_L1OM_Reg, vec_scatter_mode }
 
 /* bits in sizeflag */
 #define SUFFIX_ALWAYS 4
@@ -504,12 +607,72 @@ enum
   dqd_mode,
   /* normal vex mode */
   vex_mode,
+  /* vex mode with mask appended.  */
+  vex_mask_mode,
   /* 128bit vex mode */
   vex128_mode,
   /* 256bit vex mode */
   vex256_mode,
   /* operand size depends on the VEX.W bit.  */
   vex_w_dq_mode,
+  /* 64-byte ZMM float/double operand, depending on the EVEX.W bit.  */
+  evex_w_fp_mode,
+  /* Similar to evex_w_fp_mode, with static rounding.  */
+  evex_w_fp_rounding_mode,
+  /* 64-byte ZMM dword/qword operand, depending on the EVEX.W bit.  */
+  evex_w_dq_mode,
+  /* Similar to evex_w_dq_mode, with static rounding.  */
+  evex_w_dq_rounding_mode,
+  /* 64-byte ZMM float/double down operand, depending on the EVEX.W
+     bit, element level.  */
+  evex_down_w_fp_mode,
+  /* 64-byte ZMM dword/qword down operand, depending on the EVEX.W
+     bit, element level.  */
+  evex_down_w_dq_mode,
+  /* 64-byte ZMM float/double up operand, depending on the EVEX.W
+     bit, element level.  */
+  evex_up_w_fp_mode,
+  /* 64-byte ZMM dword/qword up operand, depending on the EVEX.W
+     bit, element level.  */
+  evex_up_w_dq_mode,
+  /* Similar to evex_down_w_fp_mode, without broadcast.  */
+  evex_down_nobcst_w_fp_mode,
+  /* Similar to evex_down_w_dq_mode, without broadcast.  */
+  evex_down_nobcst_w_dq_mode,
+  /* Similar to evex_up_w_fp_mode, without broadcast.  */
+  evex_up_nobcst_w_fp_mode,
+  /* Similar to evex_up_w_dq_mode, without broadcast.  */
+  evex_up_nobcst_w_dq_mode,
+  /* Similar to evex_up_w_fp_mode, with broadcast x 4.  */
+  evex_up_bcstx4_w_fp_mode,
+  /* Similar to evex_up_w_dq_mode, with broadcast x 4.  */
+  evex_up_bcstx4_w_dq_mode,
+  /* Similar to evex_down_w_fp_mode, with VSIB.  */
+  evex_down_vsib_w_fp_mode,
+  /* Similar to evex_down_w_dq_mode, with VSIB.  */
+  evex_down_vsib_w_dq_mode,
+  /* Similar to evex_up_w_fp_mode, with VSIB.  */
+  evex_up_vsib_w_fp_mode,
+  /* Similar to evex_up_w_dq_mode, with VSIB.  */
+  evex_up_vsib_w_dq_mode,
+  /* 64-byte ZMM float/double prefetch operand, depending on the EVEX.W
+     bit, with VSIB.  */
+  evex_pf_vsib_w_fp_mode,
+  /* 64-byte ZMM operand, no rounding, no swizzle.  */
+  evex_w_mode,
+  /* Similar to evex_w_mode, with static rounding.  */
+  evex_w_rounding_mode,
+  /* Similar to evex_w_mode, with broadcast only and half the size.  */
+  evex_bcstonly_half_w_mode,
+  /* Similar to evex_w_mode, with broadcast only and without the second
+     broadcast.  */
+  evex_bcstonly2_w_mode,
+  /* Similar to evex_bcstonly2_w_mode, with static rounding.  */
+  evex_bcstonly2_w_rounding_mode,
+  /* Static rounding.  */
+  evex_rounding_mode,
+  /* Supress all exceptions.  */
+  evex_sae_mode,
 
   /* Similar to vex_w_dq_mode, with VSIB dword indices.  */
   vex_vsib_d_w_dq_mode,
@@ -530,6 +693,92 @@ enum
   vex_scalar_mode,
   /* like vex_w_dq_mode, ignore vector length.  */
   vex_scalar_w_dq_mode,
+
+  /* Mask register operand.  */
+  mask_mode,
+  /* Mask register operand with 64-byte ZMM operand.  */
+  mask_zmm_mode,
+  /* Mask register middle operand.  */
+  mask_mid_mode,
+  /* Mask register dest operand.  */
+  mask_dest_mode,
+  /* Vector memory operand.  */
+  vec_mem_mode,
+  /* Vector shuffle operand.  */
+  vec_shuf_mode,
+  /* Normal 32/64bit fp vector operand.  */
+  vec_norm_fp_mode,
+  /* Normal 32bit fp vector operand.  */
+  vec_norm_fp32_mode,
+  /* Normal 64bit fp vector operand.  */
+  vec_norm_fp64_mode,
+  /* Normal 32bit int vector operand.  */
+  vec_norm_int32_mode,
+  /* Normal 64bit int vector operand.  */
+  vec_norm_int64_mode,
+  /* Vector register dest operand.  */
+  vec_dest_mode,
+  /* Vector memory load operand.  */
+  vec_load_mode,
+  /* Vector memory store operand.  */
+  vec_store_mode,
+  /* Vector memory store byte mask operand.  */
+  vec_storebmsk_mode,
+  /* Vector register middle operand.  */
+  vec_mid_mode,
+  /* Vector element memory load operand.  */
+  vec_elmt_load_mode,
+  /* Vector element memory store operand.  */
+  vec_elmt_store_mode,
+  /* Compare 2bit immediate operand.  */
+  imm2_cmpbmsk_mode,
+  /* Convert float 2bit immediate operand.  */
+  imm2_cvt_float_mode,
+  /* Convert inf 2bit immediate operand.  */
+  imm2_cvt_inf_mode,
+  /* Scalar 2bit immediate operand.  */
+  imm2_scalar_mode,
+  /* Store 2bit immediate operand.  */
+  imm2_store_mode,
+  /* Compare 3bit immediate operand.  */
+  imm3_cmp_mode,
+  /* Compare byte mask 3bit immediate operand.  */
+  imm3_cmpbmsk_mode,
+  /* Convert 3bit immediate operand.  */
+  imm3_cvt_mode,
+  /* Vector exp adj 3bit immediate operand.  */
+  imm3_expadj_mode,
+  /* Scalar 3bit immediate operand.  */
+  imm3_scalar_mode,
+  /* 5bit immediate operand.  */
+  imm5_mode,
+  /* Low 5bit immediate operand.  */
+  imm5_low_mode,
+  /* High 5bit immediate operand.  */
+  imm5_high_mode,
+  /* Rotation 6bit immediate operand.  */
+  imm6_rot_mode,
+  /* Low 8bit immediate operand.  */
+  imm8_low_mode,
+  /* High 8bit immediate operand.  */
+  imm8_high_mode,
+  /* 32bit permutation 8bit immediate operand.  */
+  imm8_perm32_mode,
+  /* 128bit permutation 8bit immediate operand.  */
+  imm8_perm128_mode,
+  /* Rotation 16bit immediate operand.  */
+  imm16_rot_mode,
+  /* 21bit immediate operand.  */
+  imm21_mode,
+
+  /* Vector gather operand.  */
+  vec_gather_mode,
+  /* Vector gather pretech operand.  */
+  vec_gather_prefetch_mode,
+  /* Vector scatter operand.  */
+  vec_scatter_mode,
+  /* Vector scatter pretech operand.  */
+  vec_scatter_prefetch_mode,
 
   es_reg,
   cs_reg,
@@ -591,7 +840,10 @@ enum
   USE_VEX_C4_TABLE,
   USE_VEX_C5_TABLE,
   USE_VEX_LEN_TABLE,
-  USE_VEX_W_TABLE
+  USE_VEX_W_TABLE,
+  USE_EVEX_EH_TABLE,
+  USE_62_TABLE,
+  USE_L1OM_D6_TABLE
 };
 
 #define FLOAT			NULL, { { NULL, FLOATCODE } }
@@ -608,6 +860,7 @@ enum
 #define VEX_C5_TABLE(I)		DIS386 (USE_VEX_C5_TABLE, (I))
 #define VEX_LEN_TABLE(I)	DIS386 (USE_VEX_LEN_TABLE, (I))
 #define VEX_W_TABLE(I)		DIS386 (USE_VEX_W_TABLE, (I))
+#define EVEX_EH_TABLE(I)	DIS386 (USE_EVEX_EH_TABLE, (I))
 
 enum
 {
@@ -639,6 +892,7 @@ enum
   REG_0FAE,
   REG_0FBA,
   REG_0FC7,
+  REG_VEX_0F18,
   REG_VEX_0F71,
   REG_VEX_0F72,
   REG_VEX_0F73,
@@ -647,7 +901,14 @@ enum
   REG_XOP_LWPCB,
   REG_XOP_LWP,
   REG_XOP_TBM_01,
-  REG_XOP_TBM_02
+  REG_XOP_TBM_02,
+  REG_EVEX_0F18,
+  REG_EVEX_0F72,
+  REG_EVEX_0FAE,
+  REG_EVEX_0F38C6,
+  REG_L1OM_62DF,
+  REG_L1OM_62EB,
+  REG_L1OM_D604
 };
 
 enum
@@ -713,6 +974,14 @@ enum
   MOD_VEX_0F13,
   MOD_VEX_0F16_PREFIX_0,
   MOD_VEX_0F17,
+  MOD_VEX_0F18_REG_0,
+  MOD_VEX_0F18_REG_1,
+  MOD_VEX_0F18_REG_2,
+  MOD_VEX_0F18_REG_3,
+  MOD_VEX_0F18_REG_4,
+  MOD_VEX_0F18_REG_5,
+  MOD_VEX_0F18_REG_6,
+  MOD_VEX_0F18_REG_7,
   MOD_VEX_0F2B,
   MOD_VEX_0F50,
   MOD_VEX_0F71_REG_2,
@@ -727,6 +996,8 @@ enum
   MOD_VEX_0F73_REG_7,
   MOD_VEX_0FAE_REG_2,
   MOD_VEX_0FAE_REG_3,
+  MOD_VEX_0FAE_REG_6,
+  MOD_VEX_0FAE_REG_7,
   MOD_VEX_0FD7_PREFIX_2,
   MOD_VEX_0FE7_PREFIX_2,
   MOD_VEX_0FF0_PREFIX_3,
@@ -739,6 +1010,22 @@ enum
   MOD_VEX_0F385A_PREFIX_2,
   MOD_VEX_0F388C_PREFIX_2,
   MOD_VEX_0F388E_PREFIX_2,
+  MOD_EVEX_0F18_REG_0,
+  MOD_EVEX_0F18_REG_1,
+  MOD_EVEX_0F18_REG_2,
+  MOD_EVEX_0F18_REG_3,
+  MOD_EVEX_0F18_REG_4,
+  MOD_EVEX_0F18_REG_5,
+  MOD_EVEX_0F18_REG_6,
+  MOD_EVEX_0F18_REG_7,
+  MOD_EVEX_0FAE_REG_7,
+  MOD_EVEX_0F38C6_REG_0,
+  MOD_EVEX_0F38C6_REG_1,
+  MOD_EVEX_0F38C6_REG_2,
+  MOD_EVEX_0F38C6_REG_4,
+  MOD_EVEX_0F38C6_REG_5,
+  MOD_EVEX_0F38C6_REG_6,
+  MOD_L1OM_D604_REG_0
 };
 
 enum
@@ -875,15 +1162,34 @@ enum
   PREFIX_0F3A62,
   PREFIX_0F3A63,
   PREFIX_0F3ADF,
+  PREFIX_VEX_74,
+  PREFIX_VEX_75,
   PREFIX_VEX_0F10,
   PREFIX_VEX_0F11,
   PREFIX_VEX_0F12,
   PREFIX_VEX_0F16,
+  PREFIX_VEX_0F18_R_0_M_0,
+  PREFIX_VEX_0F18_R_1_M_0,
+  PREFIX_VEX_0F18_R_2_M_0,
+  PREFIX_VEX_0F18_R_3_M_0,
+  PREFIX_VEX_0F18_R_4_M_0,
+  PREFIX_VEX_0F18_R_5_M_0,
+  PREFIX_VEX_0F18_R_6_M_0,
+  PREFIX_VEX_0F18_R_7_M_0,
   PREFIX_VEX_0F2A,
   PREFIX_VEX_0F2C,
   PREFIX_VEX_0F2D,
   PREFIX_VEX_0F2E,
   PREFIX_VEX_0F2F,
+  PREFIX_VEX_0F41,
+  PREFIX_VEX_0F42,
+  PREFIX_VEX_0F43,
+  PREFIX_VEX_0F44,
+  PREFIX_VEX_0F45,
+  PREFIX_VEX_0F46,
+  PREFIX_VEX_0F47,
+  PREFIX_VEX_0F48,
+  PREFIX_VEX_0F49,
   PREFIX_VEX_0F51,
   PREFIX_VEX_0F52,
   PREFIX_VEX_0F53,
@@ -930,6 +1236,19 @@ enum
   PREFIX_VEX_0F7D,
   PREFIX_VEX_0F7E,
   PREFIX_VEX_0F7F,
+  PREFIX_VEX_0F84,
+  PREFIX_VEX_0F85,
+  PREFIX_VEX_0F90,
+  PREFIX_VEX_0F92,
+  PREFIX_VEX_0F93,
+  PREFIX_VEX_0F95,
+  PREFIX_VEX_0F97,
+  PREFIX_VEX_0F98,
+  PREFIX_VEX_0FAE_V128_R_6_M_1,
+  PREFIX_VEX_0FAE_V128_R_7_M_0,
+  PREFIX_VEX_0FB8,
+  PREFIX_VEX_0FBC,
+  PREFIX_VEX_0FBD,
   PREFIX_VEX_0FC2,
   PREFIX_VEX_0FC4,
   PREFIX_VEX_0FC5,
@@ -1086,6 +1405,8 @@ enum
   PREFIX_VEX_0F38DD,
   PREFIX_VEX_0F38DE,
   PREFIX_VEX_0F38DF,
+  PREFIX_VEX_0F38F0,
+  PREFIX_VEX_0F38F1,
   PREFIX_VEX_0F38F2,
   PREFIX_VEX_0F38F3_REG_1,
   PREFIX_VEX_0F38F3_REG_2,
@@ -1119,6 +1440,7 @@ enum
   PREFIX_VEX_0F3A22,
   PREFIX_VEX_0F3A38,
   PREFIX_VEX_0F3A39,
+  PREFIX_VEX_0F3A3E,
   PREFIX_VEX_0F3A40,
   PREFIX_VEX_0F3A41,
   PREFIX_VEX_0F3A42,
@@ -1154,7 +1476,138 @@ enum
   PREFIX_VEX_0F3A7E,
   PREFIX_VEX_0F3A7F,
   PREFIX_VEX_0F3ADF,
-  PREFIX_VEX_0F3AF0
+  PREFIX_VEX_0F3AF0,
+  PREFIX_EVEX_0F18_R_0_M_0,
+  PREFIX_EVEX_0F18_R_1_M_0,
+  PREFIX_EVEX_0F18_R_2_M_0,
+  PREFIX_EVEX_0F18_R_3_M_0,
+  PREFIX_EVEX_0F18_R_4_M_0,
+  PREFIX_EVEX_0F18_R_5_M_0,
+  PREFIX_EVEX_0F18_R_6_M_0,
+  PREFIX_EVEX_0F18_R_7_M_0,
+  PREFIX_EVEX_0F28,
+  PREFIX_EVEX_0F29,
+  PREFIX_EVEX_0F58,
+  PREFIX_EVEX_0F59,
+  PREFIX_EVEX_0F5A,
+  PREFIX_EVEX_0F5C,
+  PREFIX_EVEX_0F66,
+  PREFIX_EVEX_0F6F,
+  PREFIX_EVEX_0F70,
+  PREFIX_EVEX_0F72_REG_2,
+  PREFIX_EVEX_0F72_REG_4,
+  PREFIX_EVEX_0F72_REG_6,
+  PREFIX_EVEX_0F76,
+  PREFIX_EVEX_0F7A,
+  PREFIX_EVEX_0F7F,
+  PREFIX_EVEX_0FAE_R_7_M_0,
+  PREFIX_EVEX_0FC2,
+  PREFIX_EVEX_0FDB,
+  PREFIX_EVEX_0FDF,
+  PREFIX_EVEX_0FE6,
+  PREFIX_EVEX_0FEB,
+  PREFIX_EVEX_0FEF,
+  PREFIX_EVEX_0FFA,
+  PREFIX_EVEX_0FFE,
+  PREFIX_EVEX_0F3818,
+  PREFIX_EVEX_0F3819,
+  PREFIX_EVEX_0F381A,
+  PREFIX_EVEX_0F381B,
+  PREFIX_EVEX_0F3827,
+  PREFIX_EVEX_0F3836,
+  PREFIX_EVEX_0F3839,
+  PREFIX_EVEX_0F383B,
+  PREFIX_EVEX_0F383D,
+  PREFIX_EVEX_0F383F,
+  PREFIX_EVEX_0F3840,
+  PREFIX_EVEX_0F3842,
+  PREFIX_EVEX_0F3845,
+  PREFIX_EVEX_0F3846,
+  PREFIX_EVEX_0F3847,
+  PREFIX_EVEX_0F3850,
+  PREFIX_EVEX_0F3851,
+  PREFIX_EVEX_0F3852,
+  PREFIX_EVEX_0F3853,
+  PREFIX_EVEX_0F3855,
+  PREFIX_EVEX_0F3858,
+  PREFIX_EVEX_0F3859,
+  PREFIX_EVEX_0F385A,
+  PREFIX_EVEX_0F385B,
+  PREFIX_EVEX_0F385C,
+  PREFIX_EVEX_0F385D,
+  PREFIX_EVEX_0F385E,
+  PREFIX_EVEX_0F385F,
+  PREFIX_EVEX_0F3864,
+  PREFIX_EVEX_0F3865,
+  PREFIX_EVEX_0F386C,
+  PREFIX_EVEX_0F386D,
+  PREFIX_EVEX_0F386E,
+  PREFIX_EVEX_0F386F,
+  PREFIX_EVEX_0F3874,
+  PREFIX_EVEX_0F3884,
+  PREFIX_EVEX_0F3886,
+  PREFIX_EVEX_0F3887,
+  PREFIX_EVEX_0F3890,
+  PREFIX_EVEX_0F3892,
+  PREFIX_EVEX_0F3898,
+  PREFIX_EVEX_0F389A,
+  PREFIX_EVEX_0F389C,
+  PREFIX_EVEX_0F389E,
+  PREFIX_EVEX_0F38A0,
+  PREFIX_EVEX_0F38A2,
+  PREFIX_EVEX_0F38A4,
+  PREFIX_EVEX_0F38A8,
+  PREFIX_EVEX_0F38AA,
+  PREFIX_EVEX_0F38AC,
+  PREFIX_EVEX_0F38AE,
+  PREFIX_EVEX_0F38B4,
+  PREFIX_EVEX_0F38B5,
+  PREFIX_EVEX_0F38B8,
+  PREFIX_EVEX_0F38BA,
+  PREFIX_EVEX_0F38BC,
+  PREFIX_EVEX_0F38BE,
+  PREFIX_EVEX_0F38C6_REG_0,
+  PREFIX_EVEX_0F38C6_REG_1,
+  PREFIX_EVEX_0F38C6_REG_2,
+  PREFIX_EVEX_0F38C6_REG_4,
+  PREFIX_EVEX_0F38C6_REG_5,
+  PREFIX_EVEX_0F38C6_REG_6,
+  PREFIX_EVEX_0F38C8,
+  PREFIX_EVEX_0F38C9,
+  PREFIX_EVEX_0F38CA,
+  PREFIX_EVEX_0F38CB,
+  PREFIX_EVEX_0F38CC,
+  PREFIX_EVEX_0F38CD,
+  PREFIX_EVEX_0F38D0,
+  PREFIX_EVEX_0F38D1,
+  PREFIX_EVEX_0F38D4,
+  PREFIX_EVEX_0F38D5,
+  PREFIX_EVEX_0F3A03,
+  PREFIX_EVEX_0F3A07,
+  PREFIX_EVEX_0F3A1E,
+  PREFIX_EVEX_0F3A1F,
+  PREFIX_EVEX_0F3A26,
+  PREFIX_EVEX_0F3A52,
+  PREFIX_EVEX_0F3ACA,
+  PREFIX_EVEX_0F3ACB,
+  PREFIX_EVEX_0F3AE6,
+  PREFIX_L1OM_D604,
+  PREFIX_L1OM_D610,
+  PREFIX_L1OM_D612,
+  PREFIX_L1OM_D613,
+  PREFIX_L1OM_D614,
+  PREFIX_L1OM_D616,
+  PREFIX_L1OM_D617,
+  PREFIX_L1OM_D690,
+  PREFIX_L1OM_D691,
+  PREFIX_L1OM_D692,
+  PREFIX_L1OM_D694,
+  PREFIX_L1OM_D695,
+  PREFIX_L1OM_D696,
+  PREFIX_L1OM_D6A4,
+  PREFIX_L1OM_D6A5,
+  PREFIX_L1OM_D6A6,
+  PREFIX_L1OM_D6A7
 };
 
 enum
@@ -1205,14 +1658,17 @@ enum
 
 enum
 {
-  VEX_0F = 0,
+  VEX = 0,
+  VEX_0F,
   VEX_0F38,
   VEX_0F3A
 };
 
 enum
 {
-  VEX_LEN_0F10_P_1 = 0,
+  VEX_LEN_74_P_0 = 0,
+  VEX_LEN_75_P_0,
+  VEX_LEN_0F10_P_1,
   VEX_LEN_0F10_P_3,
   VEX_LEN_0F11_P_1,
   VEX_LEN_0F11_P_3,
@@ -1224,6 +1680,14 @@ enum
   VEX_LEN_0F16_P_0_M_1,
   VEX_LEN_0F16_P_2,
   VEX_LEN_0F17_M_0,
+  VEX_LEN_0F18_R_0_M_0_P_0,
+  VEX_LEN_0F18_R_1_M_0_P_0,
+  VEX_LEN_0F18_R_2_M_0_P_0,
+  VEX_LEN_0F18_R_3_M_0_P_0,
+  VEX_LEN_0F18_R_4_M_0_P_0,
+  VEX_LEN_0F18_R_5_M_0_P_0,
+  VEX_LEN_0F18_R_6_M_0_P_0,
+  VEX_LEN_0F18_R_7_M_0_P_0,
   VEX_LEN_0F2A_P_1,
   VEX_LEN_0F2A_P_3,
   VEX_LEN_0F2C_P_1,
@@ -1234,6 +1698,15 @@ enum
   VEX_LEN_0F2E_P_2,
   VEX_LEN_0F2F_P_0,
   VEX_LEN_0F2F_P_2,
+  VEX_LEN_0F41_P_0,
+  VEX_LEN_0F42_P_0,
+  VEX_LEN_0F43_P_0,
+  VEX_LEN_0F44_P_0,
+  VEX_LEN_0F45_P_0,
+  VEX_LEN_0F46_P_0,
+  VEX_LEN_0F47_P_0,
+  VEX_LEN_0F48_P_0,
+  VEX_LEN_0F49_P_0,
   VEX_LEN_0F51_P_1,
   VEX_LEN_0F51_P_3,
   VEX_LEN_0F52_P_1,
@@ -1255,8 +1728,22 @@ enum
   VEX_LEN_0F6E_P_2,
   VEX_LEN_0F7E_P_1,
   VEX_LEN_0F7E_P_2,
+  VEX_LEN_0F84_P_0,
+  VEX_LEN_0F85_P_0,
+  VEX_LEN_0F90_P_0,
+  VEX_LEN_0F92_P_0,
+  VEX_LEN_0F93_P_0,
+  VEX_LEN_0F95_P_0,
+  VEX_LEN_0F97_P_0,
+  VEX_LEN_0F98_P_0,
   VEX_LEN_0FAE_R_2_M_0,
   VEX_LEN_0FAE_R_3_M_0,
+  VEX_LEN_0FAE_R_6_M_1,
+  VEX_LEN_0FAE_R_7_M_0,
+  VEX_LEN_0FB8_P_1,
+  VEX_LEN_0FBC_P_1,
+  VEX_LEN_0FBC_P_3,
+  VEX_LEN_0FBD_P_1,
   VEX_LEN_0FC2_P_1,
   VEX_LEN_0FC2_P_3,
   VEX_LEN_0FC4_P_2,
@@ -1274,6 +1761,9 @@ enum
   VEX_LEN_0F38DD_P_2,
   VEX_LEN_0F38DE_P_2,
   VEX_LEN_0F38DF_P_2,
+  VEX_LEN_0F38F0_P_1,
+  VEX_LEN_0F38F0_P_3,
+  VEX_LEN_0F38F1_P_3,
   VEX_LEN_0F38F2_P_0,
   VEX_LEN_0F38F3_R_1_P_0,
   VEX_LEN_0F38F3_R_2_P_0,
@@ -1302,6 +1792,7 @@ enum
   VEX_LEN_0F3A22_P_2,
   VEX_LEN_0F3A38_P_2,
   VEX_LEN_0F3A39_P_2,
+  VEX_LEN_0F3A3E_P_2,
   VEX_LEN_0F3A41_P_2,
   VEX_LEN_0F3A44_P_2,
   VEX_LEN_0F3A46_P_2,
@@ -1333,7 +1824,15 @@ enum
 
 enum
 {
-  VEX_W_0F10_P_0 = 0,
+  EVEX_EH_0F29_P_1_W1,
+  EVEX_EH_0F29_P_3_W0
+};
+
+enum
+{
+  VEX_W_74_P_0 = 0,
+  VEX_W_75_P_0,
+  VEX_W_0F10_P_0,
   VEX_W_0F10_P_1,
   VEX_W_0F10_P_2,
   VEX_W_0F10_P_3,
@@ -1361,6 +1860,15 @@ enum
   VEX_W_0F2E_P_2,
   VEX_W_0F2F_P_0,
   VEX_W_0F2F_P_2,
+  VEX_W_0F41_P_0,
+  VEX_W_0F42_P_0,
+  VEX_W_0F43_P_0,
+  VEX_W_0F44_P_0,
+  VEX_W_0F45_P_0,
+  VEX_W_0F46_P_0,
+  VEX_W_0F47_P_0,
+  VEX_W_0F48_P_0,
+  VEX_W_0F49_P_0,
   VEX_W_0F50_M_0,
   VEX_W_0F51_P_0,
   VEX_W_0F51_P_1,
@@ -1440,6 +1948,14 @@ enum
   VEX_W_0F7E_P_1,
   VEX_W_0F7F_P_1,
   VEX_W_0F7F_P_2,
+  VEX_W_0F84_P_0,
+  VEX_W_0F85_P_0,
+  VEX_W_0F90_P_0,
+  VEX_W_0F92_P_0,
+  VEX_W_0F93_P_0,
+  VEX_W_0F95_P_0,
+  VEX_W_0F97_P_0,
+  VEX_W_0F98_P_0,
   VEX_W_0FAE_R_2_M_0,
   VEX_W_0FAE_R_3_M_0,
   VEX_W_0FC2_P_0,
@@ -1587,6 +2103,7 @@ enum
   VEX_W_0F3A21_P_2,
   VEX_W_0F3A38_P_2,
   VEX_W_0F3A39_P_2,
+  VEX_W_0F3A3E_P_2,
   VEX_W_0F3A40_P_2,
   VEX_W_0F3A41_P_2,
   VEX_W_0F3A42_P_2,
@@ -1601,7 +2118,86 @@ enum
   VEX_W_0F3A61_P_2,
   VEX_W_0F3A62_P_2,
   VEX_W_0F3A63_P_2,
-  VEX_W_0F3ADF_P_2
+  VEX_W_0F3ADF_P_2,
+  EVEX_W_0F28_P_0,
+  EVEX_W_0F28_P_2,
+  EVEX_W_0F29_P_0,
+  EVEX_W_0F29_P_1,
+  EVEX_W_0F29_P_2,
+  EVEX_W_0F29_P_3,
+  EVEX_W_0F58_P_0,
+  EVEX_W_0F58_P_2,
+  EVEX_W_0F59_P_0,
+  EVEX_W_0F59_P_2,
+  EVEX_W_0F5A_P_0,
+  EVEX_W_0F5A_P_2,
+  EVEX_W_0F5C_P_0,
+  EVEX_W_0F5C_P_2,
+  EVEX_W_0F66_P_2,
+  EVEX_W_0F70_P_2,
+  EVEX_W_0F72_R_2_P_2,
+  EVEX_W_0F72_R_4_P_2,
+  EVEX_W_0F72_R_6_P_2,
+  EVEX_W_0F76_P_2,
+  EVEX_W_0F7A_P_1,
+  EVEX_W_0FC2_P_0,
+  EVEX_W_0FC2_P_2,
+  EVEX_W_0FE6_P_1,
+  EVEX_W_0FFA_P_2,
+  EVEX_W_0FFE_P_2,
+  EVEX_W_0F3818_P_2,
+  EVEX_W_0F3819_P_2,
+  EVEX_W_0F381A_P_2,
+  EVEX_W_0F381B_P_2,
+  EVEX_W_0F3827_P_2,
+  EVEX_W_0F3836_P_2,
+  EVEX_W_0F3839_P_2,
+  EVEX_W_0F383B_P_2,
+  EVEX_W_0F383D_P_2,
+  EVEX_W_0F383F_P_2,
+  EVEX_W_0F3840_P_2,
+  EVEX_W_0F3845_P_2,
+  EVEX_W_0F3846_P_2,
+  EVEX_W_0F3847_P_2,
+  EVEX_W_0F3851_P_2,
+  EVEX_W_0F3858_P_2,
+  EVEX_W_0F3859_P_2,
+  EVEX_W_0F385A_P_2,
+  EVEX_W_0F385B_P_2,
+  EVEX_W_0F385C_P_2,
+  EVEX_W_0F385D_P_2,
+  EVEX_W_0F385E_P_2,
+  EVEX_W_0F385F_P_2,
+  EVEX_W_0F386C_P_2,
+  EVEX_W_0F386E_P_2,
+  EVEX_W_0F386F_P_2,
+  EVEX_W_0F3874_P_2,
+  EVEX_W_0F3884_P_2,
+  EVEX_W_0F3886_P_2,
+  EVEX_W_0F3887_P_2,
+  EVEX_W_0F38A4_P_2,
+  EVEX_W_0F38B4_P_2,
+  EVEX_W_0F38B5_P_2,
+  EVEX_W_0F38C6_R_1_P_2,
+  EVEX_W_0F38C6_R_2_P_2,
+  EVEX_W_0F38C6_R_5_P_2,
+  EVEX_W_0F38C6_R_6_P_2,
+  EVEX_W_0F38C8_P_2,
+  EVEX_W_0F38C9_P_2,
+  EVEX_W_0F38CA_P_2,
+  EVEX_W_0F38CB_P_2,
+  EVEX_W_0F38CC_P_2,
+  EVEX_W_0F38CD_P_2,
+  EVEX_W_0F3A03_P_2,
+  EVEX_W_0F3A07_P_2,
+  EVEX_W_0F3A1E_P_2,
+  EVEX_W_0F3A1F_P_2,
+  EVEX_W_0F3ACA_P_0,
+  EVEX_W_0F3ACA_P_2,
+  EVEX_W_0F3ACA_P_3,
+  EVEX_W_0F3ACB_P_0,
+  EVEX_W_0F3ACB_P_2,
+  EVEX_W_0F3AE6_P_3,
 };
 
 typedef void (*op_rtn) (int bytemode, int sizeflag);
@@ -1644,7 +2240,7 @@ struct dis386 {
    'U' => print 'q' in 64bit mode and behave as 'Q' otherwise
    'V' => print 'q' in 64bit mode and behave as 'S' otherwise
    'W' => print 'b', 'w' or 'l' ('d' in Intel mode)
-   'X' => print 's', 'd' depending on data16 prefix (for XMM)
+   'X' => print 's', 'd' depending on data16 prefix (for XMM and L1OM)
    'Y' => 'q' if instruction has an REX 64bit overwrite prefix and
 	  suffix_always is true.
    'Z' => print 'q' in 64bit mode and behave as 'L' otherwise
@@ -1661,6 +2257,7 @@ struct dis386 {
    "LS" => print "abs" in 64bit mode and behave as 'S' otherwise
    "LV" => print "abs" for 64bit operand and behave as 'S' otherwise
    "LW" => print 'd', 'q' depending on the VEX.W bit
+   "LN" => print "32", "64" depending on the VEX.W bit
 
    Many of the above letters print nothing in Intel mode.  See "putop"
    for the details.
@@ -1910,7 +2507,7 @@ static const struct dis386 dis386[] = {
   { REG_TABLE (REG_D3) },
   { X86_64_TABLE (X86_64_D4) },
   { X86_64_TABLE (X86_64_D5) },
-  { Bad_Opcode },
+  { DIS386 (USE_L1OM_D6_TABLE, 0) },
   { "xlat",		{ DSBX } },
   /* d8 */
   { FLOAT },
@@ -2266,7 +2863,7 @@ static const unsigned char onebyte_has_modrm[256] = {
   /* a0 */ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, /* a0 */
   /* b0 */ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, /* b0 */
   /* c0 */ 1,1,0,0,1,1,1,1,0,0,0,0,0,0,0,0, /* c0 */
-  /* d0 */ 1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1, /* d0 */
+  /* d0 */ 1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1, /* d0 */
   /* e0 */ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, /* e0 */
   /* f0 */ 0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1  /* f0 */
   /*       -------------------------------        */
@@ -2336,11 +2933,37 @@ static struct
     int length;
     int prefix;
     int w;
+    int evex;
+    int r;
+    int v;
+    int eh;
+    int mask_register_specifier;
+    int swizzle;
   }
 vex;
 static unsigned char need_vex;
 static unsigned char need_vex_reg;
 static unsigned char vex_w_done;
+
+static struct
+  {
+    unsigned char swizzle;
+    unsigned char modrmext;
+    unsigned int imm;	/* L1OM 16bit or 32bit immediate.  */
+    int shift;
+  }
+l1om;
+
+/* Indicate if L1OM REX bits have been processed.  */
+static int L1OM_rex_done;
+
+enum opcode_62_map
+{
+  l1om_map,
+  evex_map
+};
+
+static enum opcode_62_map current_opcode_62_map;
 
 struct op
   {
@@ -2455,6 +3078,58 @@ static const char *att_names_ymm[] = {
   "%ymm4", "%ymm5", "%ymm6", "%ymm7",
   "%ymm8", "%ymm9", "%ymm10", "%ymm11",
   "%ymm12", "%ymm13", "%ymm14", "%ymm15"
+};
+
+static const char **names_zmm;
+static const char *intel_names_zmm[] = {
+  "zmm0", "zmm1", "zmm2", "zmm3",
+  "zmm4", "zmm5", "zmm6", "zmm7",
+  "zmm8", "zmm9", "zmm10", "zmm11",
+  "zmm12", "zmm13", "zmm14", "zmm15",
+  "zmm16", "zmm17", "zmm18", "zmm19",
+  "zmm20", "zmm21", "zmm22", "zmm23",
+  "zmm24", "zmm25", "zmm26", "zmm27",
+  "zmm28", "zmm29", "zmm30", "zmm31"
+};
+static const char *att_names_zmm[] = {
+  "%zmm0", "%zmm1", "%zmm2", "%zmm3",
+  "%zmm4", "%zmm5", "%zmm6", "%zmm7",
+  "%zmm8", "%zmm9", "%zmm10", "%zmm11",
+  "%zmm12", "%zmm13", "%zmm14", "%zmm15",
+  "%zmm16", "%zmm17", "%zmm18", "%zmm19",
+  "%zmm20", "%zmm21", "%zmm22", "%zmm23",
+  "%zmm24", "%zmm25", "%zmm26", "%zmm27",
+  "%zmm28", "%zmm29", "%zmm30", "%zmm31"
+};
+
+static const char **names_mask;
+static const char *intel_names_mask[] = {
+  "k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7"
+};
+static const char *att_names_mask[] = {
+  "%k0", "%k1", "%k2", "%k3", "%k4", "%k5", "%k6", "%k7"
+};
+
+static const char **names_mask_flag;
+static const char *intel_names_mask_flag[] = {
+  "", "{k1}", "{k2}", "{k3}", "{k4}", "{k5}", "{k6}", "{k7}"
+};
+static const char *att_names_mask_flag[] = {
+  "", "{%k1}", "{%k2}", "{%k3}", "{%k4}", "{%k5}", "{%k6}", "{%k7}"
+};
+
+static const char **names_L1OM_vec;
+static const char *intel_names_L1OM_vec[] = {
+  "v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7",
+  "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
+  "v16", "v17", "v18", "v19", "v20", "v21", "v22", "v23",
+  "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31"
+};
+static const char *att_names_L1OM_vec[] = {
+  "%v0", "%v1", "%v2", "%v3", "%v4", "%v5", "%v6", "%v7",
+  "%v8", "%v9", "%v10", "%v11", "%v12", "%v13", "%v14", "%v15",
+  "%v16", "%v17", "%v18", "%v19", "%v20", "%v21", "%v22", "%v23",
+  "%v24", "%v25", "%v26", "%v27", "%v28", "%v29", "%v30", "%v31"
 };
 
 static const struct dis386 reg_table[][8] = {
@@ -2739,6 +3414,17 @@ static const struct dis386 reg_table[][8] = {
     { MOD_TABLE (MOD_0FC7_REG_6) },
     { MOD_TABLE (MOD_0FC7_REG_7) },
   },
+  /* REG_VEX_0F18 */
+  {
+    { MOD_TABLE (MOD_VEX_0F18_REG_0) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_1) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_2) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_3) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_4) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_5) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_6) },
+    { MOD_TABLE (MOD_VEX_0F18_REG_7) },
+  },
   /* REG_VEX_0F71 */
   {
     { Bad_Opcode },
@@ -2776,6 +3462,10 @@ static const struct dis386 reg_table[][8] = {
     { Bad_Opcode },
     { MOD_TABLE (MOD_VEX_0FAE_REG_2) },
     { MOD_TABLE (MOD_VEX_0FAE_REG_3) },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { MOD_TABLE (MOD_VEX_0FAE_REG_6) },
+    { MOD_TABLE (MOD_VEX_0FAE_REG_7) },
   },
   /* REG_VEX_0F38F3 */
   {
@@ -2814,6 +3504,64 @@ static const struct dis386 reg_table[][8] = {
     { Bad_Opcode },
     { Bad_Opcode },
     { "blci",	{ { OP_LWP_E, 0 }, Ev } },
+  },
+  /* REG_EVEX_0F18 */
+  {
+    { MOD_TABLE (MOD_EVEX_0F18_REG_0) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_1) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_2) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_3) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_4) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_5) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_6) },
+    { MOD_TABLE (MOD_EVEX_0F18_REG_7) },
+  },
+  /* REG_EVEX_0F72 */
+  {
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_EVEX_0F72_REG_2) },
+    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_EVEX_0F72_REG_4) },
+    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_EVEX_0F72_REG_6) },
+  },
+  /* REG_EVEX_0FAE */
+  {
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { MOD_TABLE (MOD_EVEX_0FAE_REG_7) },
+  },
+  /* REG_EVEX_0F38C6 */
+  {
+    { MOD_TABLE (MOD_EVEX_0F38C6_REG_0) },
+    { MOD_TABLE (MOD_EVEX_0F38C6_REG_1) },
+    { MOD_TABLE (MOD_EVEX_0F38C6_REG_2) },
+    { Bad_Opcode },
+    { MOD_TABLE (MOD_EVEX_0F38C6_REG_4) },
+    { MOD_TABLE (MOD_EVEX_0F38C6_REG_5) },
+    { MOD_TABLE (MOD_EVEX_0F38C6_REG_6) },
+  },
+  /* REG_L1OM_62DF */
+  {
+    { "delay{S||S|}",	{ L1OMRv } },
+    { "spflt{S||S|}",	{ L1OMRv } },
+  },
+  /* REG_L1OM_62EB */
+  {
+    { "clevict1",	{ L1OMMb } },
+    { "clevict2",	{ L1OMMb } },
+    { "ldvxcsr",	{ L1OMMd } },
+    { "stvxcsr",	{ L1OMMd } },
+  },
+  /* REG_L1OM_D604 */
+  {
+    { MOD_TABLE (MOD_L1OM_D604_REG_0) },
   },
 };
 
@@ -3663,6 +4411,16 @@ static const struct dis386 prefix_table[][4] = {
     { "aeskeygenassist", { XM, EXx, Ib } },
   },
 
+  /* PREFIX_VEX_74 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_74_P_0) }
+  },
+
+  /* PREFIX_VEX_75 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_75_P_0) }
+  },
+
   /* PREFIX_VEX_0F10 */
   {
     { VEX_W_TABLE (VEX_W_0F10_P_0) },
@@ -3692,6 +4450,46 @@ static const struct dis386 prefix_table[][4] = {
     { MOD_TABLE (MOD_VEX_0F16_PREFIX_0) },
     { VEX_W_TABLE (VEX_W_0F16_P_1) },
     { VEX_LEN_TABLE (VEX_LEN_0F16_P_2) },
+  },
+
+  /* PREFIX_VEX_0F18_R_0_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_0_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_1_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_1_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_2_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_2_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_3_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_3_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_4_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_4_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_5_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_5_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_6_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_6_M_0_P_0) },
+  },
+
+  /* PREFIX_VEX_0F18_R_7_M_0 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F18_R_7_M_0_P_0) },
   },
 
   /* PREFIX_VEX_0F2A */
@@ -3730,6 +4528,51 @@ static const struct dis386 prefix_table[][4] = {
     { VEX_LEN_TABLE (VEX_LEN_0F2F_P_0) },
     { Bad_Opcode },
     { VEX_LEN_TABLE (VEX_LEN_0F2F_P_2) },
+  },
+
+  /* PREFIX_VEX_0F41 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F41_P_0) },
+  },
+
+  /* PREFIX_VEX_0F42 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F42_P_0) },
+  },
+
+  /* PREFIX_VEX_0F43 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F43_P_0) },
+  },
+
+  /* PREFIX_VEX_0F44 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F44_P_0) },
+  },
+
+  /* PREFIX_VEX_0F45 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F45_P_0) },
+  },
+
+  /* PREFIX_VEX_0F46 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F46_P_0) },
+  },
+
+  /* PREFIX_VEX_0F47 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F47_P_0) },
+  },
+
+  /* PREFIX_VEX_0F48 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F48_P_0) },
+  },
+
+  /* PREFIX_VEX_0F49 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F49_P_0) },
   },
 
   /* PREFIX_VEX_0F51 */
@@ -4059,6 +4902,82 @@ static const struct dis386 prefix_table[][4] = {
     { Bad_Opcode },
     { VEX_W_TABLE (VEX_W_0F7F_P_1) },
     { VEX_W_TABLE (VEX_W_0F7F_P_2) },
+  },
+
+  /* PREFIX_VEX_0F84 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F84_P_0) }
+  },
+
+  /* PREFIX_VEX_0F85 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F85_P_0) }
+  },
+
+  /* PREFIX_VEX_0F90 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F90_P_0) },
+  },
+
+  /* PREFIX_VEX_0F92 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F92_P_0) },
+  },
+
+  /* PREFIX_VEX_0F93 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F93_P_0) },
+  },
+
+  /* PREFIX_VEX_0F95 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F95_P_0) },
+  },
+
+  /* PREFIX_VEX_0F97 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F97_P_0) },
+  },
+
+  /* PREFIX_VEX_0F98 */
+  {
+    { VEX_LEN_TABLE (VEX_LEN_0F98_P_0) },
+  },
+
+  /* PREFIX_VEX_0FAE_V128_R_6_M_1 */
+  {
+    { Bad_Opcode },
+    { "delayS", { Rdq } },
+    { Bad_Opcode },
+    { "spfltS", { Rdq } },
+  },
+
+  /* PREFIX_VEX_0FAE_V128_R_7_M_0 */
+  {
+    { Bad_Opcode },
+    { "clevict1", { Mb } },
+    { Bad_Opcode },
+    { "clevict0", { Mb } },
+  },
+
+  /* PREFIX_VEX_0FB8 */
+  {
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0FB8_P_1) },
+  },
+
+  /* PREFIX_VEX_0FBC */
+  {
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0FBC_P_1) },
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0FBC_P_3) },
+  },
+
+  /* PREFIX_VEX_0FBD */
+  {
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0FBD_P_1) },
   },
 
   /* PREFIX_VEX_0FC2 */
@@ -5158,6 +6077,22 @@ static const struct dis386 prefix_table[][4] = {
     { VEX_LEN_TABLE (VEX_LEN_0F38DF_P_2) },
   },
 
+  /* PREFIX_VEX_0F38F0 */
+  {
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0F38F0_P_1) },
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0F38F0_P_3) },
+  },
+
+  /* PREFIX_VEX_0F38F1 */
+  {
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0F38F1_P_3) },
+  },
+
   /* PREFIX_VEX_0F38F2 */
   {
     { VEX_LEN_TABLE (VEX_LEN_0F38F2_P_0) },
@@ -5382,6 +6317,13 @@ static const struct dis386 prefix_table[][4] = {
     { Bad_Opcode },
     { Bad_Opcode },
     { VEX_LEN_TABLE (VEX_LEN_0F3A39_P_2) },
+  },
+
+  /* PREFIX_VEX_0F3A3E */
+  {
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0F3A3E_P_2) },
   },
 
   /* PREFIX_VEX_0F3A40 */
@@ -5638,6 +6580,11 @@ static const struct dis386 prefix_table[][4] = {
     { Bad_Opcode },
     { VEX_LEN_TABLE (VEX_LEN_0F3AF0_P_3) },
   },
+
+#define NEED_PREFIX_TABLE
+#include "i386-dis-evex.h"
+#include "i386-dis-l1om.h"
+#undef NEED_PREFIX_TABLE
 };
 
 static const struct dis386 x86_64_table[][2] = {
@@ -5709,6 +6656,7 @@ static const struct dis386 x86_64_table[][2] = {
   /* X86_64_62 */
   {
     { MOD_TABLE (MOD_62_32BIT) },
+    { DIS386 (USE_62_TABLE, 0) },
   },
 
   /* X86_64_63 */
@@ -7546,6 +8494,297 @@ static const struct dis386 xop_table[][256] = {
 };
 
 static const struct dis386 vex_table[][256] = {
+  /* VEX */
+  {
+    /* 00 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 08 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 10 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 18 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 20 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 28 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 30 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 38 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 40 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 48 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 50 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 58 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 60 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 68 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 70 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_74) },
+    { PREFIX_TABLE (PREFIX_VEX_75) },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 78 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 80 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 88 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 90 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* 98 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* a0 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* a8 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* b0 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* b8 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* c0 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* c8 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* d0 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* d8 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* e0 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* e8 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* f0 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    /* f8 */
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+    { Bad_Opcode },
+  },
   /* VEX_0F */
   {
     /* 00 */
@@ -7576,7 +8815,7 @@ static const struct dis386 vex_table[][256] = {
     { PREFIX_TABLE (PREFIX_VEX_0F16) },
     { MOD_TABLE (MOD_VEX_0F17) },
     /* 18 */
-    { Bad_Opcode },
+    { REG_TABLE (REG_VEX_0F18) },
     { Bad_Opcode },
     { Bad_Opcode },
     { Bad_Opcode },
@@ -7622,16 +8861,16 @@ static const struct dis386 vex_table[][256] = {
     { Bad_Opcode },
     /* 40 */
     { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F41) },
+    { PREFIX_TABLE (PREFIX_VEX_0F42) },
+    { PREFIX_TABLE (PREFIX_VEX_0F43) },
+    { PREFIX_TABLE (PREFIX_VEX_0F44) },
+    { PREFIX_TABLE (PREFIX_VEX_0F45) },
+    { PREFIX_TABLE (PREFIX_VEX_0F46) },
+    { PREFIX_TABLE (PREFIX_VEX_0F47) },
     /* 48 */
-    { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F48) },
+    { PREFIX_TABLE (PREFIX_VEX_0F49) },
     { Bad_Opcode },
     { Bad_Opcode },
     { Bad_Opcode },
@@ -7697,8 +8936,8 @@ static const struct dis386 vex_table[][256] = {
     { Bad_Opcode },
     { Bad_Opcode },
     { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F84) },
+    { PREFIX_TABLE (PREFIX_VEX_0F85) },
     { Bad_Opcode },
     { Bad_Opcode },
     /* 88 */
@@ -7711,16 +8950,16 @@ static const struct dis386 vex_table[][256] = {
     { Bad_Opcode },
     { Bad_Opcode },
     /* 90 */
+    { PREFIX_TABLE (PREFIX_VEX_0F90) },
     { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F92) },
+    { PREFIX_TABLE (PREFIX_VEX_0F93) },
     { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F95) },
     { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F97) },
     /* 98 */
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F98) },
     { Bad_Opcode },
     { Bad_Opcode },
     { Bad_Opcode },
@@ -7756,12 +8995,12 @@ static const struct dis386 vex_table[][256] = {
     { Bad_Opcode },
     { Bad_Opcode },
     /* b8 */
+    { PREFIX_TABLE (PREFIX_VEX_0FB8) },
     { Bad_Opcode },
     { Bad_Opcode },
     { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0FBC) },
+    { PREFIX_TABLE (PREFIX_VEX_0FBD) },
     { Bad_Opcode },
     { Bad_Opcode },
     /* c0 */
@@ -8110,8 +9349,8 @@ static const struct dis386 vex_table[][256] = {
     { Bad_Opcode },
     { Bad_Opcode },
     /* f0 */
-    { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F38F0) },
+    { PREFIX_TABLE (PREFIX_VEX_0F38F1) },
     { PREFIX_TABLE (PREFIX_VEX_0F38F2) },
     { REG_TABLE (REG_VEX_0F38F3) },
     { Bad_Opcode },
@@ -8200,7 +9439,7 @@ static const struct dis386 vex_table[][256] = {
     { Bad_Opcode },
     { Bad_Opcode },
     { Bad_Opcode },
-    { Bad_Opcode },
+    { PREFIX_TABLE (PREFIX_VEX_0F3A3E) },
     { Bad_Opcode },
     /* 40 */
     { PREFIX_TABLE (PREFIX_VEX_0F3A40) },
@@ -8421,7 +9660,21 @@ static const struct dis386 vex_table[][256] = {
   },
 };
 
+#define NEED_OPCODE_TABLE
+#include "i386-dis-evex.h"
+#undef NEED_OPCODE_TABLE
+
 static const struct dis386 vex_len_table[][2] = {
+  /* VEX_LEN_74_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_74_P_0) },
+  },
+
+  /* VEX_LEN_75_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_75_P_0) },
+  },
+
   /* VEX_LEN_0F10_P_1 */
   {
     { VEX_W_TABLE (VEX_W_0F10_P_1) },
@@ -8486,6 +9739,46 @@ static const struct dis386 vex_len_table[][2] = {
     { VEX_W_TABLE (VEX_W_0F17_M_0) },
   },
 
+  /* VEX_LEN_0F18_R_0_M_0_P_0 */
+  {
+    { "vprefetchnta",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_1_M_0_P_0 */
+  {
+    { "vprefetch0",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_2_M_0_P_0 */
+  {
+    { "vprefetch1",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_3_M_0_P_0 */
+  {
+    { "vprefetch2",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_4_M_0_P_0 */
+  {
+    { "vprefetchenta",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_5_M_0_P_0 */
+  {
+    { "vprefetche0",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_6_M_0_P_0 */
+  {
+    { "vprefetche1",	{ Mb } },
+  },
+
+  /* VEX_LEN_0F18_R_7_M_0_P_0 */
+  {
+    { "vprefetche2",	{ Mb } },
+  },
+
   /* VEX_LEN_0F2A_P_1 */
   {
     { "vcvtsi2ss%LQ",	{ XMScalar, VexScalar, Ev } },
@@ -8544,6 +9837,51 @@ static const struct dis386 vex_len_table[][2] = {
   {
     { VEX_W_TABLE (VEX_W_0F2F_P_2) },
     { VEX_W_TABLE (VEX_W_0F2F_P_2) },
+  },
+
+  /* VEX_LEN_0F41_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F41_P_0) },
+  },
+
+  /* VEX_LEN_0F42_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F42_P_0) },
+  },
+
+  /* VEX_LEN_0F43_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F43_P_0) },
+  },
+
+  /* VEX_LEN_0F44_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F44_P_0) },
+  },
+
+  /* VEX_LEN_0F45_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F45_P_0) },
+  },
+
+  /* VEX_LEN_0F46_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F46_P_0) },
+  },
+
+  /* VEX_LEN_0F47_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F47_P_0) },
+  },
+
+  /* VEX_LEN_0F48_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F48_P_0) },
+  },
+
+  /* VEX_LEN_0F49_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F49_P_0) },
   },
 
   /* VEX_LEN_0F51_P_1 */
@@ -8672,6 +10010,46 @@ static const struct dis386 vex_len_table[][2] = {
     { "vmovK",		{ Edq, XMScalar } },
   },
 
+  /* VEX_LEN_0F84_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F84_P_0) },
+  },
+
+  /* VEX_LEN_0F85_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F85_P_0) },
+  },
+
+  /* VEX_LEN_0F90_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F90_P_0) },
+  },
+
+  /* VEX_LEN_0F92_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F92_P_0) },
+  },
+
+  /* VEX_LEN_0F93_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F93_P_0) },
+  },
+
+  /* VEX_LEN_0F95_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F95_P_0) },
+  },
+
+  /* VEX_LEN_0F97_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F97_P_0) },
+  },
+
+  /* VEX_LEN_0F98_P_0 */
+  {
+    { VEX_W_TABLE (VEX_W_0F98_P_0) },
+  },
+
   /* VEX_LEN_0FAE_R_2_M_0 */
   {
     { VEX_W_TABLE (VEX_W_0FAE_R_2_M_0) },
@@ -8680,6 +10058,36 @@ static const struct dis386 vex_len_table[][2] = {
   /* VEX_LEN_0FAE_R_3_M_0 */
   {
     { VEX_W_TABLE (VEX_W_0FAE_R_3_M_0) },
+  },
+
+  /* VEX_LEN_0FAE_R_6_M_1 */
+  {
+    { PREFIX_TABLE (PREFIX_VEX_0FAE_V128_R_6_M_1) },
+  },
+
+  /* VEX_LEN_0FAE_R_7_M_0 */
+  {
+    { PREFIX_TABLE (PREFIX_VEX_0FAE_V128_R_7_M_0) },
+  },
+
+  /* VEX_LEN_0FB8_P_1 */
+  {
+    { "popcntS",	{ Gdq, Rdq } },
+  },
+
+  /* VEX_LEN_0FBC_P_1 */
+  {
+    { "tzcntS",		{ Gdq, Rdq } },
+  },
+
+  /* VEX_LEN_0FBC_P_3 */
+  {
+    { "tzcntiS",	{ Gdq, Rdq } },
+  },
+
+  /* VEX_LEN_0FBD_P_1 */
+  {
+    { "lzcntS",		{ Gdq, Rdq } },
   },
 
   /* VEX_LEN_0FC2_P_1 */
@@ -8773,6 +10181,21 @@ static const struct dis386 vex_len_table[][2] = {
   /* VEX_LEN_0F38DF_P_2 */
   {
     { VEX_W_TABLE (VEX_W_0F38DF_P_2) },
+  },
+
+  /* VEX_LEN_0F38F0_P_1 */
+  {
+    { "bitinterleave21S", { Gdq, Rdq } },
+  },
+
+  /* VEX_LEN_0F38F0_P_3 */
+  {
+    { "bitinterleave11S", { Gdq, Rdq } },
+  },
+
+  /* VEX_LEN_0F38F1_P_3 */
+  {
+    { "quadmaskS",	{ Gdq, Rdq } },
   },
 
   /* VEX_LEN_0F38F2_P_0 */
@@ -8924,6 +10347,11 @@ static const struct dis386 vex_len_table[][2] = {
     { VEX_W_TABLE (VEX_W_0F3A39_P_2) },
   },
 
+  /* VEX_LEN_0F3A3E_P_2 */
+  {
+    { VEX_W_TABLE (VEX_W_0F3A3E_P_2) },
+  },
+
   /* VEX_LEN_0F3A41_P_2 */
   {
     { VEX_W_TABLE (VEX_W_0F3A41_P_2) },
@@ -9063,7 +10491,21 @@ static const struct dis386 vex_len_table[][2] = {
   },
 };
 
+static const struct dis386 evex_eh_table[][2] = {
+#define NEED_EVEX_EH_TABLE
+#include "i386-dis-evex.h"
+#undef NEED_EVEX_EH_TABLE
+};
+
 static const struct dis386 vex_w_table[][2] = {
+  {
+    /* VEX_W_74_P_0 */
+    { "jkzd",		{ MaskVex128, Jb, XX, cond_jump_flag } },
+  },
+  {
+    /* VEX_W_75_P_0 */
+    { "jknzd",		{ MaskVex128, Jb, XX, cond_jump_flag } },
+  },
   {
     /* VEX_W_0F10_P_0 */
     { "vmovups",	{ XM, EXx } },
@@ -9175,6 +10617,42 @@ static const struct dis386 vex_w_table[][2] = {
   {
     /* VEX_W_0F2F_P_2 */
     { "vcomisd",	{ XMScalar, EXqScalar } },
+  },
+  {
+    /* VEX_W_0F41_P_0 */
+    { "kand",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F42_P_0 */
+    { "kandn",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F43_P_0 */
+    { "kandnr",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F44_P_0 */
+    { "knot",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F45_P_0 */
+    { "kor",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F46_P_0 */
+    { "kxnor",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F47_P_0 */
+    { "kxor",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F48_P_0 */
+    { "kmerge2l1h",	{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F49_P_0 */
+    { "kmerge2l1l",	{ MaskG, MaskR } },
   },
   {
     /* VEX_W_0F50_M_0 */
@@ -9491,6 +10969,38 @@ static const struct dis386 vex_w_table[][2] = {
   {
     /* VEX_W_0F7F_P_2 */
     { "vmovdqa",	{ EXxS, XM } },
+  },
+  {
+    /* VEX_W_0F84_P_0 */
+    { "jkzd",		{ MaskVex128, Jv, XX, cond_jump_flag } },
+  },
+  {
+    /* VEX_W_0F85_P_0 */
+    { "jknzd",		{ MaskVex128, Jv, XX, cond_jump_flag } },
+  },
+  {
+    /* VEX_W_0F90_P_0 */
+    { "kmov",		{ MaskG, MaskR } },
+  },
+  {
+    /* VEX_W_0F92_P_0 */
+    { "kmov",		{ MaskG, Rd } },
+  },
+  {
+    /* VEX_W_0F93_P_0 */
+    { "kmov",		{ Gd, MaskR } },
+  },
+  {
+    /* VEX_W_0F95_P_0 */
+    { "kconcath",	{ Gm, MaskVex128, MaskR } },
+  },
+  {
+    /* VEX_W_0F97_P_0 */
+    { "kconcatl",	{ Gm, MaskVex128, MaskR } },
+  },
+  {
+    /* VEX_W_0F98_P_0 */
+    { "kortest",	{ MaskG, MaskR } },
   },
   {
     /* VEX_W_0FAE_R_2_M_0 */
@@ -10083,6 +11593,10 @@ static const struct dis386 vex_w_table[][2] = {
     { "vextracti128",	{ EXxmm, XM, Ib } },
   },
   {
+    /* VEX_W_0F3A3E_P_2 */
+    { "kextract",	{ MaskG, Rm, Ib } },
+  },
+  {
     /* VEX_W_0F3A40_P_2 */
     { "vdpps",		{ XM, Vex, EXx, Ib } },
   },
@@ -10144,6 +11658,10 @@ static const struct dis386 vex_w_table[][2] = {
     /* VEX_W_0F3ADF_P_2 */
     { "vaeskeygenassist", { XM, EXx, Ib } },
   },
+
+#define NEED_VEX_W_TABLE
+#include "i386-dis-evex.h"
+#undef NEED_VEX_W_TABLE
 };
 
 static const struct dis386 mod_table[][2] = {
@@ -10402,6 +11920,7 @@ static const struct dis386 mod_table[][2] = {
   {
     /* MOD_62_32BIT */
     { "bound{S|}",	{ Gv, Ma } },
+    { DIS386 (USE_62_TABLE, 0) },
   },
   {
     /* MOD_C4_32BIT */
@@ -10430,6 +11949,38 @@ static const struct dis386 mod_table[][2] = {
   {
     /* MOD_VEX_0F17 */
     { VEX_LEN_TABLE (VEX_LEN_0F17_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_0 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_0_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_1 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_1_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_2 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_2_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_3 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_3_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_4 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_4_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_5 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_5_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_6 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_6_M_0) },
+  },
+  {
+    /* MOD_VEX_0F18_REG_7 */
+    { PREFIX_TABLE (PREFIX_VEX_0F18_R_7_M_0) },
   },
   {
     /* MOD_VEX_0F2B */
@@ -10499,6 +12050,15 @@ static const struct dis386 mod_table[][2] = {
     { VEX_LEN_TABLE (VEX_LEN_0FAE_R_3_M_0) },
   },
   {
+    /* MOD_VEX_0FAE_REG_6 */
+    { Bad_Opcode },
+    { VEX_LEN_TABLE (VEX_LEN_0FAE_R_6_M_1) },
+  },
+  {
+    /* MOD_VEX_0FAE_REG_7 */
+    { VEX_LEN_TABLE (VEX_LEN_0FAE_R_7_M_0) },
+  },
+  {
     /* MOD_VEX_0FD7_PREFIX_2 */
     { Bad_Opcode },
     { VEX_W_TABLE (VEX_W_0FD7_P_2_M_1) },
@@ -10546,6 +12106,71 @@ static const struct dis386 mod_table[][2] = {
   {
     /* MOD_VEX_0F388E_PREFIX_2 */
     { "vpmaskmov%LW",	{ Mx, Vex, XM } },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_0 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_0_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_1 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_1_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_2 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_2_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_3 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_3_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_4 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_4_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_5 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_5_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_6 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_6_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F18_REG_7 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F18_R_7_M_0) },
+  },
+  {
+    /* MOD_EVEX_0FAE_REG_7 */
+    { PREFIX_TABLE (PREFIX_EVEX_0FAE_R_7_M_0) },
+  },
+  {
+    /* MOD_EVEX_0F38C6_REG_0 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F38C6_REG_0) },
+  },
+  {
+    /* MOD_EVEX_0F38C6_REG_1 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F38C6_REG_1) },
+  },
+  {
+    /* MOD_EVEX_0F38C6_REG_2 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F38C6_REG_2) },
+  },
+  {
+    /* MOD_EVEX_0F38C6_REG_4 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F38C6_REG_4) },
+  },
+  {
+    /* MOD_EVEX_0F38C6_REG_5 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F38C6_REG_5) },
+  },
+  {
+    /* MOD_EVEX_0F38C6_REG_6 */
+    { PREFIX_TABLE (PREFIX_EVEX_0F38C6_REG_6) },
+  },
+  {
+    /* MOD_L1OM_D604_REG_0 */
+    { Bad_Opcode },    
+    { "delay",		{ L1OMImm5, Skip_MODRM } },
   },
 };
 
@@ -10610,6 +12235,552 @@ static const struct dis386 rm_table[][8] = {
     /* RM_0FAE_REG_7 */
     { "sfence",		{ Skip_MODRM } },
   },
+};
+
+#define NEED_OPCODE_TABLE
+#include "i386-dis-l1om.h"
+#undef NEED_OPCODE_TABLE
+
+static const char *Vec_reg_Swizzle[8] =
+{
+  "",				/* {dcba} */
+  "{cdab}",
+  "{badc}",
+  "{dacb}",
+  "{aaaa}",
+  "{bbbb}",
+  "{cccc}",
+  "{dddd}"
+};
+
+static const char *Vec_reg_BroadcastOnly2_Swizzle[8] =
+{
+  "",				/* {dcba} */
+  "{(bad)}",
+  "{(bad)}",
+  "{(bad)}",
+  "{(bad)}",
+  "{(bad)}",
+  "{(bad)}",
+  "{(bad)}"
+};
+
+static const char *Vec_reg_Rounding[8] =
+{
+  "{rn}",
+  "{rd}",
+  "{ru}",
+  "{rz}",
+  "{rn-sae}",
+  "{rd-sae}",
+  "{ru-sae}",
+  "{rz-sae}"
+};
+
+static const char *Vec_reg_SAE[8] =
+{
+  "{sae}",
+  "{sae}",
+  "{sae}",
+  "{sae}",
+  "{sae}",
+  "{sae}",
+  "{sae}",
+  "{sae}"
+};
+
+static const char *L1OM_reg_Swizzle[8] =
+{
+  "",				/* {dcba} */
+  "{cdab}",
+  "{badc}",
+  "{aaaa}",
+  "{bbbb}",
+  "{cccc}",
+  "{dddd}",
+  "{dacb}"
+};
+
+struct Vec_MemSwizzle
+{
+  int shift;
+  const char *name;
+};
+
+static const struct Vec_MemSwizzle Vec_mem_BroadcastOnly2_32[8] =
+{
+  {  6, "" },			/* {16to16} */
+  {  0, "{(bad)}" },
+  {  4, "{4to16}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_fp_mem_Swizzle32[8] =
+{
+  {  6, "" },			/* {16to16} */
+  {  2, "{1to16}" },
+  {  4, "{4to16}" },
+  {  5, "{float16}" },
+  {  4, "{uint8}" },
+  {  4, "{(bad)}" },
+  {  5, "{uint16}" },
+  {  5, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle Vec_fp_mem_Swizzle64[8] =
+{
+  {  6, "" },			/* {8to8} */
+  {  3, "{1to8}" },
+  {  5, "{4to8}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_int_mem_Swizzle32[8] =
+{
+  {  6, "" },			/* {16to16} */
+  {  2, "{1to16}" },
+  {  4, "{4to16}" },
+  {  0, "{(bad)}" },
+  {  4, "{uint8}" },
+  {  4, "{sint8}" },
+  {  5, "{uint16}" },
+  {  5, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle Vec_int_mem_Swizzle64[8] =
+{
+  {  6, "" },			/* {8to8} */
+  {  3, "{1to8}" },
+  {  5, "{4to8}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_fp_DownConv32[8] =
+{
+  {  2, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  1, "{float16}" },
+  {  0, "{uint8}" },
+  {  0, "{sint8}" },
+  {  1, "{uint16}" },
+  {  1, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle Vec_fp_DownConv64[8] =
+{
+  {  3, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_int_DownConv32[8] =
+{
+  {  2, "" },			/* {16to16} */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{uint8}" },
+  {  0, "{sint8}" },
+  {  1, "{uint16}" },
+  {  1, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle Vec_int_DownConv64[8] =
+{
+  {  3, "" },			/* {8to8} */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_fp_UpConv32[8] =
+{
+  {  2, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  1, "{float16}" },
+  {  0, "{uint8}" },
+  {  0, "{sint8}" },
+  {  1, "{uint16}" },
+  {  1, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle Vec_fp_UpConv64[8] =
+{
+  {  3, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_int_UpConv32[8] =
+{
+  {  2, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{uint8}" },
+  {  0, "{sint8}" },
+  {  1, "{uint16}" },
+  {  1, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle Vec_int_UpConv64[8] =
+{
+  {  3, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_def_Conv[8] =
+{
+  {  6, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle Vec_Disp8[8] =
+{
+  {  3, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_fp_mem_Swizzle32[8] =
+{
+  {  6, "" },			/* {16to16} */
+  {  2, "{1to16}" },
+  {  4, "{4to16}" },
+  {  0, "{(bad)}" },
+  {  4, "{uint8}" },
+  {  4, "{unorm8}" },
+  {  5, "{float16}" },
+  {  5, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_fp_mem_Swizzle64[8] =
+{
+  {  6, "" },			/* {8to8} */
+  {  3, "{1to8}" },
+  {  5, "{4to8}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_int_mem_Swizzle32[8] =
+{
+  {  6, "" },			/* {16to16} */
+  {  2, "{1to16}" },
+  {  4, "{4to16}" },
+  {  0, "{(bad)}" },
+  {  4, "{uint8}" },
+  {  4, "{sint8}" },
+  {  5, "{uint16}" },
+  {  5, "{sint16}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_int_mem_Swizzle64[8] =
+{
+  {  6, "" },			/* {8to8} */
+  {  3, "{1to8}" },
+  {  5, "{4to8}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_load_Swizzle32[4] =
+{
+  {  4, "" },			/* {16to16} */
+  {  0, "{1to16}" },
+  {  2, "{4to16}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_load_Swizzle64[4] =
+{
+  {  3, "" },			/* {8to8} */
+  {  0, "{1to8}" },
+  {  2, "{4to8}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_FullUpTrans32[32] =
+{
+  /* 00000 */
+  {  2, "" },
+  {  1, "{float16}" },
+  {  0, "{(bad)}" },
+  {  0, "{srgb8}" },
+  /* 00100 */
+  {  0, "{uint8}" },
+  {  0, "{sint8}" },
+  {  0, "{unorm8}" },
+  {  0, "{snorm8}" },
+  /* 01000 */
+  {  1, "{uint16}" },
+  {  1, "{sint16}" },
+  {  1, "{unorm16}" },
+  {  1, "{snorm16}" },
+  /* 01100 */
+  {  0, "{uint8i}" },
+  {  0, "{sint8i}" },
+  {  1, "{uint16i}" },
+  {  1, "{sint16i}" },
+  /* 10000 */
+  {  2, "{unorm10A}" },
+  {  2, "{unorm10B}" },
+  {  2, "{unorm10C}" },
+  {  2, "{unorm2D}" },
+  /* 10100 */
+  {  2, "{float11A}" },
+  {  2, "{float11B}" },
+  {  2, "{float10C}" },
+  {  0, "{(bad)}" },
+  /* 11000 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 11100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_FullUpTrans64[32] =
+{
+  /* 00000 */
+  {  3, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 00100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 01000 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 01100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 10000 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 10100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 11000 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 11100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_store_Swizzle32[4] =
+{
+  {  4, "" },
+  {  0, "{a}" },
+  {  2, "{dcba}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_store_Swizzle64[4] =
+{
+  {  3, "" },
+  {  0, "{a}" },
+  {  2, "{dcba}" },
+  {  0, "{(bad)}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_DownTrans32[16] =
+{
+  /* 0000 */
+  {  2, "" },
+  {  1, "{float16}" },
+  {  1, "{float16rz}" },
+  {  0, "{(bad)}" },
+  /* 0100 */
+  {  0, "{uint8}" },
+  {  0, "{sint8}" },
+  {  0, "{unorm8}" },
+  {  0, "{snorm8}" },
+  /* 1000 */
+  {  1, "{uint16}" },
+  {  1, "{sint16}" },
+  {  1, "{unorm16}" },
+  {  1, "{snorm16}" },
+  /* 1100 */
+  {  0, "{uint8i}" },
+  {  0, "{sint8i}" },
+  {  1, "{uint16i}" },
+  {  1, "{sint16i}" }
+};
+
+static const struct Vec_MemSwizzle L1OM_DownTrans64[16] =
+{
+  /* 0000 */
+  {  3, "" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 0100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 1000 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  /* 1100 */
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" },
+  {  0, "{(bad)}" }
+};
+
+static const char **Vec_Compare;
+static const char *att_Vec_Compare[8] =
+{
+  "{eq}",
+  "{lt}",
+  "{le}",
+  "{unord}",
+  "{neq}",
+  "{nlt}",
+  "{nle}",
+  "{ord}"
+};
+static const char *intel_Vec_Compare[8] =
+{
+  "eq",
+  "lt",
+  "le",
+  "unord",
+  "neq",
+  "nlt",
+  "nle",
+  "ord"
+};
+
+static const char **Vec_RC_Float;
+static const char *att_Vec_RC_Float[4] =
+{
+  "{rn}",
+  "{(reserved)}",
+  "{(reserved)}",
+  "{rz}"
+};
+static const char *intel_Vec_RC_Float[4] =
+{
+  "rn",
+  "(reserved)",
+  "(reserved)",
+  "rz"
+};
+
+static const char **Vec_RC_Inf;
+static const char *att_Vec_RC_Inf[4] =
+{
+  "{rn}",
+  "{rd}",
+  "{ru}",
+  "{rz}"
+};
+static const char *intel_Vec_RC_Inf[4] =
+{
+  "rn",
+  "rd",
+  "ru",
+  "rz"
+};
+
+static const char **Vec_Expadj;
+static const char *att_Vec_Expadj[8] =
+{
+  "{.0b}",
+  "{.4b}",
+  "{.5b}",
+  "{.8b}",
+  "{.16b}",
+  "{.24b}",
+  "{.31b}",
+  "{.32b}"
+};
+static const char *intel_Vec_Expadj[8] =
+{
+  ".0b",
+  ".4b",
+  ".5b",
+  ".8b",
+  ".16b",
+  ".24b",
+  ".31b",
+  ".32b"
 };
 
 #define INTERNAL_DISASSEMBLER_ERROR _("<internal disassembler error>")
@@ -10945,6 +13116,7 @@ static const struct dis386 *
 get_valid_dis386 (const struct dis386 *dp, disassemble_info *info)
 {
   int vindex, vex_table_index;
+  unsigned char op;
 
   if (dp->name != NULL)
     return dp;
@@ -11118,6 +13290,7 @@ get_valid_dis386 (const struct dis386 *dp, disassemble_info *info)
       break;
 
     case USE_VEX_C4_TABLE:
+      /* VEX prefix.  */
       FETCH_DATA (info, codep + 3);
       /* All bits in the REX prefix are ignored.  */
       rex_ignored = rex;
@@ -11127,6 +13300,9 @@ get_valid_dis386 (const struct dis386 *dp, disassemble_info *info)
 	default:
 	  dp = &bad_opcode;
 	  return dp;
+	case 0x0:
+	  vex_table_index = VEX;
+	  break;
 	case 0x1:
 	  vex_table_index = VEX_0F;
 	  break;
@@ -11182,6 +13358,7 @@ get_valid_dis386 (const struct dis386 *dp, disassemble_info *info)
       break;
 
     case USE_VEX_C5_TABLE:
+      /* VEX prefix.  */
       FETCH_DATA (info, codep + 2);
       /* All bits in the REX prefix are ignored.  */
       rex_ignored = rex;
@@ -11228,11 +13405,132 @@ get_valid_dis386 (const struct dis386 *dp, disassemble_info *info)
 	}
       break;
 
+    case USE_EVEX_EH_TABLE:
+      if (!need_vex)
+	abort ();
+
+      dp = &evex_eh_table[dp->op[1].bytemode][vex.eh ? 1 : 0];
+      vex.eh = 0;
+      break;
+
     case USE_VEX_W_TABLE:
       if (!need_vex)
 	abort ();
 
       dp = &vex_w_table[dp->op[1].bytemode][vex.w ? 1 : 0];
+      break;
+
+    case USE_62_TABLE:
+      two_source_ops = 0;
+      if (current_opcode_62_map == l1om_map)
+	{
+	  /* L1OM extension opcode 62 for mask and scalar
+	     instructions.  */
+	  FETCH_DATA (info, codep + 2);
+	  op = *codep++;
+	  dp = &L1OM_62_table[op];
+	  modrm.mod = (*codep >> 6) & 3;
+	  modrm.reg = (*codep >> 3) & 7;
+	  modrm.rm = *codep & 7;
+	}
+      else
+	{
+	  /* EVEX prefix.  */
+	  vex.evex = 1;
+	  FETCH_DATA (info, codep + 4);
+	  /* All bits in the REX prefix are ignored.  */
+	  rex_ignored = rex;
+	  /* The first byte after 0x62.  */
+	  rex = ~(*codep >> 5) & 0x7;
+	  vex.r = *codep & 0x10;
+	  switch ((*codep & 0xf))
+	    {
+	    default:
+	      dp = &bad_opcode;
+	      return dp;
+	    case 0x1:
+	      vex_table_index = 0;
+	      break;
+	    case 0x2:
+	      vex_table_index = 1;
+	      break;
+	    case 0x3:
+	      vex_table_index = 2;
+	      break;
+	    }
+
+	  /* The second byte after 0x62.  */
+	  codep++;
+	  vex.w = *codep & 0x80;
+	  if (vex.w && address_mode == mode_64bit)
+	    rex |= REX_W;
+
+	  vex.register_specifier = (~(*codep >> 3)) & 0xf;
+
+	  if ((*codep & 0x4))
+	    {
+	      dp = &bad_opcode;
+	      return dp;
+	    }
+	  else
+	    vex.length = 512;
+	  switch ((*codep & 0x3))
+	    {
+	    case 0:
+	      vex.prefix = 0;
+	      break;
+	    case 1:
+	      vex.prefix = DATA_PREFIX_OPCODE;
+	      break;
+	    case 2:
+	      vex.prefix = REPE_PREFIX_OPCODE;
+	      break;
+	    case 3:
+	      vex.prefix = REPNE_PREFIX_OPCODE;
+	      break;
+	    }
+
+	  /* The third byte after 0x62.  */
+	  codep++;
+	  vex.eh = *codep & 0x80;
+	  vex.swizzle = (*codep & 0x70) >> 4;
+	  vex.mask_register_specifier = *codep & 0x7;
+	  vex.v = *codep & 0x8;
+
+	  need_vex = 1;
+	  need_vex_reg = 1;
+	  codep++;
+	  vindex = *codep++;
+	  dp = &evex_table[vex_table_index][vindex];
+	  FETCH_DATA (info, codep + 1);
+	  modrm.mod = (*codep >> 6) & 3;
+	  modrm.reg = (*codep >> 3) & 7;
+	  modrm.rm = *codep & 7;
+
+	  if (address_mode != mode_64bit
+	      && (vex.register_specifier > 0x7
+		  || !vex.r
+		  || !vex.v
+		  || (modrm.mod == 3 && (rex & REX_X))))
+	    {
+	      dp = &bad_opcode;
+	      return dp;
+	    }
+	}
+      break;
+
+    case USE_L1OM_D6_TABLE:
+      /* L1OM extension opcode d6 for vector instructions.   Force
+	 L1OM opcode.  */
+      current_opcode_62_map = l1om_map;
+      FETCH_DATA (info, codep + 4);
+      l1om.swizzle = *codep++;
+      l1om.modrmext = *codep++;
+      op = *codep++;
+      dp = &L1OM_D6_table[op];
+      modrm.mod = (*codep >> 6) & 3;
+      modrm.reg = (*codep >> 3) & 7;
+      modrm.rm = *codep & 7;
       break;
 
     case 0:
@@ -11364,8 +13662,16 @@ print_insn (bfd_vma pc, disassemble_info *info)
       names_mm = intel_names_mm;
       names_xmm = intel_names_xmm;
       names_ymm = intel_names_ymm;
+      names_zmm = intel_names_zmm;
       index64 = intel_index64;
       index32 = intel_index32;
+      names_mask = intel_names_mask;
+      names_mask_flag = intel_names_mask_flag;
+      names_L1OM_vec = intel_names_L1OM_vec;
+      Vec_Compare = intel_Vec_Compare;
+      Vec_RC_Float = intel_Vec_RC_Float;
+      Vec_RC_Inf = intel_Vec_RC_Inf;
+      Vec_Expadj = intel_Vec_Expadj;
       index16 = intel_index16;
       open_char = '[';
       close_char = ']';
@@ -11383,8 +13689,16 @@ print_insn (bfd_vma pc, disassemble_info *info)
       names_mm = att_names_mm;
       names_xmm = att_names_xmm;
       names_ymm = att_names_ymm;
+      names_zmm = att_names_zmm;
       index64 = att_index64;
       index32 = att_index32;
+      names_mask = att_names_mask;
+      names_mask_flag = att_names_mask_flag;
+      names_L1OM_vec = att_names_L1OM_vec;
+      Vec_Compare = att_Vec_Compare;
+      Vec_RC_Float = att_Vec_RC_Float;
+      Vec_RC_Inf = att_Vec_RC_Inf;
+      Vec_Expadj = att_Vec_Expadj;
       index16 = att_index16;
       open_char = '(';
       close_char =  ')';
@@ -11396,9 +13710,15 @@ print_insn (bfd_vma pc, disassemble_info *info)
      puts most long word instructions on a single line.  Use 8 bytes
      for Intel L1OM.  */
   if ((info->mach & bfd_mach_l1om) != 0)
-    info->bytes_per_line = 8;
+    {
+      current_opcode_62_map = l1om_map;
+      info->bytes_per_line = 8;
+    }
   else
-    info->bytes_per_line = 7;
+    {
+      current_opcode_62_map = evex_map;
+      info->bytes_per_line = 7;
+    }
 
   info->private_data = &priv;
   priv.max_fetched = priv.the_buffer;
@@ -11535,6 +13855,8 @@ print_insn (bfd_vma pc, disassemble_info *info)
   need_vex = 0;
   need_vex_reg = 0;
   vex_w_done = 0;
+  vex.evex = 0;
+  L1OM_rex_done = 0;
 
   if (dp->name == NULL && dp->op[0].bytemode == FLOATCODE)
     {
@@ -12256,10 +14578,35 @@ case_L:
 	    *obufp++ = 'r';
 	  break;
 	case 'N':
-	  if ((prefixes & PREFIX_FWAIT) == 0)
-	    *obufp++ = 'n';
+	  if (l == 0 && len == 1)
+	    {
+	      if ((prefixes & PREFIX_FWAIT) == 0)
+		*obufp++ = 'n';
+	      else
+		used_prefixes |= PREFIX_FWAIT;
+	    }
 	  else
-	    used_prefixes |= PREFIX_FWAIT;
+	    {
+	      if (l != 1
+		  || len != 2
+		  || last[0] != 'L')
+		{
+		  SAVE_LAST (*p);
+		  break;
+		}
+	      if (!vex.evex)
+		abort ();
+	      if (vex.w)
+		{
+		  *obufp++ = '6';
+		  *obufp++ = '4';
+		}
+	      else
+		{
+		  *obufp++ = '3';
+		  *obufp++ = '2';
+		}
+	    }
 	  break;
 	case 'O':
 	  USED_REX (REX_W);
@@ -12804,6 +15151,44 @@ intel_operand_size (int bytemode, int sizeflag)
       else
 	oappend ("XMMWORD PTR ");
       break;
+    case evex_w_fp_mode:
+    case evex_w_fp_rounding_mode:
+    case evex_w_dq_mode:
+    case evex_w_dq_rounding_mode:
+    case evex_w_mode:
+    case evex_w_rounding_mode:
+    case evex_bcstonly_half_w_mode:
+    case evex_bcstonly2_w_mode:
+    case evex_bcstonly2_w_rounding_mode:
+    case evex_down_w_fp_mode:
+    case evex_down_vsib_w_fp_mode:
+    case evex_down_nobcst_w_fp_mode:
+    case evex_down_w_dq_mode:
+    case evex_down_vsib_w_dq_mode:
+    case evex_down_nobcst_w_dq_mode:
+    case evex_up_w_fp_mode:
+    case evex_up_vsib_w_fp_mode:
+    case evex_up_nobcst_w_fp_mode:
+    case evex_up_bcstx4_w_fp_mode:
+    case evex_up_w_dq_mode:
+    case evex_up_vsib_w_dq_mode:
+    case evex_up_nobcst_w_dq_mode:
+    case evex_up_bcstx4_w_dq_mode:
+      if (!vex.evex)
+	abort ();
+
+      switch (vex.length)
+	{
+	case 512:
+	  if (bytemode == evex_bcstonly_half_w_mode)
+	    oappend ("YMMWORD PTR ");
+	  else
+	    oappend ("ZMMWORD PTR ");
+	  break;
+	default:
+	  abort ();
+	}
+      break;
     case xmm_mode:
       oappend ("XMMWORD PTR ");
       break;
@@ -12956,6 +15341,13 @@ intel_operand_size (int bytemode, int sizeflag)
       else
 	oappend ("DWORD PTR ");
       break;
+    case vec_norm_fp_mode:
+    case vec_norm_fp32_mode:
+    case vec_norm_fp64_mode:
+    case vec_norm_int32_mode:
+    case vec_norm_int64_mode:
+      oappend ("ZMMWORD PTR ");
+      break;
     default:
       break;
     }
@@ -13025,6 +15417,9 @@ OP_E_register (int bytemode, int sizeflag)
 	  used_prefixes |= (prefixes & PREFIX_DATA);
 	}
       break;
+    case mask_mode:
+      names = names_mask;
+      break;
     case 0:
       return;
     default:
@@ -13040,11 +15435,115 @@ OP_E_memory (int bytemode, int sizeflag)
   bfd_vma disp = 0;
   int add = (rex & REX_B) ? 8 : 0;
   int riprel = 0;
+  const struct Vec_MemSwizzle *mem;
+  int shift;
 
   USED_REX (REX_B);
   if (intel_syntax)
     intel_operand_size (bytemode, sizeflag);
   append_seg ();
+
+  shift = -1;
+  mem = NULL;
+  if (need_vex)
+    {
+      /* Vector memory uses Vec Disp8.  */
+      if (bytemode == vec_mem_mode)
+	{
+	  mem = Vec_Disp8;
+	  shift = 6;
+	}
+      else if (vex.evex)
+	{
+	  /* Without broadcast:
+		32bit: 16to16, shitf by 4.
+		64bit: 8to8, shitf by 3.
+	   */
+	  switch (bytemode)
+	    {
+	    case evex_w_fp_mode:
+	    case evex_w_fp_rounding_mode:
+	      mem = vex.w ? Vec_fp_mem_Swizzle64 : Vec_fp_mem_Swizzle32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_w_dq_mode:
+	    case evex_w_dq_rounding_mode:
+	      mem = vex.w ? Vec_int_mem_Swizzle64 : Vec_int_mem_Swizzle32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_w_mode:
+	    case evex_w_rounding_mode:
+	      if (vex.w)
+		abort ();
+	      mem = Vec_def_Conv;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_bcstonly_half_w_mode:
+	      if (vex.w)
+		abort ();
+	      mem = Vec_int_mem_Swizzle64;
+	      shift = mem [vex.swizzle].shift - 1;
+	      break;
+	    case evex_bcstonly2_w_mode:
+	    case evex_bcstonly2_w_rounding_mode:
+	      if (vex.w)
+		abort ();
+	      mem = Vec_mem_BroadcastOnly2_32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_down_w_fp_mode:
+	    case evex_down_vsib_w_fp_mode:
+	      mem = vex.w ? Vec_fp_DownConv64 : Vec_fp_DownConv32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_down_nobcst_w_fp_mode:
+	      mem = vex.w ? Vec_fp_DownConv64 : Vec_fp_DownConv32;
+	      shift = mem [vex.swizzle].shift + (vex.w ? 3 : 4);
+	      break;
+	    case evex_down_w_dq_mode:
+	    case evex_down_vsib_w_dq_mode:
+	      mem = vex.w ? Vec_int_DownConv64 : Vec_int_DownConv32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_down_nobcst_w_dq_mode:
+	      mem = vex.w ? Vec_int_DownConv64 : Vec_int_DownConv32;
+	      shift = mem [vex.swizzle].shift + (vex.w ? 3 : 4);
+	      break;
+	    case evex_up_w_fp_mode:
+	    case evex_up_vsib_w_fp_mode:
+	      mem = vex.w ? Vec_fp_UpConv64 : Vec_fp_UpConv32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_up_nobcst_w_fp_mode:
+	      mem = vex.w ? Vec_fp_UpConv64 : Vec_fp_UpConv32;
+	      shift = mem [vex.swizzle].shift + (vex.w ? 3 : 4);
+	      break;
+	    case evex_up_bcstx4_w_fp_mode:
+	      mem = vex.w ? Vec_fp_UpConv64 : Vec_fp_UpConv32;
+	      shift = mem [vex.swizzle].shift + 2;
+	      break;
+	    case evex_up_w_dq_mode:
+	    case evex_up_vsib_w_dq_mode:
+	      mem = vex.w ? Vec_int_UpConv64 : Vec_int_UpConv32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    case evex_up_nobcst_w_dq_mode:
+	      mem = vex.w ? Vec_int_UpConv64 : Vec_int_UpConv32;
+	      shift = mem [vex.swizzle].shift + (vex.w ? 3 : 4);
+	      break;
+	    case evex_up_bcstx4_w_dq_mode:
+	      mem = vex.w ? Vec_int_UpConv64 : Vec_int_UpConv32;
+	      shift = mem [vex.swizzle].shift + 2;
+	      break;
+	    case evex_pf_vsib_w_fp_mode:
+	      mem = vex.w ? Vec_fp_DownConv64 : Vec_fp_DownConv32;
+	      shift = mem [vex.swizzle].shift;
+	      break;
+	    default:
+	      abort ();
+	    }
+	}
+    }
 
   if ((sizeflag & AFLAG) || address_mode == mode_64bit)
     {
@@ -13069,17 +15568,25 @@ OP_E_memory (int bytemode, int sizeflag)
 	{
 	  havesib = 1;
 	  vindex = sib.index;
-	  USED_REX (REX_X);
-	  if (rex & REX_X)
-	    vindex += 8;
 	  switch (bytemode)
 	    {
+	    case vec_gather_mode:
+	    case vec_gather_prefetch_mode:
+	    case vec_scatter_mode:
+	    case vec_scatter_prefetch_mode:
+	      haveindex = 1;
+	      vindex |= (l1om.swizzle & 0x30) >> 1;
+	      indexes64 = indexes32 = names_L1OM_vec; 
+	      break;
 	    case vex_vsib_d_w_dq_mode:
 	    case vex_vsib_q_w_dq_mode:
 	      if (!need_vex)
 		abort ();
 
 	      haveindex = 1;
+	      USED_REX (REX_X);
+	      if (rex & REX_X)
+		vindex += 8;
 	      switch (vex.length)
 		{
 		case 128:
@@ -13095,7 +15602,26 @@ OP_E_memory (int bytemode, int sizeflag)
 		  abort ();
 		}
 	      break;
+	    case evex_down_vsib_w_fp_mode:
+	    case evex_down_vsib_w_dq_mode:
+	    case evex_up_vsib_w_fp_mode:
+	    case evex_up_vsib_w_dq_mode:
+	    case evex_pf_vsib_w_fp_mode:
+	      if (!vex.evex)
+		abort ();
+
+	      haveindex = 1;
+	      USED_REX (REX_X);
+	      if (rex & REX_X)
+		vindex += 8;
+	      if (!vex.v)
+		vindex += 16;
+	      indexes64 = indexes32 = names_zmm; 
+	      break;
 	    default:
+	      USED_REX (REX_X);
+	      if (rex & REX_X)
+		vindex += 8;
 	      haveindex = vindex != 4;
 	      break;
 	    }
@@ -13121,6 +15647,58 @@ OP_E_memory (int bytemode, int sizeflag)
 	  disp = *codep++;
 	  if ((disp & 0x80) != 0)
 	    disp -= 0x100;
+	  switch (bytemode)
+	    {
+	    case vec_mem_mode:
+	    case vec_norm_fp_mode:
+	    case vec_norm_fp32_mode:
+	    case vec_norm_fp64_mode:
+	    case vec_norm_int32_mode:
+	    case vec_norm_int64_mode:
+	    case vec_load_mode:
+	    case vec_store_mode:
+	    case vec_storebmsk_mode:
+	    case vec_elmt_load_mode:
+	    case vec_elmt_store_mode:
+	    case vec_gather_mode:
+	    case vec_gather_prefetch_mode:
+	    case vec_scatter_mode:
+	    case vec_scatter_prefetch_mode:
+	      if (current_opcode_62_map == l1om_map)
+		shift = l1om.shift;
+	    case evex_w_fp_mode:
+	    case evex_w_fp_rounding_mode:
+	    case evex_w_dq_mode:
+	    case evex_w_dq_rounding_mode:
+	    case evex_w_mode:
+	    case evex_w_rounding_mode:
+	    case evex_bcstonly_half_w_mode:
+	    case evex_bcstonly2_w_mode:
+	    case evex_bcstonly2_w_rounding_mode:
+	    case evex_down_w_fp_mode:
+	    case evex_down_vsib_w_fp_mode:
+	    case evex_down_nobcst_w_fp_mode:
+	    case evex_down_w_dq_mode:
+	    case evex_down_vsib_w_dq_mode:
+	    case evex_down_nobcst_w_dq_mode:
+	    case evex_up_w_fp_mode:
+	    case evex_up_vsib_w_fp_mode:
+	    case evex_up_nobcst_w_fp_mode:
+	    case evex_up_bcstx4_w_fp_mode:
+	    case evex_up_w_dq_mode:
+	    case evex_up_vsib_w_dq_mode:
+	    case evex_up_nobcst_w_dq_mode:
+	    case evex_up_bcstx4_w_dq_mode:
+	    case evex_pf_vsib_w_fp_mode:
+	      if (shift == -1)
+		abort ();
+	      disp <<= shift;
+	      break;
+	    default:
+	      if (shift != -1)
+		abort ();
+	      break;
+	    }
 	  break;
 	case 2:
 	  disp = get32s ();
@@ -13313,6 +15891,28 @@ OP_E_memory (int bytemode, int sizeflag)
 	  oappend (scratchbuf);
 	}
     }
+
+  if (vex.evex)
+    {
+      if (vex.eh)
+	oappend ("{eh}");
+      switch (bytemode)
+	{
+	case evex_pf_vsib_w_fp_mode:
+	  oappend (mem [vex.swizzle].name);
+	case evex_down_w_fp_mode:
+	case evex_down_vsib_w_fp_mode:
+	case evex_down_nobcst_w_fp_mode:
+	case evex_down_w_dq_mode:
+	case evex_down_vsib_w_dq_mode:
+	case evex_down_nobcst_w_dq_mode:
+	  oappend (names_mask_flag[vex.mask_register_specifier]);
+	  break;
+	default:
+	  oappend (mem [vex.swizzle].name);
+	  break;
+	}
+    }
 }
 
 static void
@@ -13375,6 +15975,9 @@ OP_G (int bytemode, int sizeflag)
 	oappend (names64[modrm.reg + add]);
       else
 	oappend (names32[modrm.reg + add]);
+      break;
+    case mask_mode:
+      oappend (names_mask[modrm.reg + add]);
       break;
     default:
       oappend (INTERNAL_DISASSEMBLER_ERROR);
@@ -14040,6 +16643,12 @@ OP_XMM (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
   USED_REX (REX_R);
   if (rex & REX_R)
     reg += 8;
+  if (vex.evex)
+    {
+      if (!vex.r)
+	reg+= 16;
+    }
+
   if (need_vex
       && bytemode != xmm_mode
       && bytemode != scalar_mode)
@@ -14055,6 +16664,15 @@ OP_XMM (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
 	  else
 	    names = names_xmm;
 	  break;
+	case 512:
+	  if (vex.evex)
+	    names = names_zmm;
+	  else
+	    {
+	      BadOp ();
+	      return;
+	    }
+	  break;
 	default:
 	  abort ();
 	}
@@ -14062,6 +16680,25 @@ OP_XMM (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
   else
     names = names_xmm;
   oappend (names[reg]);
+  if (vex.evex)
+    {
+      const struct Vec_MemSwizzle *down;
+
+      switch (bytemode)
+	{
+	case evex_down_w_fp_mode:
+	  down = vex.w ? Vec_fp_DownConv64 : Vec_fp_DownConv32;
+	  oappend (down [vex.swizzle].name);
+	  break;
+	case evex_down_w_dq_mode:
+	  down = vex.w ? Vec_int_DownConv64 : Vec_int_DownConv32;
+	  oappend (down [vex.swizzle].name);
+	  break;
+	default:
+	  oappend (names_mask_flag[vex.mask_register_specifier]);
+	  break;
+	}
+    }
 }
 
 static void
@@ -14155,6 +16792,12 @@ OP_EX (int bytemode, int sizeflag)
   USED_REX (REX_B);
   if (rex & REX_B)
     reg += 8;
+  if (vex.evex)
+    {
+      USED_REX (REX_X);
+      if ((rex & REX_X))
+	reg += 16;
+    }
 
   if ((sizeflag & SUFFIX_ALWAYS)
       && (bytemode == x_swap_mode
@@ -14187,6 +16830,20 @@ OP_EX (int bytemode, int sizeflag)
 	case 256:
 	  names = names_ymm;
 	  break;
+	case 512:
+	  if (vex.evex)
+	    {
+	      if (bytemode == evex_bcstonly_half_w_mode)
+		names = names_ymm;
+	      else
+		names = names_zmm;
+	    }
+	  else
+	    {
+	      BadOp ();
+	      return;
+	    }
+	  break;
 	default:
 	  abort ();
 	}
@@ -14194,6 +16851,25 @@ OP_EX (int bytemode, int sizeflag)
   else
     names = names_xmm;
   oappend (names[reg]);
+  if (vex.evex)
+    {
+      if (vex.eh)
+	{
+	  if (bytemode != evex_w_fp_rounding_mode
+	      && bytemode != evex_w_dq_rounding_mode
+	      && bytemode != evex_w_rounding_mode
+	      && bytemode != evex_bcstonly2_w_rounding_mode)
+	    oappend ("{eh}");
+	}
+      else
+	{
+	  if (bytemode == evex_bcstonly2_w_mode
+	      || bytemode == evex_bcstonly2_w_rounding_mode)
+	    oappend (Vec_reg_BroadcastOnly2_Swizzle [vex.swizzle]);
+	  else
+	    oappend (Vec_reg_Swizzle [vex.swizzle]);
+	}
+    }
 }
 
 static void
@@ -14675,6 +17351,12 @@ OP_VEX (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
     return;
 
   reg = vex.register_specifier;
+  if (vex.evex)
+    {
+      if (!vex.v)
+	reg += 16;
+    }
+
   if (bytemode == vex_scalar_mode)
     {
       oappend (names_xmm[reg]);
@@ -14687,6 +17369,7 @@ OP_VEX (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
       switch (bytemode)
 	{
 	case vex_mode:
+	case vex_mask_mode:
 	case vex128_mode:
 	case vex_vsib_q_w_dq_mode:
 	  names = names_xmm;
@@ -14697,6 +17380,9 @@ OP_VEX (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
 	  else
 	    names = names32;
 	  break;
+	case mask_mode:
+	  names = names_mask;
+	  break;
 	default:
 	  abort ();
 	  return;
@@ -14706,6 +17392,7 @@ OP_VEX (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
       switch (bytemode)
 	{
 	case vex_mode:
+	case vex_mask_mode:
 	case vex256_mode:
 	  names = names_ymm;
 	  break;
@@ -14717,11 +17404,34 @@ OP_VEX (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
 	  return;
 	}
       break;
+    case 512:
+      if (vex.evex)
+	switch (bytemode)
+	  {
+	  case mask_zmm_mode:
+	    names = names_mask;
+	    break;
+	  case vex_mode:
+	  case vex_mask_mode:
+	    names = names_zmm;
+	    break;
+	  default:
+	    abort ();
+	  }
+      else
+	{
+	  BadOp ();
+	  return;
+	}
+      break;
     default:
       abort ();
       break;
     }
   oappend (names[reg]);
+
+  if (bytemode == vex_mask_mode)
+    oappend (names_mask_flag[vex.mask_register_specifier]);
 }
 
 /* Get the VEX immediate byte without moving codep.  */
@@ -15096,18 +17806,63 @@ static void
 VCMP_Fixup (int bytemode ATTRIBUTE_UNUSED, int sizeflag ATTRIBUTE_UNUSED)
 {
   unsigned int cmp_type;
+  unsigned int cmp_size;
+  struct op *cmp_op;
+  
+  if (vex.evex)
+    {
+      cmp_op = simd_cmp_op;
+      cmp_size = ARRAY_SIZE (simd_cmp_op);
+    }
+  else
+    {
+      cmp_op = vex_cmp_op;
+      cmp_size = ARRAY_SIZE (vex_cmp_op);
+    }
 
   FETCH_DATA (the_info, codep + 1);
   cmp_type = *codep++ & 0xff;
-  if (cmp_type < ARRAY_SIZE (vex_cmp_op))
+  if (cmp_type < cmp_size)
     {
       char suffix [3];
       char *p = mnemonicendp - 2;
       suffix[0] = p[0];
       suffix[1] = p[1];
       suffix[2] = '\0';
-      sprintf (p, "%s%s", vex_cmp_op[cmp_type].name, suffix);
-      mnemonicendp += vex_cmp_op[cmp_type].len;
+      sprintf (p, "%s%s", cmp_op[cmp_type].name, suffix);
+      mnemonicendp += cmp_op[cmp_type].len;
+    }
+  else
+    {
+      /* We have a reserved extension byte.  Output it directly.  */
+      scratchbuf[0] = '$';
+      print_operand_value (scratchbuf + 1, 1, cmp_type);
+      oappend (scratchbuf + intel_syntax);
+      scratchbuf[0] = '\0';
+    }
+}
+
+static void
+VPCMP_Fixup (int bytemode ATTRIBUTE_UNUSED,
+	     int sizeflag ATTRIBUTE_UNUSED)
+{
+  unsigned int cmp_type;
+  
+  if (!vex.evex)
+    abort ();
+
+  FETCH_DATA (the_info, codep + 1);
+  cmp_type = *codep++ & 0xff;
+  if (cmp_type < ARRAY_SIZE (simd_cmp_op)
+      || cmp_type == 3
+      || cmp_type == 7)
+    {
+      char suffix [2];
+      char *p = mnemonicendp - 1;
+      suffix[0] = p[0];
+      suffix[1] = '\0';
+      sprintf (p, "%s%s", simd_cmp_op[cmp_type].name, suffix);
+      mnemonicendp += simd_cmp_op[cmp_type].len;
     }
   else
     {
@@ -15241,3 +17996,607 @@ OP_LWP_E (int bytemode ATTRIBUTE_UNUSED, int sizeflag ATTRIBUTE_UNUSED)
   oappend (names[vex.register_specifier]);
 }
 
+static void
+OP_Mask (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
+{
+  if (!vex.evex
+      || vex.length != 512
+      || bytemode != mask_mode)
+    abort ();
+
+  USED_REX (REX_R);
+  if ((rex & REX_R) != 0 || !vex.r)
+    {
+      BadOp ();
+      return;
+    }
+
+  oappend (names_mask [modrm.reg]);
+  oappend (names_mask_flag[vex.mask_register_specifier]);
+}
+
+static void
+OP_Rounding (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
+{
+  if (!vex.evex
+      || (bytemode != evex_rounding_mode
+	  && bytemode != evex_sae_mode))
+    abort ();
+  if (modrm.mod == 3 && vex.eh)
+    {
+      if (bytemode == evex_rounding_mode)
+	oappend (Vec_reg_Rounding[vex.swizzle]);
+      else
+	oappend (Vec_reg_SAE[vex.swizzle]);
+    }
+}
+
+static void
+L1OM_62_update_rex (int sizeflag)
+{
+  unsigned int opcode;
+
+  if (L1OM_rex_done)
+    return;
+
+  L1OM_rex_done = 1;
+  opcode = insn_codep [1];
+
+  /* All bits in the REX prefix are ignored.  */
+  rex_ignored = rex;
+
+  /* !REX bits in opcode are used.  */
+  switch (opcode & 0xf)
+    {
+    case 0x0:   /* bsfi */
+    case 0x1:   /* bsri */
+    case 0x2:   /* bsff */
+    case 0x3:   /* bsrf */
+    case 0x4:   /* bitinterleave11 */
+    case 0x5:   /* bitinterleave21 */
+    case 0x6:   /* insertfield */
+    case 0x7:   /* rotatefield */
+    case 0x8:   /* countbits */
+    case 0x9:   /* quadmask16 */
+      /* Opcodes contain all 4 !REX bits. */
+      rex = L1OM_CONVERT_REX_BITS ((~opcode >> 4) & 0xf);
+
+      /* Adjust suffix from 'l' to 'q' */
+      if (!intel_syntax
+	  && (sizeflag & SUFFIX_ALWAYS)
+	  && (rex & REX_W))
+        {
+          char *p = obuf + strlen (obuf);
+          if (p [-1] != 'l')
+	    abort ();
+          p [-1] = 'q';
+        }
+      break;
+
+    case 0xb:
+      if (opcode == 0xfb)
+	{
+	  /* vkmovlhb */
+	  rex = 0;
+	}
+      else
+	{
+	  /* Opcodes contain !REX.B and !REX.X bits:  vprefetch1,
+	     vprefetch2, clevict1, ldvxcsr and stvxcsr.  */
+	  rex = L1OM_CONVERT_REX_BITS ((~opcode >> 4)
+				       & (L1OM_REX_B | L1OM_REX_X));
+	}
+      break;
+
+    case 0xc:
+    case 0xd:
+    case 0xe:
+      if (modrm.mod != 3)
+	{
+	  BadOp ();
+	  return;
+	}
+
+      switch (opcode)
+	{
+        case 0x9c:  /* vkmov %k1, %r8w/%r8d */
+        case 0xdc:  /* vkmov %k1, %ax/%eax */
+	  /* Opcode contains !REX.B bit.  */
+	  rex = L1OM_CONVERT_REX_BITS ((~opcode >> 4) & L1OM_REX_B);
+        break;
+
+        case 0xcc:  /* vkmov %r8w/%r8d, %k1 */
+        case 0xec:  /* vkmov %ax/%eax, %k1 */
+	  /* Opcode contains !REX.R bit.  */
+          rex = L1OM_CONVERT_REX_BITS ((~opcode >> 4) & L1OM_REX_R);
+          break;
+
+        case 0xcd: /* vkand */
+        case 0xce: /* vkor */
+        case 0xdd: /* vkandn */
+        case 0xde: /* vkortest */
+        case 0xed: /* vkandnr  */
+        case 0xee: /* vkxor */
+        case 0xfc: /* vkmov */
+        case 0xfd: /* vknot */
+        case 0xfe: /* vkxnor  */
+	  /* Opcodes contain no !REX bits.  */
+	  rex = 0;
+          break;
+
+        default:
+          abort ();
+          break;
+        }
+      break;
+
+    case 0xf:
+      switch (opcode)
+	{
+        case 0x8f:  /* delay/spflt %r8 */
+        case 0x9f:  /* delay/spflt %r8d */
+        case 0xcf:  /* delay/spflt %rax */
+        case 0xdf:  /* delay/spflt %eax */
+	  if (modrm.mod != 3
+	      || (modrm.reg != 0 && modrm.reg != 1))
+	    {
+	      BadOp ();
+	      return;
+	    }
+
+	  /* Opcode contains !REX.B and !REX.W bits.  */
+	  rex = L1OM_CONVERT_REX_BITS ((~opcode >> 4)
+				       & (L1OM_REX_B | L1OM_REX_W));
+	  break;
+
+	case 0xef: /* vkswapb */
+	  rex = 0;
+	  break;
+
+	default:
+	  abort ();
+	  break;
+	}
+      break;
+
+    default:
+      abort ();
+      break;
+    }
+}
+
+static void
+OP_L1OM_G (int bytemode, int sizeflag)
+{
+  switch (bytemode)
+    {
+    case v_mode:
+    case mask_mode:
+    case mask_dest_mode:
+
+      /* It must be L1OM mask or scalar instruction.  */
+      if (insn_codep [0] != 0x62)
+        abort ();
+
+      L1OM_62_update_rex (sizeflag);
+      OP_G (bytemode, sizeflag);
+      break;
+
+    default:
+      abort ();
+      break;
+    }
+}
+
+static void
+OP_L1OM_ER (int bytemode, int sizeflag, void (*op) (int, int))
+{
+  unsigned int swizzle, vec, transform, mask;
+  const struct Vec_MemSwizzle *mem;
+  const struct Vec_MemSwizzle *load;
+  const struct Vec_MemSwizzle *store;
+  const struct Vec_MemSwizzle *fullup;
+  const struct Vec_MemSwizzle *down;
+
+  /* If the mode is 32bit, we treat it as 32bit.  */
+  if ((prefixes & PREFIX_DATA)
+      && bytemode != vec_norm_fp32_mode
+      && bytemode != vec_norm_int32_mode)
+    {
+      if (bytemode == vec_norm_int64_mode)
+	mem = L1OM_int_mem_Swizzle64;
+      else
+	mem = L1OM_fp_mem_Swizzle64;
+      load = L1OM_load_Swizzle64;
+      store = L1OM_store_Swizzle64;
+      fullup = L1OM_FullUpTrans64;
+      down = L1OM_DownTrans64;
+    }
+  else
+    {
+      if (bytemode == vec_norm_int32_mode)
+	mem = L1OM_int_mem_Swizzle32;
+      else
+	mem = L1OM_fp_mem_Swizzle32;
+      load = L1OM_load_Swizzle32;
+      store = L1OM_store_Swizzle32;
+      fullup = L1OM_FullUpTrans32;
+      down = L1OM_DownTrans32;
+    }
+
+  switch (bytemode)
+    {
+    case b_mode:
+    case d_mode:
+    case v_mode:
+    case mask_mode:
+    case vec_mem_mode:
+      /* It must be L1OM mask or scalar instruction.  */
+      if (insn_codep [0] != 0x62)
+	abort ();
+
+      /* vprefetch1 and vprefetch2 use Vec Disp8.  */
+      if (bytemode == vec_mem_mode)
+	l1om.shift = 6;
+
+      L1OM_62_update_rex (sizeflag);
+      op (bytemode, sizeflag);
+      break;
+
+    case vec_load_mode:
+    case vec_elmt_load_mode:
+      swizzle = (l1om.swizzle & 0x70) >> 4;
+      transform = (l1om.modrmext & 0xf8) >> 3;
+      /* All bits in the REX prefix are ignored.  */
+      rex_ignored = rex;
+      rex = l1om.swizzle & 0x3;
+      if (bytemode == vec_load_mode)
+	l1om.shift = load [swizzle].shift + fullup [transform].shift;
+      else
+	l1om.shift = fullup [transform].shift;
+      op (bytemode, sizeflag);
+      if ((l1om.swizzle & 0x80))
+	oappend ("{nt}");
+      if (bytemode == vec_load_mode)
+	oappend (load [swizzle].name);
+      else if (swizzle != 0)
+	oappend ("{(reserved)}");
+      oappend (fullup [transform].name);
+      break;
+
+    case vec_store_mode:
+    case vec_storebmsk_mode:
+    case vec_elmt_store_mode:
+      /* All bits in the REX prefix are ignored.  */
+      rex_ignored = rex;
+      rex = l1om.swizzle & 0x3;
+      switch (bytemode)
+	{
+	case vec_store_mode:
+	  swizzle = (l1om.swizzle & 0x70) >> 4;
+	  transform = (l1om.modrmext & 0x78) >> 3;
+	  l1om.shift = store [swizzle].shift + down [transform].shift;
+	  break;
+	case vec_elmt_store_mode:
+	  transform = (l1om.modrmext & 0x78) >> 3;
+	  l1om.shift = down [transform].shift;
+	  break;
+	default:
+	  l1om.shift = 6;
+	  break;
+	}
+      mask = l1om.modrmext & 7;
+      op (bytemode, sizeflag);
+      oappend (names_mask_flag[mask]);
+      if ((l1om.swizzle & 0x80))
+	oappend ("{nt}");
+      break;
+
+    case vec_norm_fp_mode:
+    case vec_norm_fp32_mode:
+    case vec_norm_fp64_mode:
+    case vec_norm_int32_mode:
+    case vec_norm_int64_mode:
+    case vec_shuf_mode:
+      /* It must be the source of L1OM vector instructions.  */
+      if (modrm.mod == 3)
+	{
+	  vec = modrm.rm | (l1om.swizzle & 0x3) << 3;
+	  oappend (names_L1OM_vec[vec]);
+	  if (bytemode != vec_shuf_mode)
+	    {
+	      swizzle = (l1om.swizzle & 0x70) >> 4;
+	      oappend (L1OM_reg_Swizzle [swizzle]);
+	    }
+
+	  /* Skip mod/rm byte.  */
+	  MODRM_CHECK;
+	  codep++;
+	}
+      else
+	{
+	  /* All bits in the REX prefix are ignored.  */
+	  rex_ignored = rex;
+	  rex = l1om.swizzle & 0x3;
+	  if (bytemode != vec_shuf_mode)
+	    {
+	      swizzle = (l1om.swizzle & 0x70) >> 4;
+	      l1om.shift = mem [swizzle].shift;
+	    }
+	  else
+	    {
+	      /* Silence gcc.  */
+	      mem = NULL;
+	      swizzle = 0;
+	    }
+	  op (bytemode, sizeflag);
+	  if ((l1om.swizzle & 0x80))
+	    oappend ("{nt}");
+	  if (bytemode != vec_shuf_mode)
+	    oappend (mem [swizzle].name);
+	}
+      break;
+
+    case vec_gather_mode:
+    case vec_gather_prefetch_mode:
+    case vec_scatter_mode:
+    case vec_scatter_prefetch_mode:
+      /* All bits in the REX prefix are ignored.  */
+      rex_ignored = rex;
+      rex = l1om.swizzle & 0x3;
+      /* 32bit only.  */
+      if (bytemode == vec_gather_mode
+	  || bytemode == vec_gather_prefetch_mode)
+	{
+	  transform = (l1om.modrmext & 0xf8) >> 3;
+	  l1om.shift = L1OM_FullUpTrans32 [transform].shift;
+	}
+      else
+	{
+	  transform = (l1om.modrmext & 0x78) >> 3;
+	  l1om.shift = L1OM_DownTrans32 [transform].shift;
+	}
+      op (bytemode, sizeflag);
+      if (bytemode != vec_gather_mode)
+	{
+	  mask = l1om.modrmext & 7;
+	  oappend (names_mask_flag[mask]);
+	}
+      if ((l1om.swizzle & 0x80))
+	oappend ("{nt}");
+      if (bytemode == vec_gather_mode
+	  || bytemode == vec_gather_prefetch_mode)
+	oappend (L1OM_FullUpTrans32 [transform].name);
+      else if (bytemode == vec_scatter_prefetch_mode)
+	oappend (L1OM_DownTrans32 [transform].name);
+      break;
+
+    default:
+      abort ();
+      break;
+    }
+}
+
+static void
+OP_L1OM_E (int bytemode, int sizeflag)
+{
+  OP_L1OM_ER (bytemode, sizeflag, OP_E);
+}
+
+static void
+OP_L1OM_R (int bytemode, int sizeflag)
+{
+  OP_L1OM_ER (bytemode, sizeflag, OP_R);
+}
+
+static void
+OP_L1OM_Reg (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
+{
+  unsigned int swizzle, vec, transform, mask;
+  const struct Vec_MemSwizzle *store, *down;
+
+  switch (bytemode)
+    {
+    case mask_dest_mode:
+      mask = l1om.modrmext & 7;
+      oappend (names_mask[modrm.reg]);
+      oappend (names_mask_flag[mask]);
+      break;
+    case mask_mid_mode:
+      mask = (l1om.modrmext & 0xf8) >> 3;
+      oappend (names_mask[mask]);
+      break;
+    case vec_mid_mode:
+      vec = (l1om.modrmext & 0xf8) >> 3;
+      oappend (names_L1OM_vec[vec]);
+      break;
+    case vec_dest_mode:
+      vec = modrm.reg | (l1om.swizzle & 0xc) << 1;
+      mask = l1om.modrmext & 7;
+      oappend (names_L1OM_vec[vec]);
+      oappend (names_mask_flag[mask]);
+      break;
+    case vec_storebmsk_mode:
+      vec = modrm.reg | (l1om.swizzle & 0xc) << 1;
+      oappend (names_L1OM_vec[vec]);
+      if ((l1om.modrmext & 0xf8) != 0)
+	oappend ("{(reserved)}");
+      break;
+    case vec_store_mode:
+      vec = modrm.reg | (l1om.swizzle & 0xc) << 1;
+      oappend (names_L1OM_vec[vec]);
+      if (prefixes & PREFIX_DATA)
+	{
+	  store = L1OM_store_Swizzle64;
+	  down = L1OM_DownTrans64;
+	}
+      else
+	{
+	  store = L1OM_store_Swizzle32;
+	  down = L1OM_DownTrans32;
+	}
+      transform = (l1om.modrmext & 0x78) >> 3;
+      swizzle = (l1om.swizzle & 0x70) >> 4;
+      oappend (store [swizzle].name);
+      oappend (down [transform].name);
+      break;
+    case vec_scatter_mode:
+      transform = (l1om.modrmext & 0x78) >> 3;
+      vec = modrm.reg | (l1om.swizzle & 0xc) << 1;
+      oappend (names_L1OM_vec[vec]);
+      /* 32bit only.  */
+      oappend (L1OM_DownTrans32 [transform].name);
+      break;
+    default:
+      abort ();
+    }
+}
+
+static void
+OP_L1OM_I (int bytemode, int sizeflag ATTRIBUTE_UNUSED)
+{
+  bfd_signed_vma op;
+  bfd_signed_vma mask = -1;
+  int imm;
+  unsigned int i;
+  static char perm [] = "{XXXX}";
+
+  switch (bytemode)
+    {
+    case imm2_cmpbmsk_mode:
+      mask = 0x3;
+      op = l1om.swizzle >> 2;
+      break;
+    case imm2_cvt_float_mode:
+      imm = l1om.modrmext >> 6;
+      oappend (Vec_RC_Float [imm]);
+      return;
+      break;
+    case imm2_cvt_inf_mode:
+      imm = l1om.modrmext >> 6;
+      oappend (Vec_RC_Inf [imm]);
+      return;
+      break;
+    case imm2_scalar_mode:
+      mask = 0x3;
+      op = modrm.reg;
+      break;
+    case imm2_store_mode:
+      mask = 0x3;
+      op = l1om.swizzle >> 4;
+      break;
+    case imm3_cmp_mode:
+      /* It must be L1OM compare instruction.  */
+      switch ((insn_codep [3] & 0x23))
+	{
+	case 0x20:
+	  /* vcmppX */
+	case 0x21:
+	  /* vcmppi */
+	case 0x22:
+	  /* vcmppu */
+	  imm = ((l1om.swizzle & 0xc) >> 2) | (insn_codep [3] & 0x4);
+	  break;
+	default:
+	  abort ();
+	}
+      oappend (Vec_Compare [imm]);
+      return;
+      break;
+    case imm3_cmpbmsk_mode:
+      /* It must be L1OM compare byte mask instruction.  */
+      if ((insn_codep [3] & 0x28) == 0x28)
+	imm = insn_codep [3] & 0x7;
+      else
+	abort ();
+      oappend (Vec_Compare [imm]);
+      return;
+      break;
+    case imm3_cvt_mode:
+      mask = 0x7;
+      op = l1om.modrmext >> 3;
+      break;
+    case imm3_expadj_mode:
+      imm = (l1om.modrmext >> 3) & 0x7;
+      oappend (Vec_Expadj [imm]);
+      return;
+      break;
+    case imm3_scalar_mode:
+      mask = 0x7;
+      op = modrm.reg;
+      break;
+    case imm5_mode:
+      mask = 0x1f;
+      op = l1om.modrmext >> 3;
+      break;
+    case imm5_low_mode:
+      mask = 0x1f;
+      op = l1om.imm >> 6;
+      break;
+    case imm5_high_mode:
+      mask = 0x1f;
+      op = l1om.imm >> 11;
+      break;
+    case imm6_rot_mode:
+      mask = 0x3f;
+      l1om.imm = get16 ();
+      op = l1om.imm;
+      break;
+    case imm8_low_mode:
+      mask = 0xff;
+      op = l1om.imm >> 16;
+      break;
+    case imm8_high_mode:
+      mask = 0xff;
+      op = l1om.imm >> 24;
+      break;
+    case imm8_perm32_mode:
+      imm = (l1om.imm >> 8) & 0xff;
+      for (i = 0; i < 4; i++)
+	{
+	  perm [4 - i] = 'a' + ((imm) & 0x3);
+	  imm >>= 2;
+	}
+      oappend (perm);
+      return;
+      break;
+    case imm8_perm128_mode:
+      l1om.imm = get16 ();
+      imm = l1om.imm & 0xff;
+      for (i = 0; i < 4; i++)
+	{
+	  perm [4 - i] = '0' + ((imm) & 0x3);
+	  imm >>= 2;
+	}
+      oappend (perm);
+      return;
+      break;
+    case imm16_rot_mode:
+      mask = 0xffff;
+      l1om.imm = get32 ();
+      op = l1om.imm;
+      break;
+    case imm21_mode:
+      mask = 0x1ffffff;
+      op = get16 ();
+      op |= (l1om.modrmext & 0xf8) << 13;
+      break;
+    default:
+      abort ();
+    }
+
+  op &= mask;
+  scratchbuf[0] = '$';
+  print_operand_value (scratchbuf + 1, 1, op);
+  oappend (scratchbuf + intel_syntax);
+  scratchbuf[0] = '\0';
+}
+
+static void
+OP_L1OM_M (int bytemode, int sizeflag)
+{
+  if (modrm.mod == 3)
+    BadOp ();
+  else
+    OP_L1OM_E (bytemode, sizeflag);
+}
