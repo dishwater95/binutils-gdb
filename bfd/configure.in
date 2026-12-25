@@ -466,10 +466,14 @@ changequote([,])dnl
 	COREFILE=trad-core.lo
 	TRAD_HEADER='"hosts/vaxbsd.h"'
 	;;
-  x86_64-*-linux*)
+changequote(,)dnl
+  x86_64-*-linux* | [lk]1om-*-linux*)
+changequote([,])dnl
 	CORE_HEADER='"hosts/x86-64linux.h"'
 	;;
-  x86_64-*-netbsd* | x86_64-*-openbsd*)
+changequote(,)dnl
+  x86_64-*-netbsd* | x86_64-*-openbsd* | [lk]1om-*-netbsd* | [lk]1om-*-openbsd*)
+changequote([,])dnl
 	COREFILE=netbsd-core.lo
 	;;
   esac
