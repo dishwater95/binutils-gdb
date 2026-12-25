@@ -1,0 +1,1117 @@
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Add CheckRegSize to bsff, bsfi, bsrf, bsri,
+	bitinterleave11, bitinterleave21, countbits and quadmask16.
+	* i386-tbl.h: Regenerated.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Add 0F to VEX opcode enums.
+
+2010-05-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (print_insn): Call get_sib only for valid
+	instruction.
+
+2010-04-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (L1OM_fp_mem_Swizzle32): Replace -1 with 0.
+	(L1OM_fp_mem_Swizzle64): Likewise.
+	(L1OM_int_mem_Swizzle32): Likewise.
+	(L1OM_int_mem_Swizzle64): Likewise.
+	(L1OM_load_Swizzle32): Likewise.
+	(L1OM_load_Swizzle64): Likewise.
+	(L1OM_FullUpTrans32): Likewise.
+	(L1OM_FullUpTrans64): Likewise.
+	(L1OM_store_Swizzle32): Likewise.
+	(L1OM_store_Swizzle64): Likewise.
+	(L1OM_DownTrans32): Likewise.
+	(L1OM_DownTrans64): Likewise.
+
+2010-04-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (OP_L1OM_ER): Only take 4bits for DownConv.
+	(OP_L1OM_Reg): Likewise.
+
+2010-03-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB EAS 4.3.0
+	* i386-dis-l1om.h: Add vgatherpf2d and vscatterpf2d.
+
+	* i386-opc.tbl: Add vgatherpf2d and vscatterpf2d.
+	* i386-tbl.h: Regenerated.
+
+2010-03-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB EAS 4.3.0
+	* i386-dis-l1om.h: Add PREFIX_L1OM_D604.
+
+	* i386-dis.c (L1OMImm5): New.
+	(imm5_mode): Likewise.
+	(REG_L1OM_D604): Likewise.
+	(MOD_L1OM_D604_REG_0): Likewise.
+	(PREFIX_L1OM_D604): Likewise.
+	(reg_table): Add REG_L1OM_D604.
+	(mod_table): Add MOD_L1OM_D604_REG_0. 
+	(OP_L1OM_I): Handle imm5_mode.  Remove duplicated check.
+
+	* i386-opc.tbl: Add "delay imm5".
+	* i386-tbl.h: Regenerated.
+
+2010-01-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis-l1om.h: Check NEED_PREFIX_TABLE and NEED_OPCODE_TABLE.
+	* i386-dis.c: Updated.
+
+2010-01-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (prefix_table): Move L1OM prefix entries to ...
+	* i386-dis-l1om.h: Here.
+
+2010-01-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis-l1om.h (L1OM_62_table): Replace { "(bad)", { XX } }
+	with { Bad_Opcode }.
+	(L1OM_D6_table): Likewse.
+
+	* i386-dis.c (reg_table): Replace { "(bad)", { XX } } with
+	{ Bad_Opcode }.  Remove trailing "(bad)" entries.
+	(prefix_table): Likewse.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove VecCvt, VecCompare
+	and VecCmpBmsk. Move VecOp before VecType.
+
+	* i386-opc.h (VECNORMAL): New.
+	(VECCONVERT): Likewse.
+	(VECCOMPARE): Likewse.
+	(VecOp): Moved before VecType.
+	(i386_opcode_modifier): Move vecop before vectype.  Remove
+	veccvt, veccompare and veccmpbmsk.
+
+	* i386-opc.tbl: Replace VecCvt with VecOp=2 and VecCompare with
+	VecOp=3.
+	* i386-tbl.h: Regenerated.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Replace VecNorm with VecType.
+
+	* i386-opc.h (VECNORMXXX): Renamed to ...
+	(VECXXX): This.
+	(VecNorm): Renamed to ...
+	(VecType): Likewise.
+	(i386_opcode_modifier): Replace vecnorm with vectype.
+
+	* i386-opc.tbl: Replace VecNorm with VecType.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (VECNORMFP): New.
+	(VECNORMINT): Likewise.
+	(VECNORMSHUF): Likewise.
+	(VECLOAD): Likewise.
+	(VECSTORE): Likewise.
+
+2009-12-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Don't mask out CpuL1OM from
+	CPU_UNKNOWN_FLAGS.
+	* i386-init.h: Regenerated.
+
+2009-11-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (print_insn): Check rex_ignored.
+
+2009-11-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (L1OM_62_table, L1OM_D6_table): Moved to ...
+	* i386-dis-l1om.h: Here.  New.
+
+2009-10-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Simplify enums.
+
+2009-10-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (print_insn): Always clear L1OM_rex_done.
+
+2009-09-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove Vec64From and Vec64To.
+	Add VecESize and DataPrefix.
+
+	* i386-opc.h (Vec64From): Renamed to ...
+	(VecESize): This.
+	(Vec64To): Renamed to ...
+	(DataPrefix): This.
+	(i386_opcode_modifier): Remove vec64from and vec64to.  Add
+	vecesize and dataprefix.
+
+	* i386-opc.tbl: Replace Vec64From with VecESize|DataPrefix.
+	Replace Vec64To with DataPrefix.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove VecNormFP, VecNormInt
+	and VecShuf.  Add VecNorm.
+
+	* i386-opc.h (VecNormFP): Removed.
+	(VecNormInt): Likewise.
+	(VecShuf): Likewise.
+	(VecNorm): New.
+	(i386_opcode_modifier): Remove vecnormfp, vecnormint and
+	vecshuf.  Add vecnorm.
+
+	* i386-opc.tbl: Replace VecNormFP/VecNormInt/VecShuf with
+	VecNorm=1/VecNorm=2/VecNorm=3.
+	* i386-tbl.h: Regenerated.
+
+2009-09-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove VecLoad and VecStore.
+	Add VecMem.
+
+	* i386-opc.h (VecLoad): Removed.
+	(VecStore): Likewise.
+	(VecMem): New.
+	(i386_opcode_modifier): Remove vecload and vecstore.  Add
+	vecmem.
+
+	* i386-opc.tbl: Replace VecLoad with VecMem=1 and VecStore
+	with VecMem=2.
+	* i386-tbl.h: Regenerated.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (L1OM_FullUpTrans32): Correct shift for
+	{unorm10A}, {unorm10B}, {unorm10C}, {unorm2D}, {float11A},
+	{float11B} and {float10C}.
+
+2009-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (OP_E_memory): Use switch.
+
+2009-09-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (operand_type_init): Use Vec_ImmX instead of
+	VEC_ImmX.
+	(opcode_modifiers): Add VecOp and VecDisp8.
+
+	* i386-opc.h (VecOp): New.
+	(VecDisp8): Likewise.
+	(i386_opcode_modifier): Add vecop and vecdisp8.
+
+	* i386-opc.tbl: Add VecOp and VecDisp8 to L1OM vector
+	instructions.  Add VecDisp8 to vprefetch1 and vprefetch2.
+	* i386-tbl.h: Regenerated.
+
+2009-09-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (PREFIX_L1OM_XXXX): Remove a tab.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (names_vec): Renamed to ...
+	(names_L1OM_vec): This.
+	(intel_names_vec): Renamed to ...
+	(intel_names_L1OM_vec): This.
+	(att_names_vec): Renamed to ...
+	(att_names_L1OM_vec): This.
+	(print_insn): Updated.
+	(OP_E_memory): Likewise.
+	(OP_L1OM_ER): Likewise.
+	(OP_L1OM_Reg): Likewise.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Add a blank line.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove NoTrans.
+
+	* i386-opc.h (NoTrans): Removed.
+	(i386_opcode_modifier): Remove notrans.
+
+	* i386-tbl.h: Regenerated.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (l1om): Re-indent.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (Vec_reg_Swizzle): Renamed to ...
+	(L1OM_reg_Swizzle): This.
+	(Vec_fp_mem_Swizzle32): Renamed to ...
+	(L1OM_fp_mem_Swizzle32): This.
+	(Vec_fp_mem_Swizzle64): Renamed to ...
+	(L1OM_fp_mem_Swizzle64): This.
+	(Vec_int_mem_Swizzle32): Renamed to ...
+	(L1OM_int_mem_Swizzle32): This.
+	(Vec_int_mem_Swizzle64): Renamed to ...
+	(L1OM_int_mem_Swizzle64): This.
+	(Vec_load_Swizzle32): Renamed to ...
+	(L1OM_load_Swizzle32): This.
+	(Vec_load_Swizzle64): Renamed to ...
+	(L1OM_load_Swizzle64): This.
+	(Vec_FullUpTrans32): Renamed to ...
+	(L1OM_FullUpTrans32): This.
+	(Vec_FullUpTrans64): Renamed to ...
+	(L1OM_FullUpTrans64): This.
+	(Vec_store_Swizzle32): Renamed to ...
+	(L1OM_store_Swizzle32): This.
+	(Vec_store_Swizzle64): Renamed to ...
+	(L1OM_store_Swizzle64): This.
+	(Vec_DownTrans32): Renamed to ...
+	(L1OM_DownTrans32): This.
+	(Vec_DownTrans64): Renamed to ...
+	(L1OM_DownTrans64): This.
+	(OP_L1OM_ER): Updated.
+	(OP_L1OM_Reg): Likewise.
+
+2009-08-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Add CpuL1OMNI back to
+	CPU_UNKNOWN_FLAGS.
+	* i386-init.h: Regenerated.
+
+2009-08-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Remove CpuL1OMNI from
+	CPU_UNKNOWN_FLAGS.
+	* i386-init.h: Regenerated.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Add a tab.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (operand_type_init): Rename OPERAND_REGMASK to
+	OPERAND_TYPE_REGMASK.
+
+	* i386-init.h: Regenerated.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Update comments for Imm3|[Imm2|Vec_Imm1].
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Change Larrabee to L1OM.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRB_reg_Swizzle): Renamed to ...
+	(Vec_reg_Swizzle): This.
+	(LRB_MemSwizzle): Renamed to ...
+	(Vec_MemSwizzle): This.
+	(LRB_fp_mem_Swizzle32): Renamed to ...
+	(Vec_fp_mem_Swizzle32): This.
+	(LRB_fp_mem_Swizzle64): Renamed to ...
+	(Vec_fp_mem_Swizzle64): This.
+	(LRB_int_mem_Swizzle32): Renamed to ...
+	(Vec_int_mem_Swizzle32): This.
+	(LRB_int_mem_Swizzle64): Renamed to ...
+	(Vec_int_mem_Swizzle64): This.
+	(LRB_load_Swizzle32): Renamed to ...
+	(Vec_load_Swizzle32): This.
+	(LRB_load_Swizzle64): Renamed to ...
+	(Vec_load_Swizzle64): This.
+	(LRB_FullUpTrans32): Renamed to ...
+	(Vec_FullUpTrans32): This.
+	(LRB_FullUpTrans64): Renamed to ...
+	(Vec_FullUpTrans64): This.
+	(LRB_store_Swizzle32): Renamed to ...
+	(Vec_store_Swizzle32): This.
+	(LRB_store_Swizzle64): Renamed to ...
+	(Vec_store_Swizzle64): This.
+	(LRB_DownTrans32): Renamed to ...
+	(Vec_DownTrans32): This.
+	(LRB_DownTrans64): Renamed to ...
+	(Vec_DownTrans64): This.
+	(LRB_Compare): Renamed to ...
+	(Vec_Compare): This.
+	(att_LRB_Compare): Renamed to ...
+	(att_Vec_Compare): This.
+	(intel_LRB_Compare): Renamed to ...
+	(intel_Vec_Compare): This.
+	(LRB_RC_Float): Renamed to ...
+	(Vec_RC_Float): This.
+	(att_LRB_RC_Float): Renamed to ...
+	(att_Vec_RC_Float): This.
+	(intel_LRB_RC_Float): Renamed to ...
+	(intel_Vec_RC_Float): This.
+	(LRB_RC_Inf): Renamed to ...
+	(Vec_RC_Inf): This.
+	(att_LRB_RC_Inf): Renamed to ...
+	(att_Vec_RC_Inf): This.
+	(intel_LRB_RC_Inf): Renamed to ...
+	(intel_Vec_RC_Inf): This.
+	(LRB_Expadj): Renamed to ...
+	(Vec_Expadj): This.
+	(att_LRB_Expadj): Renamed to ...
+	(att_Vec_Expadj): This.
+	(intel_LRB_Expadj): Renamed to ...
+	(intel_Vec_Expadj): This.
+	(get_valid_dis386): Updated.
+	(print_insn): Likewise.
+	(L1OM_62_update_rex): Likewise.
+	(OP_L1OM_ER): Likewise.
+	(OP_L1OM_Reg): Likewise.
+	(OP_L1OM_I): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Remove LRB in comments.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRBElmtMLoad): Renamed to ...
+	(L1OMElmtMLoad): This.
+	(LRBElmtMStore): Renamed to ...
+	(L1OMElmtMStore): This.
+	(LRBIX*): Renamed to ...
+	(L1OMIX*): This.
+	(prefix_table): Updated.
+	(L1OM_62_table): Likewise.
+	(L1OM_D6_table): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRB_elmt_load_mode): Renamed to ...
+	(vec_elmt_load_mode): This.
+	(LRB_elmt_store_mode): Renamed to ...
+	(vec_elmt_store_mode): This.
+	(LRB_immX_*): Renamed to ...
+	(immX_*): This.
+	(OP_E_memory): Updated.
+	(OP_L1OM_ER): Likewise.
+	(OP_L1OM_I): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRB_mem_mode): Renamed to ...
+	(vec_mem_mode): This.
+	(LRB_vec_shuf_mode): Renamed to ...
+	(vec_shuf_mode): This.
+	(LRB_vec_norm_fp_mode): Renamed to ...
+	(vec_norm_fp_mode): This.
+	(LRB_vec_norm_fp32_mode): Renamed to ...
+	(vec_norm_fp32_mode): This.
+	(LRB_vec_norm_fp64_mode): Renamed to ...
+	(vec_norm_fp64_mode): This.
+	(LRB_vec_norm_int32_mode): Renamed to ...
+	(vec_norm_int32_mode): This.
+	(LRB_vec_norm_int64_mode): Renamed to ...
+	(vec_norm_int64_mode): This.
+	(LRB_vec_dest_mode): Renamed to ...
+	(vec_dest_mode): This.
+	(LRB_vec_load_mode): Renamed to ...
+	(vec_load_mode): This.
+	(LRB_vec_store_mode): Renamed to ...
+	(vec_store_mode): This.
+	(LRB_vec_storebmsk_mode): Renamed to ...
+	(vec_storebmsk_mode): This.
+	(LRB_vec_mid_mode): Renamed to ...
+	(vec_mid_mode): This.
+	(LRB_vec_gather_mode): Renamed to ...
+	(vec_gather_mode): This.
+	(LRB_vec_gather_prefetch_mode): Renamed to ...
+	(vec_gather_prefetch_mode): This.
+	(LRB_vec_scatter_mode): Renamed to ...
+	(vec_scatter_mode): This.
+	(LRB_vec_scatter_prefetch_mode): Renamed to ...
+	(vec_scatter_prefetch_mode): This.
+	(names_LRB_mask): Renamed to ...
+	(names_mask): This.
+	(intel_names_LRB_mask): Renamed to ...
+	(intel_names_mask): This.
+	(att_names_LRB_mask): Renamed to ...
+	(att_names_mask): This.
+	(names_LRB_vec): Renamed to ...
+	(names_vec): This.
+	(intel_names_LRB_vec): Renamed to ...
+	(intel_names_vec): This.
+	(att_names_LRB_vec): Renamed to ...
+	(att_names_vec): This.
+	(print_insn): Updated.
+	(intel_operand_size): Likewise.
+	(OP_E_register): Likewise.
+	(OP_E_memory): Likewise.
+	(OP_G): Likewise.
+	(OP_L1OM_ER): Likewise.
+	(OP_L1OM_Reg): Likewise.
+
+2009-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRBGv): Renamed to ...
+	(L1OMGv): This.
+	(LRBRv): Renamed to ...
+	(L1OMRv): This.
+	(LRBMb): Renamed to ...
+	(L1OMMb): This.
+	(LRBMd): Renamed to ...
+	(L1OMMd): This.
+	(LRBEv): Removed.
+	(reg_table): Updated.
+	(L1OM_62_table): Likewise.
+
+2009-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (REG_LRB_62DF): Renamed to ...
+	(REG_L1OM_62DF): This.
+	(REG_LRB_62EB): Renamed to ...
+	(REG_L1OM_62EB): This.
+	(PREFIX_LRB_D610): Renamed to ...
+	(PREFIX_L1OM_D610): This.
+	(PREFIX_LRB_D612): Renamed to ...
+	(PREFIX_L1OM_D612): This.
+	(PREFIX_LRB_D613): Renamed to ...
+	(PREFIX_L1OM_D613): This.
+	(PREFIX_LRB_D614): Renamed to ...
+	(PREFIX_L1OM_D614): This.
+	(PREFIX_LRB_D616): Renamed to ...
+	(PREFIX_L1OM_D616): This.
+	(PREFIX_LRB_D617): Renamed to ...
+	(PREFIX_L1OM_D617): This.
+	(PREFIX_LRB_D690): Renamed to ...
+	(PREFIX_L1OM_D690): This.
+	(PREFIX_LRB_D691): Renamed to ...
+	(PREFIX_L1OM_D691): This.
+	(PREFIX_LRB_D692): Renamed to ...
+	(PREFIX_L1OM_D692): This.
+	(PREFIX_LRB_D694): Renamed to ...
+	(PREFIX_L1OM_D694): This.
+	(PREFIX_LRB_D695): Renamed to ...
+	(PREFIX_L1OM_D695): This.
+	(PREFIX_LRB_D696): Renamed to ...
+	(PREFIX_L1OM_D696): This.
+	(PREFIX_LRB_D6A4): Renamed to ...
+	(PREFIX_L1OM_D6A4): This.
+	(PREFIX_LRB_D6A5): Renamed to ...
+	(PREFIX_L1OM_D6A5): This.
+	(PREFIX_LRB_D6A6): Renamed to ...
+	(PREFIX_L1OM_D6A6): This.
+	(PREFIX_LRB_D6A7): Renamed to ...
+	(PREFIX_L1OM_D6A7): This.
+	(lrb): Renamed to ...
+	(l1om): This.
+	(LRB_rex_done): Renamed to ...
+	(L1OM_rex_done): This.
+	(LRB_62_update_rex): Renamed to ...
+	(L1OM_62_update_rex): This.
+	(prefix_table): Updated.
+	(L1OM_62_table): Likewise.
+	(L1OM_D6_table): Likewise.
+	(get_valid_dis386): Likewise.
+	(print_insn): Likewise.
+	(OP_E_memory): Likewise.
+	(OP_L1OM_G): Likewise.
+	(OP_L1OM_ER): Likewise.
+	(OP_L1OM_Reg): Likewise.
+	(OP_L1OM_I): Likewise.
+
+2009-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRB_mask_mid_mode): Renamed to ...
+	(mask_mid_mode): This.
+	(LRB_mask_dest_mode): Renamed to ...
+	(mask_dest_mode): This.
+	(USE_LRB_62_TABLE): Renamed to ...
+	(USE_L1OM_62_TABLE): This.
+	(USE_LRB_D6_TABLE): Renamed to ...
+	(USE_L1OM_D6_TABLE): This.
+	(names_LRB_mask_flag): Renamed to ...
+	(names_mask_flag): This.
+	(intel_names_LRB_mask_flag): Renamed to ...
+	(intel_names_mask_flag): This.
+	(att_names_LRB_mask_flag): Renamed to ...
+	(att_names_mask_flag): This.
+	(LRB_62_table): Renamed to ...
+	(L1OM_62_table): This.
+	(LRB_D6_table): Renamed to ...
+	(L1OM_D6_table): This.
+	(dis386): Updated.
+	(x86_64_table): Likewise.
+	(mod_table): Likewise.
+	(get_valid_dis386): Likewise.
+	(print_insn): Likewise.
+	(OP_L1OM_G): Likewise.
+	(OP_L1OM_ER): Likewise.
+	(OP_L1OM_Reg): Likewise.
+
+2009-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (OP_LRB_E): Renamed to ...
+	(OP_L1OM_E): This.
+	(OP_LRB_R): Renamed to ...
+	(OP_L1OM_R): This.
+	(OP_LRB_G): Renamed to ...
+	(OP_L1OM_G): This.
+	(OP_LRB_I): Renamed to ...
+	(OP_L1OM_I): This.
+	(OP_LRB_M): Renamed to ...
+	(OP_L1OM_M): This.
+	(OP_LRB_Reg): Renamed to ...
+	(OP_L1OM_Reg): This.
+	(LRBMaskR): Renamed to ...
+	(L1OMMaskR): This.
+	(LRBMaskG): Renamed to ...
+	(L1OMMaskG): This.
+	(LRBVecENormFP): Renamed to ...
+	(L1OMVecENormFP): This.
+	(LRBVecENormFP32): Renamed to ...
+	(L1OMVecENormFP32): This.
+	(LRBVecENormFP64): Renamed to ...
+	(L1OMVecENormFP64): This.
+	(LRBVecENormInt32): Renamed to ...
+	(L1OMVecENormInt32): This.
+	(LRBVecENormInt64): Renamed to ...
+	(L1OMVecENormInt64): This.
+	(LRBVecEShuf): Renamed to ...
+	(L1OMVecEShuf): This.
+	(LRBVecM): Renamed to ...
+	(L1OMVecM): This.
+	(LRBVecMLoad): Renamed to ...
+	(L1OMVecMLoad): This.
+	(LRBVecMStore): Renamed to ...
+	(L1OMVecMStore): This.
+	(LRBVecMStoreBMSK): Renamed to ...
+	(L1OMVecMStoreBMSK): This.
+	(LRBVecDest): Renamed to ...
+	(L1OMVecDest): This.
+	(LRBVecStore): Renamed to ...
+	(L1OMVecStore): This.
+	(LRBVecStoreBMSK): Renamed to ...
+	(L1OMVecStoreBMSK): This.
+	(LRBVecMid): Renamed to ...
+	(L1OMVecMid): This.
+	(LRBVecMGather): Renamed to ...
+	(L1OMVecMGather): This.
+	(LRBVecMGatherPF): Renamed to ...
+	(L1OMVecMGatherPF): This.
+	(LRBVecMScatter): Renamed to ...
+	(L1OMVecMScatter): This.
+	(LRBVecMScatterPF): Renamed to ...
+	(L1OMVecMScatterPF): This.
+	(LRBVecScatter): Renamed to ...
+	(L1OMVecScatter): This.
+	(LRB_mask_mode): Renamed to ...
+	(mask_mode): This.
+	(prefix_table): Updated.
+	(LRB_62_table): Likewise.
+	(LRB_D6_table): Likewise.
+
+2009-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (LRB): Renamed to ...
+	(L1OM): This.
+	(LRB_Erex): Renamed to ...
+	(L1OM_Erex): This.
+	(LRB_RexWInOpc): Renamed to ...
+	(L1OM_RexWInOpc): This.
+	(LRB_RexRInOpc): Renamed to ...
+	(L1OM_RexRInOpc): This.
+	(LRB_RexBInOpc): Renamed to ...
+	(L1OM_RexBInOpc): This.
+	(LRB_RexXInOpc): Renamed to ...
+	(L1OM_RexXInOpc): This.
+	(LRB_VecNormFP): Renamed to ...
+	(VecNormFP): This.
+	(LRB_VecNormInt): Renamed to ...
+	(VecNormInt): This.
+	(LRB_VecCvt): Renamed to ...
+	(VecCvt): This.
+	(LRB_VecCompare): Renamed to ...
+	(VecCompare): This.
+	(LRB_VecCmpBmsk): Renamed to ...
+	(VecCmpBmsk): This.
+	(LRB_VecLoad): Renamed to ...
+	(VecLoad): This.
+	(LRB_VecStore): Renamed to ...
+	(VecStore): This.
+	(LRB_NoDefMask): Renamed to ...
+	(NoDefMask): This.
+	(LRB_NoSwizzle): Renamed to ...
+	(NoSwizzle): This.
+	(LRB_NoTrans): Renamed to ...
+	(NoTrans): This.
+	(LRB_VecShuf): Renamed to ...
+	(VecShuf): This.
+	(LRB_Vec64From): Renamed to ...
+	(Vec64From): This.
+	(LRB_Vec64To): Renamed to ...
+	(Vec64To): This.
+	(LRB_VecExpadj): Renamed to ...
+	(VecExpadj): This.
+	(LRB_VecRoundInf): Renamed to ...
+	(VecRoundInf): This.
+	(LRB_VSIB): Renamed to ...
+	(VecSIB): This.
+	(LRB_IWord): Renamed to ...
+	(L1OM_IWord): This.
+	(LRB_IDword): Renamed to ...
+	(L1OM_IDword): This.
+	(LRB_RegMask): Renamed to ...
+	(RegMask): This.
+	(LRB_RegVec): Renamed to ...
+	(RegVec): This.
+	(LRB_Imm1): Renamed to ...
+	(Vec_Imm1): This.
+	(LRB_Imm2): Renamed to ...
+	(Imm2): This.
+	(LRB_Imm3): Renamed to ...
+	(Imm3): This.
+	(LRB_Imm5): Renamed to ...
+	(Imm5): This.
+	(LRB_Imm6): Renamed to ...
+	(Imm6): This.
+	(LRB_Imm8): Renamed to ...
+	(Vec_Imm8): This.
+	(LRB_Imm16): Renamed to ...
+	(Vec_Imm16): This.
+	(LRB_Imm21): Renamed to ...
+	(Imm21): This.
+	(LRB_Disp8): Renamed to ...
+	(Vec_Disp8): This.
+	(i386_opcode_modifier): Remove lrb, lrb_erex, lrb_rexwinopc,
+	lrb_rexrinopc, lrb_rexbinopc, lrb_rexxinopc, lrb_vecnormfp,
+	lrb_vecnormint, lrb_veccvt, lrb_veccompare, lrb_veccmpbmsk,
+	lrb_vecload, lrb_vecstore, lrb_nodefmask, lrb_noswizzle,
+	lrb_notrans, lrb_vecshuf, lrb_vec64from, lrb_vec64to,
+	lrb_vecexpadj, lrb_vecroundinf, lrb_vsib, lrb_iword and
+	lrb_idword.  Add vecnormfp, vecnormint, veccvt, veccompare,
+	veccmpbmsk, vecload, vecstore, nodefmask, noswizzle, notrans,
+	vecshuf, vec64from, vec64to, vecexpadj, vecroundinf, vecsib,
+	l1om, l1om_erex, l1om_rexwinopc, l1om_rexrinopc, l1om_rexbinopc,
+	l1om_rexxinopc, l1om_iword and l1om_idword.
+	(LRB_ImmDown): Removed.
+	(i386_operand_type): Remove lrb_regmask, lrb_regvec, lrb_imm1,
+	lrb_imm2, lrb_imm3, lrb_imm5, lrb_imm6, lrb_imm8, lrb_imm16,
+	lrb_imm21, lrb_immdown and lrb_disp8.  Add regvec, regmask, imm2,
+	imm3, imm5, imm6, imm21, vec_imm1, vec_imm8, vec_imm16 and
+	vec_disp8.
+
+	* i386-gen.c: Updated.
+	* i386-opc.tbl: Likewise.
+	* i386-reg.tbl: Likewise.
+
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2009-08-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Add CpuL1OMNI to CPU_UNKNOWN_FLAGS.
+	* i386-init.h: Regenerated.
+
+2009-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Remove CPU_LARRABEE_FLAGS and
+	CPU_LRB_FLAGS.  Add CPU_L1OMNI_FLAGS.  Update CPU_L1OM_FLAGS.
+	(cpu_flags): Remve CpuLarrabee.  Replace CpuLRB with CpuL1OMNI.
+
+	* i386-opc.h (CpuLarrabee): Removed.
+	(CpuLRB): Likewise.
+	(CpuClflush): Updated.
+	(CpuLM): Likewise.
+	(CpuL1OMNI): New.
+	(i386_cpu_flags): Remove cpularrabee.  Replace cpulrb with
+	cpul1omni.
+
+	* i386-opc.tbl: Replace CpuLarrabee with CpuL1OM.  Replace
+	CpuLRB with CpuL1OMNI.
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2009-07-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Add Cpu387 to CPU_LARRABEE_FLAGS.
+	* i386-init.h: Regenerated.
+
+2009-06-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRB_62_table): Remove xchgnlS, vstorebmskd and
+	vcmpbmskpu.
+	(LRB_62_update_rex): Remove xchgnlS support.
+
+	* i386-opc.tbl: Remove vcmpbmskpu, vstorebmskd and xchgnl.
+	* i386-tbl.h: Regenerated.
+
+2009-02-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (operand_type_init): Replace OPERAND_TYPE_LRB_Disp8
+	with OPERAND_TYPE_LRB_DISP8.
+
+2008-12-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Add LRB, LRB_Erex,
+	LRB_VecExpadj and LRB_VecRoundInf.
+
+	* i386-opc.h (LRB): New.
+	(LRB_Erex): Likwise.
+	(LRB_VecExpadj): Likwise.
+	(LRB_VecRoundInf): Likwise.
+	(LRB_RexWInOpc): Updated.
+	(LRB_VSIB): Likwise.
+	(i386_opcode_modifier): Add lrb, lrb_erex. lrb_vecexpadj and
+	lrb_vecroundinf.
+
+	* i386-opc.tbl: Add LRB to LRB instructions.  Add LRB_Erex to
+	LRB vector instructions.  Add LRB_VecRoundInf to vcvtpd2pi,
+	vcvtpd2ps, vcvtpd2pu, vcvtps2pi, vcvtps2pu and vroundps.  Add
+	LRB_VecExpadj to vcvtpi2ps, vcvtps2pi, vcvtps2pu, vcvtpu2ps and
+	vroundps.
+	* i386-tbl.h: Regenerated.
+
+2008-09-30  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Separate LRB insns from AVX insns.
+
+2008-08-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Update CPU_LARRABEE_FLAGS.
+	(cpu_flags): Add CpuLarrabee.
+
+	* i386-opc.h (CpuLarrabee): New.
+	(CpuK6): Updated.
+	(i386_cpu_flags): Add cpularrabee.
+
+	* i386-opc.tbl (fxsave): Allow for CpuLarrabee.
+	(fxrstor): Likewise.
+	(rdpmc): Likewise.
+
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2008-07-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+
+	* i386-gen.c (cpu_flag_init): Add CPU_LARRABEE_FLAGS.
+
+	* i386-init.h: Regenerated.
+
+2008-04-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB EAS 4.1.9:
+	 * i386-opc.tbl: Mark LRB mask and scalar instructions 64bit
+	 only.
+
+	* i386-tbl.h: Regenerated.
+
+2008-02-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Add CPU_LRB_FLAGS.
+
+	* i386-reg.tbl: Add vxcsr.
+
+2008-02-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/754
+	* i386-gen.c (opcode_modifiers): Add LRB_NoDefMask.
+
+	* i386-opc.h (LRB_NoDefMask): New.
+	(LRB_NoSwizzle): Updated.
+
+	* i386-opc.tbl: Add LRB_NoDefMask to vaddsetspi, vaddsetsps,
+	vgatherd, vgatherpfd, vscatterd and vscatterpfd.
+
+2008-01-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (operand_types): Add Zmmword.
+
+	* i386-opc.h (Zmmword): New.
+	(Unspecified): Updated.
+	(i386_operand_type): Add zmmword.
+
+	* i386-opc.tbl: Update LRB instructions with proper sizes.
+
+2007-10-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRB_D6_table): Updated vgatherpfd and
+	vscatterpfd for EAS 4.1.5.
+	(OP_E_extended): Likewise.
+	(OP_LRB_ER): Likewise.
+	(OP_LRB_Reg): Don't handle LRB_mask_vsib_mode nor 
+	LRB_vec_scatter_prefetch_mode.
+
+	* i386-opc.tbl: Updated vgatherpfd and vscatterpfd for EAS
+	4.1.5.
+
+2007-10-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (OP_LRB_E): New.
+	(OP_LRB_R): Likewise.
+	(OP_LRB_G): Likewise.
+	(OP_LRB_I): Likewise.
+	(OP_LRB_M): Likewise.
+	(OP_LRB_Reg): Likewise.
+	(rex_original): Likewise.
+	(rex_ignored): Likewise.
+	(LRBMaskR): Likewise.
+	(LRBMaskG): Likewise.
+	(LRBGv): Likewise.
+	(LRBEv): Likewise.
+	(LRBRv): Likewise.
+	(LRBMb): Likewise.
+	(LRBMd): Likewise.
+	(LRBVecENormFP): Likewise.
+	(LRBVecENormFP32): Likewise.
+	(LRBVecENormFP64): Likewise.
+	(LRBVecENormInt32): Likewise.
+	(LRBVecENormInt64): Likewise.
+	(LRBVecEShuf): Likewise.
+	(LRBVecM): Likewise.
+	(LRBVecMLoad): Likewise.
+	(LRBVecMStore): Likewise.
+	(LRBVecMStoreBMSK): Likewise.
+	(LRBVecDest): Likewise.
+	(LRBVecStore): Likewise.
+	(LRBVecStoreBMSK): Likewise.
+	(LRBVecMid): Likewise.
+	(LRBElmtMLoad): Likewise.
+	(LRBElmtMStore): Likewise.
+	(LRBMaskMid): Likewise.
+	(LRBMaskDest): Likewise.
+	(LRBI2Cmpbmsk): Likewise.
+	(LRBI2CvtFloat): Likewise.
+	(LRBI2CvtInf): Likewise.
+	(LRBI2Scalar): Likewise.
+	(LRBI2Store): Likewise.
+	(LRBI3Cmp): Likewise.
+	(LRBI3Cmpbmsk): Likewise.
+	(LRBI3Cvt): Likewise.
+	(LRBI3Expadj): Likewise.
+	(LRBI3Scalar): Likewise.
+	(LRBI5Low): Likewise.
+	(LRBI5High): Likewise.
+	(LRBI6Rot): Likewise.
+	(LRBI8Low): Likewise.
+	(LRBI8High): Likewise.
+	(LRBI8P32): Likewise.
+	(LRBI8P128): Likewise.
+	(LRBI16Rot): Likewise.
+	(LRBI21): Likewise.
+	(LRBVecMGather): Likewise.
+	(LRBVecMGatherPF): Likewise.
+	(LRBVecMScatter): Likewise.
+	(LRBVecMScatterPF): Likewise.
+	(LRBVecScatter): Likewise.
+	(LRB_mask_mode): Likewise.
+	(LRB_mask_mid_mode): Likewise.
+	(LRB_mask_dest_mode): Likewise.
+	(LRB_mem_mode): Likewise.
+	(LRB_vec_shuf_mode): Likewise.
+	(LRB_vec_norm_fp_mode): Likewise.
+	(LRB_vec_norm_fp32_mode): Likewise.
+	(LRB_vec_norm_fp64_mode): Likewise.
+	(LRB_vec_norm_int32_mode): Likewise.
+	(LRB_vec_norm_int64_mode): Likewise.
+	(LRB_vec_dest_mode): Likewise.
+	(LRB_vec_load_mode): Likewise.
+	(LRB_vec_store_mode): Likewise.
+	(LRB_vec_storebmsk_mode): Likewise.
+	(LRB_vec_mid_mode): Likewise.
+	(LRB_elmt_load_mode): Likewise.
+	(LRB_elmt_store_mode): Likewise.
+	(LRB_imm2_cmpbmsk_mode): Likewise.
+	(LRB_imm2_cvt_float_mode): Likewise.
+	(LRB_imm2_cvt_inf_mode): Likewise.
+	(LRB_imm2_scalar_mode): Likewise.
+	(LRB_imm2_store_mode): Likewise.
+	(LRB_imm3_cmp_mode): Likewise.
+	(LRB_imm3_cmpbmsk_mode): Likewise.
+	(LRB_imm3_cvt_mode): Likewise.
+	(LRB_imm3_expadj_mode): Likewise.
+	(LRB_imm3_scalar_mode): Likewise.
+	(LRB_imm5_low_mode): Likewise.
+	(LRB_imm5_high_mode): Likewise.
+	(LRB_imm6_rot_mode): Likewise.
+	(LRB_imm8_low_mode): Likewise.
+	(LRB_imm8_high_mode): Likewise.
+	(LRB_imm8_perm32_mode): Likewise.
+	(LRB_imm8_perm128_mode): Likewise.
+	(LRB_imm16_rot_mode): Likewise.
+	(LRB_imm21_mode): Likewise.
+	(LRB_vec_gather_mode): Likewise.
+	(LRB_vec_gather_prefetch_mode): Likewise.
+	(LRB_vec_scatter_mode): Likewise.
+	(LRB_vec_scatter_prefetch_mode): Likewise.
+	(USE_LRB_62_TABLE): Likewise.
+	(USE_LRB_D6_TABLE): Likewise.
+	(REG_LRB_62DF): Likewise.
+	(REG_LRB_62EB): Likewise.
+	(PREFIX_LRB_D610): Likewise.
+	(PREFIX_LRB_D612): Likewise.
+	(PREFIX_LRB_D613): Likewise.
+	(PREFIX_LRB_D614): Likewise.
+	(PREFIX_LRB_D616): Likewise.
+	(PREFIX_LRB_D617): Likewise.
+	(PREFIX_LRB_D690): Likewise.
+	(PREFIX_LRB_D691): Likewise.
+	(PREFIX_LRB_D692): Likewise.
+	(PREFIX_LRB_D694): Likewise.
+	(PREFIX_LRB_D695): Likewise.
+	(PREFIX_LRB_D696): Likewise.
+	(PREFIX_LRB_D6A4): Likewise.
+	(PREFIX_LRB_D6A5): Likewise.
+	(PREFIX_LRB_D6A6): Likewise.
+	(PREFIX_LRB_D6A7): Likewise.
+	(sib): Likewise.
+	(lrb): Likewise.
+	(LRB_rex_done): Likewise.
+	(names_LRB_mask): Likewise.
+	(intel_names_LRB_mask): Likewise.
+	(att_names_LRB_mask): Likewise.
+	(names_LRB_mask_flag): Likewise.
+	(att_names_LRB_mask_flag): Likewise.
+	(names_LRB_vec): Likewise.
+	(intel_names_LRB_vec): Likewise.
+	(att_names_LRB_vec): Likewise.
+	(LRB_62_table): Likewise.
+	(LRB_D6_table): Likewise.
+	(LRB_reg_Swizzle): Likewise.
+	(LRB_MemSwizzle): Likewise.
+	(LRB_fp_mem_Swizzle32): Likewise.
+	(LRB_fp_mem_Swizzle64): Likewise.
+	(LRB_int_mem_Swizzle32): Likewise.
+	(LRB_int_mem_Swizzle64): Likewise.
+	(LRB_load_Swizzle32): Likewise.
+	(LRB_load_Swizzle64): Likewise.
+	(LRB_FullUpTrans32): Likewise.
+	(LRB_FullUpTrans64): Likewise.
+	(LRB_store_Swizzle32): Likewise.
+	(LRB_store_Swizzle64): Likewise.
+	(LRB_DownTrans32): Likewise.
+	(LRB_DownTrans64): Likewise.
+	(LRB_Compare): Likewise.
+	(att_LRB_Compare): Likewise.
+	(intel_LRB_Compare): Likewise.
+	(LRB_RC_Float): Likewise.
+	(att_LRB_RC_Float): Likewise.
+	(intel_LRB_RC_Float): Likewise.
+	(LRB_RC_Inf): Likewise.
+	(att_LRB_RC_Inf): Likewise.
+	(intel_LRB_RC_Inf): Likewise.
+	(LRB_Expadj): Likewise.
+	(att_LRB_Expadj): Likewise.
+	(intel_LRB_Expadj): Likewise.
+	(LRB_62_update_rex): Likewise.
+	(get_sib): Likewise.
+	(OP_LRB_ER): Likewise.
+	(es_reg): Updated.
+	(dis386): Use USE_LRB_D6_TABLE on 0xD6.
+	(onebyte_has_modrm): Updated for Larrabee instructions.
+	(reg_table): Add REG_LRB_62DF and REG_LRB_62EB.
+	(prefix_table): Add PREFIX_LRB_D6XX.
+	(x86_64_table): Use USE_LRB_62_TABLE on 0x62.
+	(mod_table): Likwise.
+	(ckprefix): Store the REX byte in rex_original.
+	(get_valid_dis386): Handle USE_LRB_62_TABLE and
+	USE_LRB_D6_TABLE.
+	(print_insn): Support Larrabee instructiobns.  Print the REX
+	byte if any bits are unused.  Call get_sib.
+	(intel_operand_size): Support Larrabee instructiobns.
+	(OP_E_extended): Likewise.
+	(OP_G): Likewise.
+
+2007-09-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Add LRB_IWord and LRB_IDword.
+
+	* i386-opc.tbl: Add LRB_IWord to vfixupps, vinsertfieldpi,
+	vrotatefieldpi and vshuf128x32.  Add LRB_IDword to insertfield
+	and rotatefield.
+	* i386-tbl.h: Regenerated.
+
+	* i386-opc.h (LRB_IWord): New.
+	(LRB_IDword): Likewise.
+	(Opcode_Modifier_Max): Set to LRB_IDword.
+	(i386_opcode_modifier): Add lrb_iword and lrb_idword.
+
+2007-09-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Use vector memory on vgatherd, vgatherpfd,
+	vscatterd and vscatterpfd.
+	* i386-tbl.h: Regenerated.
+
+2007-09-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Add spflt.
+	* i386-tbl.h: Regenerated.
+
+2007-09-12  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (CpuLRB): New.
+	(LRB_RexWInOpc): Likewise.
+	(LRB_RexRInOpc): Likewise.
+	(LRB_RexBInOpc): Likewise.
+	(LRB_RexXInOpc): Likewise.
+	(LRB_VecNormFP): Likewise.
+	(LRB_VecNormInt): Likewise.
+	(LRB_VecCvt): Likewise.
+	(LRB_VecCompare): Likewise.
+	(LRB_VecCmpBmsk): Likewise.
+	(LRB_VecLoad): Likewise.
+	(LRB_VecStore): Likewise.
+	(LRB_NoSwizzle): Likewise.
+	(LRB_NoTrans): Likewise.
+	(LRB_VecShuf): Likewise.
+	(LRB_Vec64From): Likewise.
+	(LRB_Vec64To): Likewise.
+	(LRB_VSIB): Likewise.
+	(LRB_RegMask): Likewise.
+	(LRB_RegVec): Likewise.
+	(LRB_Imm1): Likewise.
+	(LRB_Imm2): Likewise.
+	(LRB_Imm3): Likewise.
+	(LRB_Imm5): Likewise.
+	(LRB_Imm6): Likewise.
+	(LRB_Imm8): Likewise.
+	(LRB_Imm16): Likewise.
+	(LRB_Imm21): Likewise.
+	(LRB_ImmDown): Likewise.
+	(LRB_Disp8): Likewise.
+	(Cpu64): Updated.
+	(Opcode_Modifier_Max): Likewise.
+	(OTMax): Likewise.
+	(i386_cpu_flags): Add cpulrb.
+	(i386_opcode_modifier): Add lrb_rexwinopc, lrb_rexrinopc,
+	lrb_rexbinopc, lrb_rexxinopc, lrb_vecnormfp, lrb_vecnormint,
+	lrb_veccvt, lrb_veccompare, lrb_veccmpbmsk, lrb_vecload,
+	lrb_vecstore, lrb_noswizzle, lrb_notrans, lrb_vecshuf,
+	lrb_vec64from, lrb_vec64to and lrb_vsib.
+	(i386_operand_type): Add lrb_regmask, lrb_regvec, lrb_imm1,
+	lrb_imm2, lrb_imm3, lrb_imm5, lrb_imm6, lrb_imm8, lrb_imm16,
+	lrb_imm21, lrb_immdown and lrb_disp8.
+	(OTUnused): Don't comment out.
+
+	* i386-gen.c (operand_type_init): Add OPERAND_TYPE_LRB_REGMASK,
+	OPERAND_TYPE_LRB_REGVEC, OPERAND_TYPE_LRB_IMM1,
+	OPERAND_TYPE_LRB_IMM2, OPERAND_TYPE_LRB_IMM3,
+	OPERAND_TYPE_LRB_IMM5, OPERAND_TYPE_LRB_IMM6,
+	OPERAND_TYPE_LRB_IMM8, OPERAND_TYPE_LRB_IMM16,
+	OPERAND_TYPE_LRB_IMM21, OPERAND_TYPE_LRB_IMMDOWN and
+	OPERAND_TYPE_LRB_Disp8.
+	(cpu_flags): Add CpuLRB.
+	(opcode_modifiers): Add LRB_RexWInOpc, LRB_RexRInOpc,
+	LRB_RexBInOpc, LRB_RexXInOpc, LRB_VecNormFP, LRB_VecNormInt,
+	LRB_VecCvt, LRB_VecCompare, LRB_VecCmpBmsk, LRB_VecLoad,
+	LRB_VecStore, LRB_NoSwizzle, LRB_NoTrans, LRB_VecShuf,
+	LRB_Vec64From, LRB_Vec64To and LRB_VSIB.
+	(operand_types): Add LRB_RegMask, LRB_RegVec, LRB_Imm1,
+	LRB_Imm2, LRB_Imm3, LRB_Imm5, LRB_Imm6, LRB_Imm8, LRB_Imm16,
+	LRB_Imm21, LRB_ImmDown and LRB_Disp8.
+
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2007-07-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-reg.tbl: Add Larrabee mask and vector registers.
+	* i386-opc.tbl: Add Larrabee instructions.
+	* i386-tbl.h: Regenerated.

@@ -1,0 +1,2495 @@
+2011-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (ZMMEVexXXX): Renamed to ...
+	(XMEVexXXX): This.
+	* i386-dis-evex.h: Updated.
+
+2011-07-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h: Replace LRB2 with K1OM.
+	* i386-opc.tbl: Likewise.
+	* i386-reg.tbl: Likewise.
+
+2011-04-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	KNC EAS 2.5
+	* i386-dis.c (vex_w_table): Replace kmovd, kconcathd,
+	kconcatld and kortestd with kmov, kconcath, kconcatl and kortest.
+	* i386-opc.tbl: Likewise.
+
+	* i386-tbl.h: Regenerated.
+
+2011-04-12  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (BROADCASTALL): New.
+	(BROADCASTNOSECOND): Likewise.
+	(BROADCAST64BIT): Likewise.
+
+2011-04-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (BroadcastOnly): Fix a typo in comments.
+
+2010-11-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	KNC EAS 2.4
+	* i386-dis-evex.h: Add PREFIX_EVEX_0F38C6_REG_0 and
+	PREFIX_EVEX_0F38C6_REG_4.
+
+	* i386-dis.c (MOD_EVEX_0F38C6_REG_0): New.
+	(MOD_EVEX_0F38C6_REG_4): Likewise.
+	(PREFIX_EVEX_0F38C6_REG_0): Likewise.
+	(PREFIX_EVEX_0F38C6_REG_4): Likewise.
+	(reg_table): Use MOD_EVEX_0F38C6_REG_0 and MOD_EVEX_0F38C6_REG_4.
+	(mod_table): Use PREFIX_EVEX_0F38C6_REG_0 and
+	PREFIX_EVEX_0F38C6_REG_4.
+	(OP_E_memory): Allow VEX.W for evex_pf_vsib_w_fp_mode.
+
+	* i386-opc.tbl: Add vgatherpf0hintdpd, vgatherpf0hintdps,
+	vscatterpf0hintdpd and vscatterpf0hintdps.
+	* i386-tbl.h: Regenerated.
+
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.3
+	* i386-dis.c (PREFIX_VEX_0FBD): New.
+	(VEX_LEN_0FBD_P_1): Likewise.
+	(prefix_table): Add PREFIX_VEX_0FBD.
+	(vex_table): Use PREFIX_VEX_0FBD.
+	(vex_len_table): Add VEX_LEN_0FBD_P_1.
+
+	* i386-opc.tbl: Add lzcnt.
+	* i386-tbl.h: Regenerated.
+
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (Rdq): New.
+	(prefix_table): Replace Rm with Rdq for delayS and spfltS.
+	(vex_len_table): Replace Rm with Rdq for popcntS, tzcntS,
+	tzcntiS, bitinterleave21S, bitinterleave11S and quadmaskS.
+
+	* i386-opc.tbl: Add CheckRegSize bitinterleave11,
+	bitinterleave21, quadmask, popcnt, tzcnt and tzcnti.
+	* i386-tbl.h: Regenerated.
+
+2010-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (get_valid_dis386): Set current_opcode_62_map to
+	l1om_map for L1OM D6 opcode.
+
+2010-08-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Add NoSAE.
+
+	* i386-opc.h (NoSAE): New.
+	(i386_opcode_modifier): Add nosae.
+
+	* i386-tbl.h: Regenerated.
+
+2010-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* i386-dis-evex.h: Add PREFIX_EVEX_0F3864.  Replace vblendp%XW
+	with vblendmp%XW.
+	(evex_table): Use PREFIX_EVEX_0F3864.
+
+	* i386-dis.c (PREFIX_EVEX_0F3864): New.
+
+	* i386-opc.tbl: Replace vblendpd/vblendps with
+	vblendmpd/vblendmps.  Add vpblendmd and vpblendmq.
+	* i386-tbl.h: Regenerated.
+
+2010-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* i386-dis-evex.h: Add EXxEVexS to vcmpps and vcmppd.
+
+	* i386-opc.tbl: Add SAE to vcmpXXpd, vcmpXXps, vcmppd and
+	vcmpps.
+	* i386-tbl.h: Regenerated.
+
+2010-08-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* i386-dis-evex.h: Add PREFIX_EVEX_0F18_R_0_M_0_P_0,
+	PREFIX_EVEX_0F18_R_1_M_0_P_0, PREFIX_EVEX_0F18_R_2_M_0_P_0,
+	PREFIX_EVEX_0F18_R_3_M_0_P_0, PREFIX_EVEX_0F18_R_4_M_0_P_0,
+	PREFIX_EVEX_0F18_R_5_M_0_P_0, PREFIX_EVEX_0F18_R_6_M_0_P_0,
+	PREFIX_EVEX_0F18_R_7_M_0_P_0, PREFIX_EVEX_0FAE_R_7_M_0.
+	(evex_table): Use REG_EVEX_0F18 and REG_EVEX_0FAE.
+
+	* i386-dis.c (REG_EVEX_0F18): New.
+	(REG_EVEX_0FAE): Likewise.
+	(MOD_EVEX_0F18_REG_0): Likewise.
+	(MOD_EVEX_0F18_REG_1): Likewise.
+	(MOD_EVEX_0F18_REG_2): Likewise.
+	(MOD_EVEX_0F18_REG_3): Likewise.
+	(MOD_EVEX_0F18_REG_4): Likewise.
+	(MOD_EVEX_0F18_REG_5): Likewise.
+	(MOD_EVEX_0F18_REG_6): Likewise.
+	(MOD_EVEX_0F18_REG_7): Likewise.
+	(MOD_EVEX_0FAE_REG_7): Likewise.
+	(PREFIX_EVEX_0F18_R_0_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_1_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_2_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_3_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_4_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_5_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_6_M_0): Likewise.
+	(PREFIX_EVEX_0F18_R_7_M_0): Likewise.
+	(PREFIX_EVEX_0FAE_R_7_M_0): Likewise.
+	(reg_table): Add REG_EVEX_0F18 and REG_EVEX_0FAE.
+	(prefix_table): Replace MVec with Mb on clevict0, clevict1,
+	vprefetch0, vprefetch1, vprefetch2, vprefetche0, vprefetche1,
+	vprefetche2, vprefetchenta and vprefetchnta.
+	(mod_table): Add MOD_EVEX_0F18_REG_0, MOD_EVEX_0F18_REG_1,
+	MOD_EVEX_0F18_REG_2, MOD_EVEX_0F18_REG_3, MOD_EVEX_0F18_REG_4,
+	MOD_EVEX_0F18_REG_5, MOD_EVEX_0F18_REG_6, MOD_EVEX_0F18_REG_7
+	and MOD_EVEX_0FAE_REG_7.
+	(Vec_Disp8): New.
+	(OP_E_memory): Use it.
+
+	* i386-opc.tbl: Remove Vec_Disp8 from VEX clevict0, clevict1,
+	vprefetch0, vprefetch1, vprefetch2, vprefetche0, vprefetche1,
+	vprefetche2, vprefetchenta and vprefetchnta.  Add EVEX clevict0,
+	clevict1, vprefetch0, vprefetch1, vprefetch2, vprefetche0,
+	vprefetche1, vprefetche2, vprefetchenta and vprefetchnta.
+	* i386-tbl.h: Regenerated.
+
+2010-08-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Add CpuNop to CPU_LRB2_FLAGS.
+
+2010-08-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis-evex.h: Add EXxEVexS to vgetexpp%XW, vgminp%XW,
+	vgmaxp%XW, vfixupnanp%XW, vgetmantp%XW, vrndfxpntp%XW,
+	vgmaxabsps, vcvtps2srgb8, vexp223ps, vlog2ps, vrcp23ps,
+	vrsqrt23ps, vcvtfxpntps2udq, vcvtfxpntpd2udq, vcvtfxpntps2dq
+	and vcvtfxpntpd2dq.  Replace EXxEVexR with EXxEVexS on
+	vclampzp%XW.
+
+	* i386-dis.c (EXxEVexWR): New.
+	(EXxEVexS): Likewise.
+	(evex_w_rounding_mode): Likewise.
+	(evex_sae_mode): Likewise.
+	(Vec_reg_SAE): Likewise.
+	(intel_operand_size): Handle evex_w_rounding_mode.
+	(OP_E_memory): Likewise.
+	(OP_EX): Likewise.
+	(OP_Rounding): Handle evex_sae_mode.
+
+	* i386-gen.c (opcode_modifiers): Add NoEH and SAEOnly.
+
+	* i386-opc.h (NoEH): New.
+	(SAEOnly): Likewise.
+	(i386_opcode_modifier): Add noeh and saeonly.
+
+	* i386-opc.tbl: Add SAE to vclampzpd, vclampzps, vcvtfxpntpd2dq,
+	vcvtfxpntpd2udq, vcvtfxpntps2dq, vcvtfxpntps2udq, vcvtps2srgb8,
+	vexp223ps, vfixupnanpd, vfixupnanps, vgetexppd, vgetexpps,
+	vgetmantpd, vgetmantps, vgmaxabsps, vgmaxpd, vgmaxps, vgminpd,
+	vgminps, vlog2ps, vrcp23ps, vrndfxpntpd, vrndfxpntps and
+	vrsqrt23ps.
+	* i386-tbl.h: Regenerated.
+
+2010-08-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Remove duplicated vclampzpd.
+	* i386-tbl.h: Regenerated.
+
+2010-08-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis-evex.h: Add PREFIX_EVEX_0F3865.
+	(evex_table): Use PREFIX_EVEX_0F3865.
+
+	* i386-dis.c (PREFIX_EVEX_0F3865): New.
+
+	* i386-opc.tbl: Add vblendpd and vblendps.
+	* i386-tbl.h: Regenerated.
+
+2010-08-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis-evex.h: Add PREFIX_EVEX_0F38C6_REG_2,
+	PREFIX_EVEX_0F38C6_REG_6, EVEX_W_0F38C6_R_2_P_2 and
+	EVEX_W_0F38C6_R_6_P_2.
+
+	* i386-dis.c (MOD_EVEX_0F38C6_REG_2): New.
+	(MOD_EVEX_0F38C6_REG_6): Likewise.
+	(PREFIX_EVEX_0F38C6_REG_2): Likewise.
+	(PREFIX_EVEX_0F38C6_REG_6): Likewise.
+	(EVEX_W_0F38C6_R_2_P_2): Likewise.
+	(EVEX_W_0F38C6_R_6_P_2): Likewise.
+	(reg_table): Use MOD_EVEX_0F38C6_REG_2 and MOD_EVEX_0F38C6_REG_6.
+	(mod_table): Add MOD_EVEX_0F38C6_REG_2 and MOD_EVEX_0F38C6_REG_6.
+
+	* i386-opc.tbl: Add vgatherpf1dps and vscatterpf1dps.
+	* i386-tbl.h: Regenerated.
+
+2010-08-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis-evex.h: Add PREFIX_EVEX_0F3867 and EVEX_W_0F3867_P_2.
+	(evex_table): Use PREFIX_EVEX_0F3867.
+
+	* i386-dis.c (PREFIX_EVEX_0F3867): New.
+	(EVEX_W_0F3867_P_2): Likewise.
+
+	* i386-opc.tbl: Add vbroadcastaddss.
+	* i386-tbl.h: Regenerated.
+
+2010-07-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis.c (PREFIX_VEX_74): New.
+	(PREFIX_VEX_75): Likewise.
+	(PREFIX_VEX_0F84): Likewise.
+	(PREFIX_VEX_0F85): Likewise.
+	(VEX_LEN_74_P_0): Likewise.
+	(VEX_LEN_75_P_0): Likewise.
+	(VEX_LEN_0F84_P_0): Likewise.
+	(VEX_LEN_0F85_P_0): Likewise.
+	(VEX_W_74_P_0): Likewise.
+	(VEX_W_75_P_0): Likewise.
+	(VEX_W_0F84_P_0): Likewise.
+	(VEX_W_0F85_P_0): Likewise.
+	(prefix_table): Add PREFIX_VEX_74, PREFIX_VEX_75,
+	PREFIX_VEX_0F84 and PREFIX_VEX_0F85.
+	(vex_table): Add 256 VEX opcode entries.  Use PREFIX_VEX_0F84
+	and PREFIX_VEX_0F85.
+	(vex_len_table): Add VEX_LEN_74_P_0, VEX_LEN_75_P_0,
+	VEX_LEN_0F84_P_0 and VEX_LEN_0F85_P_0.
+	(vex_w_table): Add VEX_W_74_P_0, VEX_W_75_P_0, VEX_W_0F84_P_0
+	and VEX_W_0F85_P_0.
+	(get_valid_dis386): Support VEX opcode.
+
+	* i386-opc.h (VEX): New.
+
+	* i386-opc.tbl: Add jknzd and jkzd.
+	* i386-tbl.h: Regenerated.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Add 0F to VEX/EVEX opcode enums.
+	* i386-dis-evex.h: Updated.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis.c (Vec_reg_Rounding): Add SAE entries.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* i386-dis-evex.h: Use EVEX_W_3858_P_2.  Add PREFIX_EVEX_3859.
+	Add EVEX_W_3858_P_2 and EVEX_W_3859_P_2.
+	(evex_table): Use PREFIX_EVEX_3859.
+
+	* i386-dis.c (PREFIX_EVEX_3859): New.
+	(EVEX_W_3858_P_2): Likewise.
+	(EVEX_W_3859_P_2): Likewise.
+
+	* i386-opc.tbl: Change vpbroadcastq opcode to 0x59.
+	* i386-tbl.h: Regenerated.
+
+2010-06-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (OP_E_memory): Check current_opcode_62_map for
+	shift.
+
+2010-04-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (Vec_mem_BroadcastOnly2_32): Replace -1 with 0.
+	(Vec_fp_mem_Swizzle64): Likewise.
+	(Vec_int_mem_Swizzle32): Likewise.
+	(Vec_int_mem_Swizzle64): Likewise.
+	(Vec_fp_DownConv32): Likewise.
+	(Vec_fp_DownConv64): Likewise.
+	(Vec_gfp_DownConv32): Likewise.
+	(Vec_int_DownConv32): Likewise.
+	(Vec_int_DownConv64): Likewise.
+	(Vec_fp_UpConv32): Likewise.
+	(Vec_fp_UpConv64): Likewise.
+	(Vec_gfp_UpConv32): Likewise.
+	(Vec_int_UpConv32): Likewise.
+	(Vec_int_UpConv64): Likewise.
+	(Vec_def_Conv): Likewise.
+	(L1OM_fp_mem_Swizzle32): Likewise.
+	(L1OM_fp_mem_Swizzle64): Likewise.
+	(L1OM_int_mem_Swizzle32): Likewise.
+	(L1OM_int_mem_Swizzle64): Likewise.
+	(L1OM_load_Swizzle32): Likewise.
+	(L1OM_load_Swizzle64): Likewise.
+	(L1OM_FullUpTrans32): Likewise.
+	(L1OM_FullUpTrans64): Likewise.
+	(L1OM_store_Swizzle32): Likewise.
+	(L1OM_store_Swizzle64): Likewise.
+	(L1OM_DownTrans32): Likewise.
+	(L1OM_DownTrans64): Likewise.
+	(get_valid_dis386): Remove extra break.
+
+2010-04-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (get_valid_dis386): Return bad_opcode on unknown
+	bits in opcode.
+
+2010-03-31  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* i386-dis.c (OP_EX): Use names_ymm for evex_bcstonly_half_w_mode.
+
+	* i386-opc.tbl: Add "RegYMM" to source operand for vcvtdq2pd,
+	vcvtps2pd and vcvtudq2pd.
+	* i386-tbl.h: Regenerated.
+
+2010-03-30  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* i386-dis-evex.h: Replace EXxEVexBcstOnlyW with
+	EXxEVexBcstOnlyHalfW on vcvtdq2pd, vcvtps2pd and vcvtudq2pd.
+
+	* i386-dis.c (EXxEVexBcstOnlyW): Removed.
+	(evex_bcstonly_w_mode): Likewise.
+	(Vec_mem_BroadcastOnly32): Likewise.
+	(EXxEVexBcstOnlyHalfW): New.
+	(evex_bcstonly_half_w_mode): Likewise.
+	(intel_operand_size): Remove evex_bcstonly_w_mode.  Handle
+	evex_bcstonly_half_w_mode.
+	(OP_E_memory): Likewise.
+
+	* i386-opc.tbl: Replace "Zmmword" with "Ymmword" on vcvtdq2pd,
+	vcvtps2pd and vcvtudq2pd.
+	* i386-tbl.h: Regenerated.
+
+2010-03-30  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* i386-opc.h: Update comments for BroadcastOnly.
+
+	* i386-opc.tbl: Replace "BroadcastOnly" with "BroadcastOnly=3"
+	on vcvtdq2pd, vcvtps2pd and vcvtudq2pd.
+	* i386-tbl.h: Regenerated.
+
+2010-01-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (prefix_table): Move EVEX_PREFIX entries to ...
+	(vex_w_table): Move EVEX_W entries to ...
+	* i386-dis-evex.h: Here.
+
+2010-01-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis-evex.h  (evex_table): Replace { "(bad)", { XX } }
+	with { Bad_Opcode }.
+
+	* i386-dis.c (reg_table): Replace { "(bad)", { XX } } with
+	{ Bad_Opcode }.  Remove trailing "(bad)" entries.
+	(prefix_table): Likewise.
+	(vex_w_table): Likewise.
+	(mod_table): Likewise.
+
+2010-01-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Replace "Vex" with "Vex=3" on LRB2 scalar
+	instructions.
+	* i386-tbl.h: Regenerated.
+
+2010-01-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove L1OMNI2LRB2NI.
+
+	* i386-opc.h (L1OMNI2LRB2NI): Removed.
+	(i386_opcode_modifier): Remove l1omni2lrb2ni.
+
+	* i386-tbl.h: Regenerated.
+
+2010-01-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (names_vec): Renamed to ...
+	(names_zmm): This.
+	(intel_names_vec): Renamed to ...
+	(intel_names_zmm): This.
+	(att_names_vec): Renamed to ...
+	(att_names_zmm): This.
+	(print_insn): Updated.
+	(OP_E_memory): Likewise.
+	(OP_XMM): Likewise.
+	(OP_EX): Likewise.
+	(OP_VEX): Likewise.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (VECNORMXXX): Renamed to ...
+	(VECXXX): This.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.h (VECNORMGFP): New.
+	(VECNORMPGFP): Likewise.
+
+2009-12-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Replace VexNDS with VexVVVV=1 and VexNDD with
+	VexVVVV=2.
+	* i386-tbl.h: Regenerated.
+
+2009-12-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Replace CpuLRB2 with CpuLRB2NI on LRB2 mask
+	insns.
+	* i386-tbl.h: Regenerated.
+
+2009-12-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Replace Vex0F with VexOpcode=0, Vex0F38 with
+	VexOpcode=1, Vex0F3A with VexOpcode=2, VexW0 with VexW=1
+	and VexW1 with Vex=2.
+	* i386-tbl.h: Regenerated.
+
+2009-12-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (VEX_W_XXX_V128_P_X): Renamed to ...
+	(VEX_W_XXX_P_X): This.
+
+	* i386-dis-evex.h (vex_w_table): Move all entries to ...
+	* i386-dis.c (vex_w_table): Here.
+
+2009-12-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Remove "(for LRB2)" in comments.
+
+2009-12-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Move VEX_W_XXX/EVEX_W_XXX after VEX_LEN_XXX.
+
+2009-12-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (get_valid_dis386): Double check VEX for
+	USE_VEX_W_TABLE.
+
+2009-11-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.10
+	* i386-dis-evex.h (vex_w_table): Replace VEX_W_3A3E_V128_P_0
+	with VEX_W_3A3E_V128_P_2 in comment.
+
+	* i386-dis.c (VEX_W_3A3E_V128_P_0): Removed.
+	(VEX_LEN_3A3E_P_0): Likewise.
+	(VEX_W_3A3E_V128_P_2): New.
+	(VEX_LEN_3A3E_P_2): Likewise.
+	(prefix_table): Update PREFIX_VEX_3A3E.
+	(vex_len_table): Remove VEX_LEN_3A3E_P_0.  Add VEX_LEN_3A3E_P_2.
+
+	* i386-opc.tbl: Change kextract opcode to 0x663e.
+	* i386-tbl.h: Regenerated.
+
+2009-11-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (vex_w_table): Moved to ...
+	* i386-dis-evex.h: Here.  New.
+
+2009-11-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (get_valid_dis386): Update rex_ignored for
+	USE_VEX_C4_TABLE, USE_VEX_C5_TABLE and EVEX USE_62_TABLE.
+
+2009-11-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (vrex): Removed.
+	(vrex_used): Likewise.
+	(USED_VREX): Likewise.
+	(ckprefix): Remove VREX support.
+	(get_valid_dis386): Likewise.
+	(print_insn): Likewise.
+	(OP_XMM): Likewise.
+	(OP_EX): Likewise.
+	(OP_VEX): Likewise.
+
+2009-11-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (OP_E_memory): Handle uppper 16 vector index
+	register.
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (EXxEVexUpNoBcstWpX): New.
+	(EXxEVexUpNoBcstWgX): Likewise.
+	(EXxEVexUpNoBcstWpgX): Likewise.
+	(EXxEVexUpNoBcstWdq): Likewise.
+	(MEVexUpNoBcstWpX): Removed.
+	(MEVexUpNoBcstWgX): Likewise.
+	(MEVexUpNoBcstWpgX): Likewise.
+	(MEVexUpNoBcstWdq): Likewise.
+	(prefix_table): Replace MEVexUpNoBcstWXXX with
+	EXxEVexUpNoBcstWXXX.
+
+	* i386-opc.tbl: Add register to register patten for vmovapd,
+	vmovaps, vmovdqa32, vmovdqa64, vmovgps and vmovpgps.
+	* i386-tbl.h: Regenerated.
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-opc.tbl: Remove RegZMM from memory operand on vmovXXX.
+	* i386-tbl.h: Regenerated.
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (Vec_reg_BroadcastOnly2_Swizzle): New.
+	(OP_EX): Handle register swizzle for evex_bcstonly2_w_mode
+	and evex_bcstonly2_w_rounding_mode.
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (EXxEVexBcstOnly2W): New.
+	(EXxEVexBcstOnly2WR): Likewise.
+	(evex_bcstonly2_w_mode): Likewise.
+	(evex_bcstonly2_w_rounding_mode): Likewise.
+	(Vec_mem_BroadcastOnly2_32): Likewise.
+	(vex_w_table): Use EXxEVexBcstOnly2WR on vfmadd233ps.  Use
+	EXxEVexBcstOnly2W on vpmadd233d.
+	(intel_operand_size): Handle evex_bcstonly2_w_mode and
+	evex_bcstonly2_w_rounding_mode.
+	(OP_E_memory): Likewise.
+	(OP_EX): Handle evex_bcstonly2_w_rounding_mode.
+
+	* i386-opc.h (BroadcastOnly): Update comments.
+	(i386_opcode_modifier): Change size of broadcastonly to 2.
+
+	* i386-opc.tbl: Add BroadcastOnly=2 to vfmadd233ps and
+	vpmadd233d.
+	* i386-tbl.h: Regenerated.
+
+2009-11-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-opc.tbl: Remove RegZMM from memory operand on load and
+	store instructions.
+	* i386-tbl.h: Regenerated.
+
+2009-11-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-opc.tbl: Don't allow memory nor swizzle in static rounding
+	pattern of vscaleps.
+	* i386-tbl.h: Regenerated.
+
+2009-11-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (vex_w_table): Use EXxEVexR on vscaleps. 
+
+	* i386-opc.tbl: Add static rounding pattern for vscaleps.
+	* i386-tbl.h: Regenerated.
+
+2009-11-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis-evex.h (evex_table): Add PREFIX_EVEX_3858.
+
+	* i386-dis.c (PREFIX_EVEX_3858): New.
+	(prefix_table): Add PREFIX_EVEX_3858.
+
+	* i386-opc.tbl: Add vpbroadcastd and vpbroadcastq.
+	* i386-tbl.h: Regenerated.
+
+2009-11-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (EVEX_W_70_P_2): New.
+	(EVEX_W_3A1E_P_2): Likewise.
+	(PREFIX_EVEX_70): Likewise.
+	(PREFIX_EVEX_3A1E): Likewise.
+	(prefix_table): Add PREFIX_EVEX_70 and PREFIX_EVEX_3A1E.
+	(vex_w_table): Add EVEX_W_70_P_2 and EVEX_W_3A1E_P_2.  Use
+	XMask on vcmpps and vcmppd.
+
+	* i386-dis-evex.h (evex_table): Use PREFIX_EVEX_70 and
+	PREFIX_EVEX_3A1E.
+
+	* i386-opc.tbl: Use RegMask on vcmpeqpd, vcmpeqps, vcmplepd,
+	vcmpleps, vcmpltpd, vcmpltps, vcmpneqpd, vcmpneqps, vcmpnlepd,
+	vcmpnleps, vcmpnltpd, vcmpnltps, vcmpordpd, vcmpordps,
+	vcmpunordpd, vcmpunordps, vcmppd and vcmpps.  Add vpcmpud and
+	vpshufd.
+	* i386-tbl.h: Regenerated.
+
+2009-11-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (evex_table): Moved to ...
+	* i386-dis-evex.h: Here.  New.
+
+2009-11-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-opc.tbl: Replace pseudo vpcmpnled with real vpcmpgtd.
+	* i386-tbl.h: Regenerated.
+
+2009-11-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-opc.tbl: Remove pseudo vpcmpeqd and vpcmpltd.
+	* i386-tbl.h: Regenerated.
+
+2009-11-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (EVEX_W_66_P_2): New.
+	(EVEX_W_76_P_2): Likewise.
+	(EVEX_W_3874_P_2): Likewise.
+	(PREFIX_EVEX_66): Likewise.
+	(PREFIX_EVEX_76): Likewise.
+	(PREFIX_EVEX_3874): Likewise.
+	(prefix_table): Add PREFIX_EVEX_66, PREFIX_EVEX_76 and
+	PREFIX_EVEX_3874.
+	(evex_table): Use PREFIX_EVEX_66, PREFIX_EVEX_76 and
+	PREFIX_EVEX_3874.
+	(vex_w_table): Add EVEX_W_66_P_2, EVEX_W_76_P_2 and
+	EVEX_W_3874_P_2.
+
+	* i386-opc.tbl: Add real vpcmpeqd, vpcmpgtd and vpcmpltd.
+	* i386-tbl.h: Regenerated.
+
+2009-11-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (vex_w_table): Use XMask on vpcmpd.
+
+	* i386-opc.tbl: Use RegMask on vpcmpeqd, vpcmpled, vpcmpltd,
+	vpcmpneqd, vpcmpnled, vpcmpnltd and vpcmpd.
+	* i386-tbl.h: Regenerated.
+
+2009-11-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (VPCMP_Fixup): New.
+	(VPCMP): Likewise.
+	(EVEX_W_3A1F_P_2): Likewise.
+	(PREFIX_EVEX_3A1F): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3A1F.
+	(evex_table): Use PREFIX_EVEX_3A1F.
+	(vex_w_table): Add EVEX_W_3A1F_P_2.
+
+	* i386-opc.tbl: Add vpcmpeqd, vpcmpled, vpcmpltd, vpcmpneqd,
+	vpcmpnled, vpcmpnltd and vpcmpd.
+	* i386-tbl.h: Regenerated.
+
+2009-11-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-opc.tbl: Add vcmplepd, vcmpleps, vcmpltpd, vcmpltps,
+	vcmpneqpd, vcmpneqps, vcmpnlepd, vcmpnleps, vcmpnltpd, vcmpnltps,
+	vcmpordpd, vcmpordps, vcmpunordpd and vcmpunordps.
+	* i386-tbl.h: Regenerated.
+
+2009-11-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (EVEX_W_C2_P_0): New.
+	(EVEX_W_C2_P_2): Likewise.
+	(PREFIX_EVEX_C2): Likewise.
+	(prefix_table): Add PREFIX_EVEX_C2.
+	(evex_table): Use PREFIX_EVEX_C2.
+	(vex_w_table): Add EVEX_W_C2_P_0 and EVEX_W_C2_P_2.
+	(VCMP_Fixup): Handle EVEX.
+
+	* i386-opc.tbl: Add vcmpeqpd, vcmpeqps, vcmppd and vcmpps.
+	* i386-tbl.h: Regenerated.
+
+2009-11-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (OP_E_memory): Handle evex_pf_vsib_w_fp_mode.
+
+2009-10-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-dis.c (OP_Rounding): New.
+	(EXxEVexR): Likewise.
+	(prefix_table): Add EXxEVexR to vaddnp%XW, vsubrp%XW,
+	vfnmaddc1p%XW, vfmadd132p%XW, vfmsub132p%XW, vfnmadd132p%XW,
+	vfnmsub132p%XW, vfmadd213p%XW, vfmsub213p%XW, vfnmadd213p%XW,
+	vfnmsub213p%XW, vfmadd231p%XW, vfmsub231p%XW, vfnmadd231p%XW,
+	vfnmsub231p%XW and vclampzp%XW.
+	(vex_w_table): Add EXxEVexR to vaddps, vaddpd, vmulps, vmulpd,
+	vcvtpd2ps, vsubps, vsubpd, vabsdiffps, vfmadd233ps, vaddsetsps,
+	vcvtfxpntudq2ps and vcvtfxpntdq2ps.
+	(OP_EX): Don't output Vec_reg_Rounding here.
+
+	* i386-opc.tbl: Add static rounding patterns for vabsdiffps,
+	vaddnpd, vaddnps, vaddpd, vaddps, vaddsetsps, vclampzpd,
+	vclampzps, vcvtfxpntdq2ps, vcvtfxpntudq2ps, vcvtpd2ps,
+	vfmadd132pd, vfmadd132ps, vfmadd213pd, vfmadd213ps, vfmadd231pd,
+	vfmadd231ps, vfmadd233ps, vfmsub132pd, vfmsub132ps, vfmsub213pd,
+	vfmsub213ps, vfmsub231pd, vfmsub231ps, vfnmadd132pd,
+	vfnmadd132ps, vfnmadd213pd, vfnmadd213ps, vfnmadd231pd,
+	vfnmadd231ps, vfnmaddc1pd, vfnmaddc1ps, vfnmsub132pd,
+	vfnmsub132ps, vfnmsub213pd, vfnmsub213ps, vfnmsub231pd,
+	vfnmsub231ps, vmulpd, vmulps, vsubpd, vsubps, vsubrpd and
+	vsubrps.
+	* i386-tbl.h: Regenerated.
+
+2009-10-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* i386-gen.c (opcode_modifiers): Add NoBroadcast.
+
+	* i386-opc.h (NoBroadcast): New.
+	(i386_opcode_modifier): Add nobroadcast.
+
+	* i386-opc.tbl: Add NoBroadcast to vbroadcastXXX.
+	* i386-tbl.h: Regenerated.
+
+2009-10-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c: Update comments.
+
+2009-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.8
+	* i386-dis.c (EXxEVexWdqR): New.
+	(evex_w_dq_rounding_mode): Likewise.
+	(EVEX_W_3ACA_P_0): Likewise.
+	(EVEX_W_3ACA_P_2): Likewise.
+	(EVEX_W_3ACA_P_3): Likewise.
+	(EVEX_W_3ACB_P_0): Likewise.
+	(EVEX_W_3ACB_P_2): Likewise.
+	(EVEX_W_3AE6_P_3): Likewise.
+	(PREFIX_EVEX_3ACA): Likewise.
+	(PREFIX_EVEX_3ACB): Likewise.
+	(PREFIX_EVEX_3AE6): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3ACA, PREFIX_EVEX_3ACB and
+	PREFIX_EVEX_3AE6.
+	(evex_table): Use PREFIX_EVEX_3ACA, PREFIX_EVEX_3ACB and
+	PREFIX_EVEX_3AE6.
+	(vex_w_table): Add EVEX_W_3ACA_P_0, EVEX_W_3ACA_P_2,
+	EVEX_W_3ACA_P_3, EVEX_W_3ACB_P_0, EVEX_W_3ACB_P_2 and
+	EVEX_W_3AE6_P_3.
+	(intel_operand_size): Handle evex_w_dq_rounding_mode.
+	(OP_E_memory): Likewise.
+	(OP_EX): Likewise.
+
+	* i386-opc.tbl: Add vcvtfxpntdq2ps, vcvtfxpntpd2dq,
+	vcvtfxpntpd2udq, vcvtfxpntps2dq, vcvtfxpntps2udq and
+	vcvtfxpntudq2ps.
+	* i386-tbl.h: Regenerated.
+
+2009-10-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (Vec_int_DownConv32): Correct shifts.
+	(Vec_int_UpConv32): Likewise.
+
+2009-10-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (print_insn): Always clear vex.evex.
+
+2009-10-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.8
+	* i386-dis.c (EVEX_W_386B_P_2): New.
+	(PREFIX_EVEX_386B): Likewise.
+	(prefix_table): Add PREFIX_EVEX_386B.
+	(evex_table): Use PREFIX_EVEX_386B.
+	(vex_w_table): Add EVEX_W_386B_P_2.
+
+	* i386-opc.tbl: Add vcvtps2srgb8.
+	* i386-tbl.h: Regenerated.
+
+2009-10-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.8
+	* i386-dis.c (EVEX_W_3AD0_P_2): New.
+	(PREFIX_EVEX_3AD0): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3AD0.
+	(evex_table): Use PREFIX_EVEX_3AD0.
+	(vex_w_table): Add EVEX_W_3AD0_P_2.
+
+	* i386-opc.tbl: Add vcvtinsps2f11.
+	* i386-tbl.h: Regenerated.
+
+2009-10-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.8
+	* i386-dis.c (EVEX_W_5A_P_2): New.
+	(prefix_table): Use prefix_table.
+	(vex_w_table): Add EVEX_W_5A_P_2.
+
+	* i386-opc.tbl: Add vcvtpd2ps.
+	* i386-tbl.h: Regenerated.
+
+2009-10-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.8
+	* i386-dis.c (EVEX_W_5A_P_0): New.
+	(EVEX_W_7A_P_1): Likewise.
+	(PREFIX_EVEX_5A): Likewise.
+	(PREFIX_EVEX_7A): Likewise.
+	(prefix_table): Add PREFIX_EVEX_5A and PREFIX_EVEX_7A.
+	(evex_table): Use PREFIX_EVEX_5A and PREFIX_EVEX_7A.
+	(vex_w_table): Add EVEX_W_5A_P_0 and EVEX_W_7A_P_1.
+
+	* i386-opc.tbl: Add vcvtps2pd and vcvtudq2pd.
+	* i386-tbl.h: Regenerated.
+
+2009-10-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-gen.c (opcode_modifiers): Add BroadcastOnly.
+
+	* i386-dis.c (EXxEVexBcstOnlyW): New.
+	(evex_bcstonly_w_mode): Likewise.
+	(EVEX_W_E6_P_1): Likewise.
+	(PREFIX_EVEX_E6): Likewise.
+	(Vec_mem_BroadcastOnly32): Likewise.
+	(prefix_table): Add PREFIX_EVEX_E6,
+	(evex_table): Use PREFIX_EVEX_E6. Correct PREFIX_EVEX_EB.
+	(vex_len_table): Reformat.
+	(vex_w_table): Add EVEX_W_E6_P_1.
+	(intel_operand_size): Handle evex_bcstonly_w_mode.
+	(OP_E_memory): Likewise.
+
+	* i386-opc.tbl: Add vcvtdq2pd.  Remove VecCvt from vcvtinsps2u10.
+	* i386-tbl.h: Regenerated.
+
+2009-10-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7+
+	* i386-dis.c (Vec_gfp_DownConv32): Change {float16_rz} to
+	{float16rz}.
+
+2009-09-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (vex_w_table): Change vkextract to kextract.
+
+	* i386-opc.tbl: Change vkextract to kextract.
+	* i386-tbl.h: Regenerated.
+
+2009-09-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_3818_P_2): New.
+	(EVEX_W_3819_P_2): Likewise.
+	(EVEX_W_3848_P_2): Likewise.
+	(EVEX_W_3849_P_2): Likewise.
+	(PREFIX_EVEX_3818): Likewise.
+	(PREFIX_EVEX_3819): Likewise.
+	(PREFIX_EVEX_3848): Likewise.
+	(PREFIX_EVEX_3849): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3818, PREFIX_EVEX_3819,
+	PREFIX_EVEX_3848 and PREFIX_EVEX_3849.
+	(evex_table): Use REFIX_EVEX_3818, PREFIX_EVEX_3819,
+	PREFIX_EVEX_3848 and PREFIX_EVEX_3849.
+	(vex_w_table): Add EVEX_W_3818_P_2, EVEX_W_3819_P_2,
+	EVEX_W_3848_P_2 and EVEX_W_3849_P_2.
+
+	* i386-opc.tbl: Add vbroadcastgss, vbroadcastpgss, vbroadcastsd
+	and vbroadcastss.
+	* i386-tbl.h: Regenerated.
+
+2009-09-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (MEVexUpBcstX4WpX): New.
+	(MEVexUpBcstX4WgX): Likewise.
+	(MEVexUpBcstX4WpgX): Likewise.
+	(MEVexUpBcstX4Wdq): Likewise.
+	(evex_up_bcstx4_w_fp_mode): Likewise.
+	(evex_up_bcstx4_w_gfp_mode): Likewise.
+	(evex_up_bcstx4_w_pgfp_mode): Likewise.
+	(evex_up_bcstx4_w_dq_mode): Likewise.
+	(EVEX_W_381A_P_2): Likewise.
+	(EVEX_W_381B_P_2): Likewise.
+	(EVEX_W_384A_P_2): Likewise.
+	(EVEX_W_384B_P_2): Likewise.
+	(EVEX_W_385A_P_2): Likewise.
+	(EVEX_W_385B_P_2): Likewise.
+	(PREFIX_EVEX_381A): Likewise.
+	(PREFIX_EVEX_381B): Likewise.
+	(PREFIX_EVEX_384A): Likewise.
+	(PREFIX_EVEX_384B): Likewise.
+	(PREFIX_EVEX_385A): Likewise.
+	(PREFIX_EVEX_385B): Likewise.
+	(prefix_table): Add PREFIX_EVEX_381A, PREFIX_EVEX_381B,
+	PREFIX_EVEX_384A, PREFIX_EVEX_384B, PREFIX_EVEX_385A and
+	PREFIX_EVEX_385B.
+	(evex_table): Use REFIX_EVEX_381A, PREFIX_EVEX_381B,
+	PREFIX_EVEX_384A, PREFIX_EVEX_384B, PREFIX_EVEX_385A and
+	PREFIX_EVEX_385B.
+	(vex_w_table): Add EVEX_W_381A_P_2, EVEX_W_381B_P_2,
+	EVEX_W_384A_P_2, EVEX_W_384B_P_2,  EVEX_W_385A_P_2 and
+	EVEX_W_385B_P_2.
+	(intel_operand_size): Handle evex_up_bcstx4_w_*_mode.
+	(OP_E_memory): Likewise.
+
+	* i386-opc.tbl: Add vbroadcastf32x4, vbroadcastf64x4,
+	vbroadcastgf32x4, vbroadcasti32x4, vbroadcasti64x4 and
+	vbroadcastpgf32x4.
+	* i386-tbl.h: Regenerated.
+
+2009-09-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (PREFIX_EVEX_3842): New.
+	(PREFIX_EVEX_3A26): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3842 and PREFIX_EVEX_3A26.
+	(evex_table): Use PREFIX_EVEX_3842 and PREFIX_EVEX_3A26.
+
+	* i386-opc.tbl: Add vgetexppd, vgetexpps, vgetmantpd and
+	vgetmantps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Replace Vec64From with VecESize.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove VecNormGFP and
+	VecNormPGFP.
+
+	* i386-opc.h (VecNormGFP): Removed.
+	(VecNormPGFP): Likewise.
+	(VecNorm): Update comments.
+	(i386_opcode_modifier): Remove vecnormgfp and vecnormpgfp.
+	Increase vecnorm size to 3.
+
+	* i386-opc.tbl: Replace VecNormFP/VecNormInt/VecNormGFP/VecNormPGFP
+	with VecNorm=1/VecNorm=2/VecNorm=4/VecNorm=5.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_3854_P_2): New.
+	(PREFIX_EVEX_3854): Likewise.
+	(PREFIX_EVEX_3855): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3854 and PREFIX_EVEX_3855.
+	(evex_table): Use PREFIX_EVEX_3854 and PREFIX_EVEX_3855.
+	(vex_w_table): Add EVEX_W_3854_P_2.
+
+	* i386-opc.tbl: Add vfixupnanpd, vfixupnanps and vfixupps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_3A03_P_2): New.
+	(PREFIX_EVEX_3A03): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3A03.
+	(evex_table): Use PREFIX_EVEX_3A03.
+	(vex_w_table): Add EVEX_W_3A03_P_2.
+
+	* i386-opc.tbl: Add valignd.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (MEVexUpNoBcstpWgX): Renamed to ...
+	(MEVexUpNoBcstWgX): This.
+	(EVEX_W_3868_P_2): New.
+	(EVEX_W_3869_P_2): Likewise.
+	(EVEX_W_386A_P_2): Likewise.
+	(PREFIX_EVEX_6F): Likewise.
+	(PREFIX_EVEX_7F): Likewise.
+	(PREFIX_EVEX_3868): Likewise.
+	(PREFIX_EVEX_3869): Likewise.
+	(PREFIX_EVEX_386A): Likewise.
+	(prefix_table): Add PREFIX_EVEX_6F, PREFIX_EVEX_7F,
+	PREFIX_EVEX_3868, PREFIX_EVEX_3869 and PREFIX_EVEX_386A.
+	(evex_table): Use PREFIX_EVEX_6F, PREFIX_EVEX_7F,
+	PREFIX_EVEX_3868, PREFIX_EVEX_3869 and PREFIX_EVEX_386A.
+	(vex_w_table): Add EVEX_W_3868_P_2, EVEX_W_3869_P_2 and
+	EVEX_W_386C_P_2.
+	(putop): Handle "LN".
+
+	* i386-opc.tbl: Add vmovdqa32, vmovdqa64, vmovgps and vmovpgps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Replace VecLoad with VecMem=1 and VecStore
+	with VecMem=2.
+	* i386-tbl.h: Regenerated.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-gen.c (opcode_modifiers): Add VecMemShift.
+
+	* i386-dis.c (MEVexDownNoBcstWpX): New.
+	(MEVexDownNoBcstWgX): Likewise.
+	(MEVexDownNoBcstWdq): Likewise.
+	(MEVexUpNoBcstWpX): Likewise.
+	(MEVexUpNoBcstpWgX): Likewise.
+	(MEVexUpNoBcstWpgX): Likewise.
+	(MEVexUpNoBcstWdq): Likewise.
+	(evex_down_nobcst_w_fp_mode): Likewise.
+	(evex_down_nobcst_w_gfp_mode): Likewise.
+	(evex_down_nobcst_w_dq_mode): Likewise.
+	(evex_up_nobcst_w_fp_mode): Likewise.
+	(evex_up_nobcst_w_gfp_mode): Likewise.
+	(evex_up_nobcst_w_pgfp_mode): Likewise.
+	(evex_down_vsib_w_dq_mode): Likewise.
+	(EVEX_W_28_P_0): Likewise.
+	(EVEX_W_28_P_2): Likewise.
+	(EVEX_W_29_P_0): Likewise.
+	(EVEX_W_29_P_2): Likewise.
+	(PREFIX_EVEX_28): Likewise.
+	(PREFIX_EVEX_29): Likewise.
+	(MEVexPFWpX): Renamed to ...
+	(MEVexPFVSIBWpX): This.
+	(evex_pf_w_fp_mode): Renamed to ...
+	(evex_pf_vsib_w_fp_mode): This.
+	(prefix_table): Add PREFIX_EVEX_28 and PREFIX_EVEX_29.
+	(evex_table): Use PREFIX_EVEX_28 and PREFIX_EVEX_29.
+	(vex_w_table): Add EVEX_W_28_P_0, EVEX_W_28_P_2, EVEX_W_29_P_0
+	and EVEX_W_29_P_2.  Update vgatherpf0dps and vscatterpf0dps.
+	(intel_operand_size): Handle evex_down_*_mode and
+	evex_up_*__mode.
+	(OP_E_memory): Handle evex_down_nobcst_w_*_mode and
+	evex_up_nobcst_w_*_mode.  Replace evex_pf_w_fp_mode with
+	evex_pf_vsib_w_fp_mode.
+
+	* i386-opc.h (VecMemShift): New.
+	(i386_opcode_modifier): Add vecmemshift.
+
+	* i386-opc.tbl: Add vmovapd and vmovaps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Remove EVex512.
+
+	* i386-opc.h (EVex): Update comments.
+	(EVex512): Removed.
+	(VexNDS): Updated.
+	(i386_opcode_modifier): Remove evex512.
+
+	* i386-opc.tbl: Replace EVex512.
+	* i386-tbl.h: Regenerated.
+
+2009-09-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_3836_P_2): New.
+	(EVEX_W_38D2_P_0): Likewise.
+	(EVEX_W_38D3_P_0): Likewise.
+	(EVEX_W_38D6_P_0): Likewise.
+	(EVEX_W_38D7_P_0): Likewise.
+	(PREFIX_EVEX_3836): Likewise.
+	(EVEX_W_38D3_P_2): Removed.
+	(EVEX_W_38D7_P_2): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3836.  Correct PREFIX_EVEX_38D0,
+	PREFIX_EVEX_38D1, PREFIX_EVEX_38D4 and PREFIX_EVEX_38D5.  Use
+	EVEX_W_38D2_P_0, EVEX_W_38D3_P_0, EVEX_W_38D6_P_0 and
+	EVEX_W_38D7_P_0.  Remove EVEX_W_38D3_P_2 and EVEX_W_38D7_P_2.
+	(evex_table): Use PREFIX_EVEX_3836.
+	(vex_w_table): Add EVEX_W_3836_P_2, EVEX_W_38D2_P_0,
+	EVEX_W_38D3_P_0, EVEX_W_38D6_P_0 and EVEX_W_38D7_P_0. Update
+	EVEX_W_38D2_P_2 and EVEX_W_38D6_P_2.  Remove EVEX_W_38D3_P_2
+	and EVEX_W_38D7_P_2.
+
+	* i386-opc.tbl: Correct opcode for vloadunpackhd,
+	vloadunpackhgps, vloadunpackhpd, vloadunpackhpgps,
+	vloadunpackhps, vloadunpackhq, vloadunpackld, vloadunpacklgps,
+	vloadunpacklpd, vloadunpacklpgps, vloadunpacklps and
+	vloadunpacklq.  Add vpackstorehd, vpackstorehgps, vpackstorehpd,
+	vpackstorehpgps, vpackstorehps, vpackstorehq, vpackstoreld,
+	vpackstorelgps, vpackstorelpd, vpackstorelpgps, vpackstorelps,
+	vpackstorelq and vpermd.
+	* i386-tbl.h: Regenerated.
+
+2009-09-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (MEVexDownVSIBWpX): New.
+	(MEVexDownVSIBWgX): Likewise.
+	(MEVexDownVSIBWpgX): Likewise.
+	(MEVexUpVSIBWpX): Likewise.
+	(MEVexUpVSIBWgX): Likewise.
+	(MEVexUpVSIBWpgX): Likewise.
+	(MEVexUpVSIBWdq): Likewise.
+	(evex_down_vsib_w_fp_mode): Likewise.
+	(evex_down_vsib_w_gfp_mode): Likewise.
+	(evex_down_vsib_w_dq_mode): Likewise.
+	(evex_up_vsib_w_fp_mode): Likewise.
+	(evex_up_vsib_w_gfp_mode): Likewise.
+	(evex_up_vsib_w_pgfp_mode): Likewise.
+	(evex_up_vsib_w_dq_mode): Likewise.
+	(EVEX_W_38D2_P_2): Likewise.
+	(EVEX_W_38D3_P_2): Likewise.
+	(EVEX_W_38D6_P_2): Likewise.
+	(EVEX_W_38D7_P_2): Likewise.
+	(PREFIX_EVEX_38D0...PREFIX_EVEX_38D7): Likewise.
+	(prefix_table): Replace MEVexUpWdq with MEVexUpVSIBWdq for
+	vpgatherd%LW.  Replace MEVexUpWpX with MEVexUpVSIBWpX for
+	vgatherdp%XW.  Replace MEVexDownWdq with MEVexDownVSIBWdq for
+	vpscatterd%LW.  Replace MEVexDownWpX with MEVexDownVSIBWpX for
+	vscatterdp%XW.  Add PREFIX_EVEX_38D0...PREFIX_EVEX_38D7.
+	(evex_table): Use PREFIX_EVEX_38D0...PREFIX_EVEX_38D7.
+	(vex_w_table): Replace MEVexUpWgX with MEVexUpVSIBWgX for
+	vgatherdgps.  Replace MEVexUpWpgX with MEVexUpVSIBWpgX for
+	vgatherdpgps.  Replace MEVexDownWgX, with MEVexDownVSIBWgX for
+	vscatterdgps.  Add EVEX_W_38D2_P_2, EVEX_W_38D3_P_2,
+	EVEX_W_38D6_P_2 and EVEX_W_38D7_P_2.
+	(intel_operand_size): Handle evex_down_vsib_w_*_mode and
+	evex_up_w_*_mode.
+	(OP_E_memory): Likewise.
+
+	* i386-opc.tbl: Add VecLoad to vloadunpackhd and
+	vloadunpackhgps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (Vec_fp_DownConv32): Correct shifts.
+	(Vec_fp_DownConv64): Likewise.
+	(Vec_gfp_DownConv32): Likewise.
+	(Vec_int_DownConv32): Likewise.
+	(Vec_int_DownConv64): Likewise.
+	(Vec_fp_UpConv32): Likewise.
+	(Vec_fp_UpConv64): Likewise.
+	(Vec_gfp_UpConv32): Likewise.
+	(Vec_pgfp_UpConv32): Likewise.
+	(Vec_int_UpConv32): Likewise.
+	(Vec_int_UpConv64): Likewise.
+
+	LRB2 EAS 1.7
+	* i386-opc.tbl: Add VecLoad to vloadunpackhd, vloadunpackhgps,
+	vloadunpackhpd, vloadunpackhpgps, vloadunpackhps,
+	vloadunpackhq, vloadunpackld, vloadunpacklgps, vloadunpacklpd,
+	vloadunpacklpgps, vloadunpacklps and vloadunpacklq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-opc.tbl: Add vloadunpackhd, vloadunpackhgps,
+	vloadunpackhpd, vloadunpackhpgps, vloadunpackhps,
+	vloadunpackhq, vloadunpackld, vloadunpacklgps, vloadunpacklpd,
+	vloadunpacklpgps, vloadunpacklps and vloadunpacklq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EXxEVexW): New.
+	(evex_w_mode): Likewise.
+	(EVEX_W_3A07_P_2): Likewise.
+	(PREFIX_EVEX_3A07): Likewise.
+	(Vec_def_Conv): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3A07.
+	(evex_table): Use PREFIX_EVEX_3A07.
+	(vex_w_table): Use EXxEVexW on vexp223ps, vlog2ps, vrcp23ps
+	and vrsqrt23ps.  Add EVEX_W_3A07_P_2.
+	(intel_operand_size): Handle evex_w_mode.
+	(OP_E_memory): Likewise.
+
+	* i386-opc.tbl: Add vpermf32x4.
+	* i386-tbl.h: Regenerated.
+
+2009-09-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (ZMMEVexUpWdq): New.
+	(MEVexUpWdq): Likewise.
+	(evex_up_w_dq_mode): Likewise.
+	(Vec_int_UpConv32): Likewise.
+	(Vec_int_UpConv64): Likewise.
+	(PREFIX_EVEX_3890): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3890.
+	(evex_table): Use PREFIX_EVEX_3890.
+	(OP_E_memory): Handle evex_up_w_dq_mode.
+
+	* i386-opc.tbl: Add vpgatherdd and vpgatherdq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (REG_EVEX_72): New.
+	(EVEX_W_72_R_2_P_2): Likewise.
+	(EVEX_W_72_R_4_P_2): Likewise.
+	(EVEX_W_72_R_6_P_2): Likewise.
+	(PREFIX_EVEX_72_REG_2): Likewise.
+	(PREFIX_EVEX_72_REG_4): Likewise.
+	(PREFIX_EVEX_72_REG_6): Likewise.
+	(reg_table): Add REG_EVEX_72.
+	(prefix_table): Add PREFIX_EVEX_72_REG_2, PREFIX_EVEX_72_REG_4
+	and PREFIX_EVEX_72_REG_6.
+	(evex_table): Use REG_EVEX_72.
+	(vex_w_table): Add EVEX_W_72_R_2_P_2, EVEX_W_72_R_4_P_2 and
+	EVEX_W_72_R_6_P_2.
+
+	* i386-opc.tbl: Add vpslld, vpsrad and vpsrld.
+	* i386-tbl.h: Regenerated.
+
+2009-09-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (ZMMEVexUpWpX): New.
+	(ZMMEVexUpWgX): Likewise.
+	(ZMMEVexUpWpgX): Likewise.
+	(MEVexUpWpX): Likewise.
+	(MEVexUpWgX): Likewise.
+	(MEVexUpWpgX): Likewise.
+	(evex_up_w_fp_mode): Likewise.
+	(evex_up_w_gfp_mode): Likewise.
+	(evex_up_w_pgfp_mode): Likewise.
+	(EVEX_W_38B0_P_2): Likewise.
+	(EVEX_W_38B2_P_2): Likewise.
+	(PREFIX_EVEX_3892): Likewise.
+	(PREFIX_EVEX_38B0): Likewise.
+	(PREFIX_EVEX_38B2): Likewise.
+	(Vec_fp_UpConv32): Likewise.
+	(Vec_fp_UpConv64): Likewise.
+	(Vec_gfp_UpConv32): Likewise.
+	(Vec_pgfp_UpConv32): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3892, PREFIX_EVEX_38B0 and
+	PREFIX_EVEX_38B2.
+	(evex_table): Use PREFIX_EVEX_3892, PREFIX_EVEX_38B0 and
+	PREFIX_EVEX_38B2.
+	(vex_w_table): Add EVEX_W_38B0_P_2 and EVEX_W_38B2_P_2.
+	(OP_E_memory): Handle evex_up_w_fp_mode, evex_up_w_gfp_mode
+	and evex_up_w_pgfp_mode.
+
+	* i386-opc.tbl: Swap operand order for vgatherdgps, vgatherdpd,
+	vgatherdpgps and vgatherdps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (REG_EVEX_38C6): New.
+	(MOD_EVEX_38C6_REG_1): Likewise.
+	(MOD_EVEX_38C6_REG_5): Likewise.
+	(EVEX_W_38C6_R_1_P_2): Likewise.
+	(EVEX_W_38C6_R_5_P_2): Likewise.
+	(PREFIX_EVEX_38C6_REG_1): Likewise.
+	(PREFIX_EVEX_38C6_REG_5): Likewise.
+	(EVEX_W_38C6_P_2): Removed.
+	(reg_table): Add REG_EVEX_38C6.
+	(prefix_table): Remove PREFIX_EVEX_38C6.  Add
+	PREFIX_EVEX_38C6_REG_1 and PREFIX_EVEX_38C6_REG_5.
+	(evex_table): Replace PREFIX_EVEX_38C6 with REG_EVEX_38C6.
+	(mod_table): Add MOD_EVEX_38C6_REG_1 and MOD_EVEX_38C6_REG_5.
+	(vex_w_table): Remove EVEX_W_38C6_P_2.  Add EVEX_W_38C6_R_1_P_2
+	and EVEX_W_38C6_R_5_P_2.
+
+	* i386-opc.tbl: Add vgatherdgps, vgatherdpd, vgatherdpgps,
+	vgatherdps and vgatherpf0dps.  Update vscatterpf0dps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (PREFIX_EVEX_3A52): New.
+	(prefix_table): Add PREFIX_EVEX_3A52.
+	(evex_table): Use Pprefix_table.
+
+	* i386-opc.tbl: Add vrndfxpntpd and vrndfxpntps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (MEVexPFWpX): New.
+	(evex_pf_w_fp_mode): Likewise.
+	(EVEX_W_38C6_P_2): Likewise.
+	(PREFIX_EVEX_38C6): Likewise.
+	(prefix_table): Add PREFIX_EVEX_38C6.
+	(evex_table): Use PREFIX_EVEX_38C6.
+	(vex_w_table): Add EVEX_W_38C6_P_2.
+	(OP_E_memory): Support evex_pf_w_fp_mode.
+
+	* i386-opc.tbl: Add vscatterpf0dps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (ZMMEVexDownWpX): New.
+	(ZMMEVexDownWgX): Likewise.
+	(ZMMEVexDownWdq): Likewise.
+	(MEVexDownWpX): Likewise.
+	(MEVexDownWgX): Likewise.
+	(MEVexDownWdq): Likewise.
+	(evex_down_w_fp_mode): Likewise.
+	(evex_down_w_gfp_mode): Likewise.
+	(evex_down_w_dq_mode): Likewise.
+	(EVEX_W_38C0_P_2): Likewise.
+	(PREFIX_EVEX_38A2): Likewise.
+	(PREFIX_EVEX_38C0): Likewise.
+	(Vec_fp_DownConv32): Likewise.
+	(Vec_fp_DownConv64): Likewise.
+	(Vec_gfp_DownConv32): Likewise.
+	(VecZMMScatter): Removed.
+	(MVecScatter): Likewise.
+	(prefix_table): Update PREFIX_EVEX_38A0.  Add PREFIX_EVEX_38A2
+	and PREFIX_EVEX_38C0.
+	(evex_table): Use PREFIX_EVEX_38A2 and PREFIX_EVEX_38C0.
+	(vex_w_table): Add EVEX_W_38C0_P_2.
+	(OP_E_memory): Handle evex_down_w_fp_mode, evex_down_w_gfp_mode
+	and evex_down_w_dq_mode.
+	(OP_XMM): Likewise.
+
+	* i386-gen.c (opcode_modifiers): Add VecNormGFP and VecNormPGFP.
+
+	* i386-opc.h (VecNormGFP): New.
+	(VecNormPGFP): Likewise.
+	(i386_opcode_modifier): Add vecnormgfp and vecnormpgfp.
+
+	* i386-opc.tbl: Add vscatterdgps, vscatterdpd and
+	vscatterdps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_38C8_P_2): New.
+	(EVEX_W_38C9_P_2): Likewise.
+	(EVEX_W_38CA_P_2): Likewise.
+	(EVEX_W_38CB_P_2): Likewise.
+	(PREFIX_EVEX_38C8): Likewise.
+	(PREFIX_EVEX_38C9): Likewise.
+	(PREFIX_EVEX_38CA): Likewise.
+	(PREFIX_EVEX_38CB): Likewise.
+	(prefix_table): Add PREFIX_EVEX_38C8, PREFIX_EVEX_38C9,
+	PREFIX_EVEX_38CA and PREFIX_EVEX_38CB.
+	(evex_table): Use PREFIX_EVEX_38C8, PREFIX_EVEX_38C9,
+	PREFIX_EVEX_38CA and PREFIX_EVEX_38CB.
+	(vex_w_table): Add EVEX_W_38C8_P_2, EVEX_W_38C9_P_2,
+	EVEX_W_38CA_P_2 and EVEX_W_38CB_P_2.
+
+	* i386-opc.tbl: Add vexp223ps, vlog2ps, vrcp23ps and vrsqrt23ps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (OP_Mask): Check invalid encoding.
+
+2009-09-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (OP_Mask): New.
+	(XMask): Likewise.
+	(EVEX_W_3827_P_2): Likewise.
+	(PREFIX_EVEX_3827): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3827.
+	(evex_table): Use PREFIX_EVEX_3827.
+	(vex_w_table): Add EVEX_W_3827_P_2.
+
+	* i386-opc.tbl: Add vptestmd.
+	* i386-tbl.h: Regenerated.
+
+2009-09-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_FA_P_2): New.
+	(EVEX_W_3845_P_2): Likewise.
+	(EVEX_W_3846_P_2): Likewise.
+	(EVEX_W_3847_P_2): Likewise.
+	(EVEX_W_385F_P_2): Likewise.
+	(EVEX_W_386C_P_2): Likewise.
+	(EVEX_W_386F_P_2): Likewise.
+	(EVEX_W_3870_P_2): Likewise.
+	(EVEX_W_3871_P_2): Likewise.
+	(EVEX_W_3884_P_2): Likewise.
+	(PREFIX_EVEX_FA): Likewise.
+	(PREFIX_EVEX_3845): Likewise.
+	(PREFIX_EVEX_3846): Likewise.
+	(PREFIX_EVEX_3847): Likewise.
+	(PREFIX_EVEX_385F): Likewise.
+	(PREFIX_EVEX_386C): Likewise.
+	(PREFIX_EVEX_386F): Likewise.
+	(PREFIX_EVEX_3870): Likewise.
+	(PREFIX_EVEX_3871): Likewise.
+	(PREFIX_EVEX_3884): Likewise.
+	(prefix_table): Add PREFIX_EVEX_FA, PREFIX_EVEX_3845,
+	PREFIX_EVEX_3846, PREFIX_EVEX_3847, PREFIX_EVEX_385F,
+	PREFIX_EVEX_386C, PREFIX_EVEX_386F, PREFIX_EVEX_3870,
+	PREFIX_EVEX_3871 and PREFIX_EVEX_3884.
+	(evex_table): Use PREFIX_EVEX_FA, PREFIX_EVEX_3845,
+	PREFIX_EVEX_3846, PREFIX_EVEX_3847, PREFIX_EVEX_385F,
+	PREFIX_EVEX_386C, PREFIX_EVEX_386F, PREFIX_EVEX_3870,
+	PREFIX_EVEX_3871 and PREFIX_EVEX_3884.
+	(vex_w_table): Add EVEX_W_FA_P_2, EVEX_W_3845_P_2,
+	EVEX_W_3846_P_2, EVEX_W_3847_P_2, EVEX_W_385F_P_2,
+	EVEX_W_386C_P_2, EVEX_W_386F_P_2, EVEX_W_3870_P_2,
+	EVEX_W_3871_P_2 and EVEX_W_3884_P_2.
+
+	* i386-opc.tbl: Add vpbitinterleave11d, vpbitinterleave21d,
+	vpsllvd, vpsravd, vpsrlvd, vpsubd, vpsubrd, vpsubrsetbd,
+	vpsubsetbd and vscaleps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_3840_P_2): New.
+	(EVEX_W_3886_P_2): Likewise.
+	(EVEX_W_3887_P_2): Likewise.
+	(PREFIX_EVEX_3840): Likewise.
+	(PREFIX_EVEX_3886): Likewise.
+	(PREFIX_EVEX_3887): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3840, PREFIX_EVEX_3886 and
+	PREFIX_EVEX_3887.
+	(evex_table): Use PREFIX_EVEX_3840, PREFIX_EVEX_3886 and
+	PREFIX_EVEX_3887.
+	(vex_w_table): Add EVEX_W_3840_P_2, EVEX_W_3886_P_2 and
+	EVEX_W_3887_P_2.
+
+	* i386-opc.tbl: Add vpmulhd, vpmulhud and vpmulld.
+	* i386-tbl.h: Regenerated.
+
+2009-09-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_3839_P_2): New.
+	(EVEX_W_383B_P_2): Likewise.
+	(EVEX_W_383D_P_2): Likewise.
+	(EVEX_W_383F_P_2): Likewise.
+	(PREFIX_EVEX_EB): Likewise.
+	(PREFIX_EVEX_EF): Likewise.
+	(PREFIX_EVEX_3839): Likewise.
+	(PREFIX_EVEX_383B): Likewise.
+	(PREFIX_EVEX_383D): Likewise.
+	(PREFIX_EVEX_383F): Likewise.
+	(prefix_table): Add PREFIX_EVEX_EB, PREFIX_EVEX_EF,
+	PREFIX_EVEX_3839, PREFIX_EVEX_383B, PREFIX_EVEX_383D and
+	PREFIX_EVEX_383F.
+	(evex_table): Use PREFIX_EVEX_EB, PREFIX_EVEX_EF,
+	PREFIX_EVEX_3839, PREFIX_EVEX_383B, PREFIX_EVEX_383D and
+	PREFIX_EVEX_383F.
+	(vex_w_table): Add EVEX_W_3839_P_2, EVEX_W_383B_P_2,
+	EVEX_W_383D_P_2 and EVEX_W_383F_P_2.
+
+	* i386-opc.tbl: Add vpmaxsd, vpmaxud, vpminsd, vpminud, vpord,
+	vporq, vpxord and vpxorq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_386E_P_2): New.
+	(EVEX_W_3872_P_2): Likewise.
+	(EVEX_W_3873_P_2): Likewise.
+	(EVEX_W_38B4_P_2): Likewise.
+	(EVEX_W_38B5_P_2): Likewise.
+	(EVEX_W_38CF_P_2): Likewise.
+	(PREFIX_EVEX_386E): Likewise.
+	(PREFIX_EVEX_3872): Likewise.
+	(PREFIX_EVEX_3873): Likewise.
+	(PREFIX_EVEX_38B4): Likewise.
+	(PREFIX_EVEX_38B5): Likewise.
+	(PREFIX_EVEX_38CF): Likewise.
+	(prefix_table): Add PREFIX_EVEX_386E, PREFIX_EVEX_3872,
+	PREFIX_EVEX_3873, PREFIX_EVEX_38B4, PREFIX_EVEX_38B5 and
+	PREFIX_EVEX_38CF.
+	(evex_table): Use PREFIX_EVEX_386E, PREFIX_EVEX_3872,
+	PREFIX_EVEX_3873, PREFIX_EVEX_38B4, PREFIX_EVEX_38B5 and
+	PREFIX_EVEX_38CF.
+	(vex_w_table): Add EVEX_W_386E_P_2, EVEX_W_3872_P_2,
+	EVEX_W_3873_P_2, EVEX_W_38B4_P_2, EVEX_W_38B5_P_2 and
+	EVEX_W_38CF_P_2.
+
+	* i386-opc.tbl: Add vpclampzd, vpinsertfieldd, vpmadd231d,
+	vpmadd233d, vprotatefieldd and vpsbbrd.
+	* i386-tbl.h: Regenerated.
+
+2009-09-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_FE_P_2): New.
+	(EVEX_W_38CD_P_2): Likewise.
+	(PREFIX_EVEX_DB): Likewise.
+	(PREFIX_EVEX_DF): Likewise.
+	(PREFIX_EVEX_FE): Likewise.
+	(PREFIX_EVEX_38CD): Likewise.
+	(prefix_table): Add PREFIX_EVEX_DB, PREFIX_EVEX_DF,
+	PREFIX_EVEX_FE and PREFIX_EVEX_38CD.
+	(evex_table): Use PREFIX_EVEX_DB, PREFIX_EVEX_DF, PREFIX_EVEX_FE
+	and PREFIX_EVEX_38CD.
+	(vex_w_table): Add EVEX_W_FE_P_2 and EVEX_W_38CD_P_2.
+
+	* i386-opc.tbl: Add vpaddd, vpaddsetsd, vpandd, vpandq, vpandnd
+	and vpandnq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-15  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_5C_P_0): New.
+	(EVEX_W_5C_P_0): Likewise.
+	(PREFIX_EVEX_5C): Likewise.
+	(PREFIX_EVEX_386D): Likewise.
+	(prefix_table): Add PREFIX_EVEX_5C and PREFIX_EVEX_386D.
+	(evex_table): Use PREFIX_EVEX_5C and PREFIX_EVEX_386D.
+	(vex_w_table): Add EVEX_W_5C_P_0 and EVEX_W_5C_P_2.
+
+	* i386-opc.tbl: Add vsubpd, vsubps, vsubrpd and vsubrps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_59_P_0): New.
+	(EVEX_W_59_P_2): Likewise.
+	(PREFIX_EVEX_59): Likewise.
+	(prefix_table): Add PREFIX_EVEX_59.
+	(evex_table): Use PREFIX_EVEX_59.
+	(vex_w_table): Add EVEX_W_59_P_0 and EVEX_W_59_P_2.
+
+	* i386-opc.tbl: Add vmulpd and vmulps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-12  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-gen.c (cpu_flag_init): Add CpuLRB2NI to CPU_UNKNOWN_FLAGS.
+	Add CpuClflush to CPU_LRB2_FLAGS.
+
+	* i386-opc.tbl: Add CpuLRB2 to fxsave, fxrstor, rdpmc, ldmxcsr
+	and stmxcsr.
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2009-09-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-gen.c (opcode_modifiers): Add NoRounding.
+
+	* i386-dis.c (EXxEVexWpXR): New.
+	(evex_w_fp_rounding_mode): Likewise.
+	(EVEX_W_3851_P_2): Likewise.
+	(PREFIX_EVEX_3851): Likewise.
+	(PREFIX_EVEX_3852): Likewise.
+	(PREFIX_EVEX_3853): Likewise.
+	(prefix_table): Use EXxEVexWpXR.  Add PREFIX_EVEX_3851,
+	PREFIX_EVEX_3852 and PREFIX_EVEX_3853.
+	(vex_len_tabl): Changed to popcntS/tzcntS/tzcntiS.
+	(vex_w_table): Use EXxEVexWpXR.  Add EVEX_W_3851_P_2.
+	(intel_operand_size): Support evex_w_fp_rounding_mode.
+	(OP_E_memory): Likewise.
+	(OP_EX): Likewise.
+
+	* i386-opc.h (NoRounding): New.
+	(i386_opcode_modifier): Add norounding.
+
+	* i386-opc.tbl: Remove lpopcnt, ltzcnt and ltzcnti.  Add
+	NoRounding to vcvtinsps2u10, vpabsdiffd, vpadcd, vpaddsetcd
+	and vpsbbd.  Add vgmaxabsps, vgmaxpd, vgmaxps, vgminpd and
+	vgminps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-opc.tbl: Add VecOp and VecDisp8 to LRB2 vector
+	instructions.  Add VecDisp8 to clevict0, clevict1, vprefetch0,
+	vprefetch1, vprefetch2, vprefetche0, vprefetche1, vprefetche2,
+	vprefetchenta and vprefetchnta.
+	* i386-tbl.h: Regenerated.
+
+2009-09-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (PREFIX_EVEX_3894): New. 
+	(PREFIX_EVEX_389C): Likewise.
+	(PREFIX_EVEX_389E): Likewise.
+	(PREFIX_EVEX_38AC): Likewise.
+	(PREFIX_EVEX_38AE): Likewise.
+	(PREFIX_EVEX_38BC): Likewise.
+	(PREFIX_EVEX_38BE): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3894, PREFIX_EVEX_389C,
+	PREFIX_EVEX_389E, PREFIX_EVEX_38AC, PREFIX_EVEX_38AE,
+	PREFIX_EVEX_38BC and PREFIX_EVEX_38BE.
+	(evex_table): Use PREFIX_EVEX_3894, PREFIX_EVEX_389C,
+	PREFIX_EVEX_389E, PREFIX_EVEX_38AC, PREFIX_EVEX_38AE,
+	PREFIX_EVEX_38BC and PREFIX_EVEX_38BE.
+
+	* i386-opc.tbl: Add vfnmadd132pd, vfnmadd132ps, vfnmadd213pd,
+	vfnmadd213ps, vfnmadd231pd, vfnmadd231ps, vfnmaddc1pd,
+	vfnmaddc1ps, vfnmsub132pd, vfnmsub132ps, vfnmsub213pd,
+	vfnmsub213ps, vfnmsub231pd and vfnmsub231ps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (PREFIX_EVEX_389A): New. 
+	(PREFIX_EVEX_38AA): Likewise.
+	(PREFIX_EVEX_38BA): Likewise.
+	(prefix_table): Add PREFIX_EVEX_389A, PREFIX_EVEX_38AA
+	and PREFIX_EVEX_38BA.
+	(evex_table): Use PREFIX_EVEX_389A, PREFIX_EVEX_38AA
+	and PREFIX_EVEX_38BA.
+
+	* i386-opc.tbl: Add vfmsub132pd, vfmsub132ps, vfmsub213pd,
+	vfmsub213ps, vfmsub231pd and vfmsub231ps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_38A4_P_2): New. 
+	(PREFIX_EVEX_3898): Likewise.
+	(PREFIX_EVEX_38A4): Likewise.
+	(PREFIX_EVEX_38A8): Likewise.
+	(PREFIX_EVEX_38B8): Likewise.
+	(prefix_table): Add PREFIX_EVEX_3898, PREFIX_EVEX_38A4,
+	PREFIX_EVEX_38A8 and PREFIX_EVEX_38B8.
+	(evex_table): Use PREFIX_EVEX_3898, PREFIX_EVEX_38A4,
+	PREFIX_EVEX_38A8 and PREFIX_EVEX_38B8.
+	(vex_w_table): Add EVEX_W_38A4_P_2.
+
+	* i386-opc.tbl: Add vfmadd132pd, vfmadd132ps, vfmadd213pd,
+	vfmadd213ps, vfmadd231pd, vfmadd231ps and vfmadd233ps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (EVEX_W_58): Renamed to ...
+	(EVEX_W_58_P_0): This.
+	(PREFIX_EVEX_3850): New.
+	(prefix_table): Updated.  Add PREFIX_EVEX_3850.
+	(evex_table): Use PREFIX_EVEX_3850.
+	(vex_w_table): Updated.
+
+	* i386-opc.tbl: Add vaddnpd and vaddnps.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (VecMScatter): Renamed to ...
+	(MVecScatter): This.
+	(MVec): New.
+	(VEX_W_AE_V128_R_7_M_0_P_1): Removed.
+	(VEX_W_AE_V128_R_7_M_0_P_3): Likewise.
+	(prefix_table): Use clevict1 and clevict0 instead of
+	VEX_W_AE_V128_R_7_M_0_P_1 and VEX_W_AE_V128_R_7_M_0_P_3.
+	(prefix_table): Updated.
+	(vex_len_table): Replace Mb with MVec on VEX_LEN_18_R_X_M_0_P_0.
+	(vex_w_table): Remove VEX_W_AE_V128_R_7_M_0_P_1 and
+	VEX_W_AE_V128_R_7_M_0_P_3.
+	(OP_E_memory): Handle vec_mem_mode for LRB2.
+
+	* i386-opc.tbl: Replace CpuLRB2 with CpuLRB2NI on LRB2
+	instructions.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* i386-dis.c (REG_VEX_18): New.
+	(MOD_VEX_18_REG_X): Likewise.
+	(PREFIX_VEX_18_R_X_M_0): Likewise.
+	(VEX_LEN_18_R_X_M_0_P_0): Likewise.
+	(reg_table): Add REG_VEX_18.
+	(prefix_table): Add PREFIX_VEX_18_R_X_M_0.
+	(vex_table): Use REG_VEX_18.
+	(vex_len_table): Add VEX_LEN_18_R_X_M_0_P_0.
+	(mod_table): Add MOD_VEX_18_REG_X.
+
+	* i386-opc.tbl: Add vprefetch0, vprefetch1, vprefetch2,
+	vprefetche0, vprefetche1, vprefetche2, vprefetchenta and
+	vprefetchnta.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (PREFIX_VEX_38F1): New.
+	(VEX_LEN_38F1_P_3): Likewise.
+	(prefix_table): Add spfltS to PREFIX_VEX_AE_V128_R_6_M_1.  Add
+	PREFIX_VEX_38F1.
+	(vex_table): Use PREFIX_VEX_38F1.
+	(vex_len_table): Add VEX_LEN_38F1_P_3.
+
+	* i386-opc.tbl: Add quadmask and spflt.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (PREFIX_VEX_B8): New.
+	(PREFIX_VEX_BC): Likewise.
+	(VEX_LEN_B8_P_1): Likewise.
+	(VEX_LEN_BC_P_1): Likewise.
+	(VEX_LEN_BC_P_3): Likewise.
+	(prefix_table): Add PREFIX_VEX_B8 and PREFIX_VEX_BC.
+	(vex_table): Use PREFIX_VEX_B8 and PREFIX_VEX_BC.
+	(vex_len_table): Add VEX_LEN_B8_P_1, VEX_LEN_BC_P_1 and
+	VEX_LEN_BC_P_3.
+
+	* i386-opc.tbl: Add lpopcnt, ltzcnt and ltzcnti.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (PREFIX_VEX_AE_V128_R_6_M_3): Renamed to ...
+	(PREFIX_VEX_AE_V128_R_6_M_1): This.
+	(VEX_LEN_AE_R_6_M_3): Renamed to ...
+	(VEX_LEN_AE_R_6_M_1): This.
+	(prefix_table): Updated.
+	(vex_len_table): Likewise.
+	(mod_table): Likewise.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (MOD_VEX_AE_REG_6): New.
+	(PREFIX_VEX_AE_V128_R_6_M_3): Likewise.
+	(VEX_LEN_AE_R_6_M_3): Likewise.
+	(VEX_LEN_38F0_P_1): Likewise.
+	(VEX_LEN_38F0_P_3): Likewise.
+	(reg_table): Use MOD_VEX_AE_REG_6.
+	(prefix_table): Add PREFIX_VEX_AE_V128_R_6_M_3.  Use
+	VEX_LEN_38F0_P_1 and VEX_LEN_38F0_P_3.
+	(vex_len_table): Add VEX_LEN_AE_R_6_M_3, VEX_LEN_38F0_P_1
+	and VEX_LEN_38F0_P_3.
+	(mod_table): Add MOD_VEX_AE_REG_6.
+
+	* i386-opc.tbl: Allow l/q suffixes on bitinterleave11 and
+	bitinterleave21.  Add delay.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (VEX_W_AE_V128_R_7_M_0_F2): Renamed to ...
+	(VEX_W_AE_V128_R_7_M_0_P_1): This.
+	(VEX_W_AE_V128_R_7_M_0_F3): Renamed to ...
+	(VEX_W_AE_V128_R_7_M_0_P_3): This.
+	(EVEX_W_XXX_66): Renamed to ...
+	(EVEX_W_XXX_P_2): This.
+	(prefix_table): Updated.
+	(vex_w_table): Updated.  Swap the order of clevict0 and clevict1.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (VEX_W_XXX): Renamed to ...
+	(VEX_W_XXX_V128_P_0): This.
+	(VEX_LEN_XXX_P_0): New.
+	(VEX_LEN_AE_R_7_M_0): Likewise.
+	(prefix_table): Replace VEX_W_XXX with VEX_LEN_XXX_P_0.
+	(vex_len_table): Add VEX_LEN_XXX_P_0 and VEX_LEN_AE_R_7_M_0.
+	(vex_w_table): Change VEX_W_XXX to VEX_W_XXX_V128_P_0 in
+	comments.  Remove W0 entry in EVEX_W_58_66.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (MOD_VEX_AE_REG_7): New.
+	(VEX_W_AE_V128_R_7_M_0_F2): Likewise.
+	(VEX_W_AE_V128_R_7_M_0_F3): Likewise.
+	(PREFIX_VEX_AE_V128_R_7_M_0): Likewise.
+	(reg_table): Use MOD_VEX_AE_REG_7.
+	(prefix_table): Add PREFIX_VEX_AE_V128_R_7_M_0 and
+	bitinterleave21S.
+	(mod_table): Add MOD_VEX_AE_REG_7.
+	(vex_w_table): Add VEX_W_AE_V128_R_7_M_0_F2 and
+	VEX_W_AE_V128_R_7_M_0_F3.
+
+	* i386-opc.tbl: Add clevict0 and clevict1.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (VEX_W_44): New.
+	(VEX_W_45): Likewise.
+	(VEX_W_46): Likewise.
+	(VEX_W_47): Likewise.
+	(VEX_W_98): Likewise.
+	(PREFIX_VEX_44): Likewise.
+	(PREFIX_VEX_45): Likewise.
+	(PREFIX_VEX_46): Likewise.
+	(PREFIX_VEX_47): Likewise.
+	(PREFIX_VEX_98): Likewise.
+	(prefix_table): Add PREFIX_VEX_44, PREFIX_VEX_45, PREFIX_VEX_46,
+	VEX_W_47 and PREFIX_VEX_98.
+	(vex_table): Use PREFIX_VEX_44, PREFIX_VEX_45, PREFIX_VEX_46,
+	VEX_W_47 and PREFIX_VEX_98.
+	(vex_w_table): Add VEX_W_44, VEX_W_45, VEX_W_46, VEX_W_47 and
+	VEX_W_98.
+
+	* i386-opc.tbl: Add knot, kor, kortestd, kxnor and kxor.
+	* i386-tbl.h: Regenerated.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (VEX_W_58): Removed.
+	(VEX_W_58_66): Likewise.
+	(VEX_W_3856_66): Likewise.
+	(VEX_W_3857_66): Likewise.
+	(VEX_W_385C_66): Likewise.
+	(VEX_W_385D_66): Likewise.
+	(VEX_W_385E_66): Likewise.
+	(VEX_W_38CC_66): Likewise.
+	(VEX_W_3AD1_66): Likewise.
+	(PREFIX_VEX_3856): Likewise.
+	(PREFIX_VEX_3857): Likewise.
+	(PREFIX_VEX_385C): Likewise.
+	(PREFIX_VEX_385D): Likewise.
+	(PREFIX_VEX_385E): Likewise.
+	(PREFIX_VEX_38A0): Likewise.
+	(PREFIX_VEX_38CC): Likewise.
+	(PREFIX_VEX_38CE): Likewise.
+	(PREFIX_VEX_3AD1): Likewise.
+	(EVEX_W_58): New.
+	(EVEX_W_58_66): Likewise.
+	(EVEX_W_3856_66): Likewise.
+	(EVEX_W_3857_66): Likewise.
+	(EVEX_W_385C_66): Likewise.
+	(EVEX_W_385D_66): Likewise.
+	(EVEX_W_385E_66): Likewise.
+	(EVEX_W_38CC_66): Likewise.
+	(EVEX_W_3AD1_66): Likewise.
+	(PREFIX_EVEX_58): Likewise.
+	(PREFIX_EVEX_3856): Likewise.
+	(PREFIX_EVEX_3857): Likewise.
+	(PREFIX_EVEX_385C): Likewise.
+	(PREFIX_EVEX_385D): Likewise.
+	(PREFIX_EVEX_385E): Likewise.
+	(PREFIX_EVEX_38A0): Likewise.
+	(PREFIX_EVEX_38CC): Likewise.
+	(PREFIX_EVEX_38CE): Likewise.
+	(PREFIX_EVEX_3AD1): Likewise.
+	(prefix_table): Update PREFIX_VEX_58.  Remove PREFIX_VEX_3856,
+	PREFIX_VEX_385C, PREFIX_VEX_385D, PREFIX_VEX_385E,
+	PREFIX_VEX_38A0, PREFIX_VEX_38CC, PREFIX_VEX_38CE and
+	PREFIX_VEX_3AD1.  Add PREFIX_EVEX_58, PREFIX_EVEX_3856,
+	PREFIX_EVEX_3857, PREFIX_EVEX_385C, PREFIX_EVEX_385D,
+	PREFIX_EVEX_385E, PREFIX_EVEX_38A0, PREFIX_EVEX_38CC,
+	PREFIX_EVEX_38CE and PREFIX_EVEX_3AD1.
+	(vex_table): Remove PREFIX_VEX_3856, PREFIX_VEX_385C,
+	PREFIX_VEX_385D, PREFIX_VEX_385E, PREFIX_VEX_38A0,
+	PREFIX_VEX_38CC, PREFIX_VEX_38CE and PREFIX_VEX_3AD1.
+	(evex_table): New.
+	(get_valid_dis386): Use evex_table for EVEX prefix.
+
+2009-09-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (EXxEVexWpd): Removed.
+	(EXxEVexWps): Likewise.
+	(EXxEVexWd): Likewise.
+	(evex_w_pd_mode): Likewise.
+	(evex_w_ps_mode): Likewise.
+	(evex_w_d_mode): Likewise.
+	(vex_w_table): Updated.
+	(get_valid_dis386): Don't clear vex.evex here.
+	(print_insn): Clear vex.evex here.
+	(intel_operand_size): Remove evex_w_pd_mode, evex_w_ps_mode
+	and evex_w_d_mode.
+	(OP_E_memory): Likewise.  Handle Vec Disp8 shift for
+	vec_scatter_mode, evex_w_fp_mode and evex_w_dq_mode.
+
+2009-09-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (VEX_W_58): New.
+	(VEX_W_58_66): Likewise.
+	(VEX_W_38CC_66): Likewise.
+	(VEX_W_3AD1_66): Likewise.
+	(prefix_table): Use VEX_W_58, VEX_W_58_66, VEX_W_38CC_66 and
+	VEX_W_3AD1_66.
+	(vex_w_table): Add VEX_W_58, VEX_W_58_66, VEX_W_38CC_66 and
+	VEX_W_3AD1_66.
+
+	* i386-opc.tbl: Use lower case in opcodes for vclampzpd,
+	vclampzps, vcvtinsps2u10, vpscatterdd and vpscatterdq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (USE_VEX_W_TABLE): New.
+	(VEX_W_TABLE): Likewise.
+	(VEX_W_41): Likewise.
+	(VEX_W_42): Likewise.
+	(VEX_W_43): Likewise.
+	(VEX_W_48): Likewise.
+	(VEX_W_49): Likewise.
+	(VEX_W_90): Likewise.
+	(VEX_W_92): Likewise.
+	(VEX_W_93): Likewise.
+	(VEX_W_95): Likewise.
+	(VEX_W_97): Likewise.
+	(VEX_W_3856_66): Likewise.
+	(VEX_W_3857_66): Likewise.
+	(VEX_W_385C_66): Likewise.
+	(VEX_W_385D_66): Likewise.
+	(VEX_W_385E_66): Likewise.
+	(VEX_W_3A3E): Likewise.
+	(PREFIX_VEX_41): Likewise.
+	(PREFIX_VEX_42): Likewise.
+	(PREFIX_VEX_43): Likewise.
+	(PREFIX_VEX_48): Likewise.
+	(PREFIX_VEX_49): Likewise.
+	(PREFIX_VEX_90): Likewise.
+	(PREFIX_VEX_92): Likewise.
+	(PREFIX_VEX_93): Likewise.
+	(PREFIX_VEX_95): Likewise.
+	(PREFIX_VEX_97): Likewise.
+	(PREFIX_VEX_3A3E): Likewise.
+	(vex_w_table): Likewise.
+	(prefix_table): Add PREFIX_VEX_41, PREFIX_VEX_42, PREFIX_VEX_43,
+	PREFIX_VEX_48, PREFIX_VEX_49, PREFIX_VEX_90, PREFIX_VEX_92,
+	PREFIX_VEX_93, PREFIX_VEX_95, PREFIX_VEX_97 and PREFIX_VEX_3A3E.
+	Use VEX_W_3856_66, VEX_W_3857_66, VEX_W_385C_66, VEX_W_385D_66
+	and VEX_W_385E_66.
+	(vex_table): Use PREFIX_VEX_41, PREFIX_VEX_42, PREFIX_VEX_43,
+	PREFIX_VEX_48, PREFIX_VEX_49, PREFIX_VEX_90, PREFIX_VEX_92,
+	PREFIX_VEX_93, PREFIX_VEX_95, PREFIX_VEX_97 and PREFIX_VEX_3A3E.
+	(get_valid_dis386): Set vex.w to 0 for VEX C5 prefix.  Handle
+	USE_VEX_W_TABLE.
+
+2009-09-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (vex_table): Add kmerge2l1h and kmerge2l1l.
+	* i386-opc.tbl: Likewise.
+	* i386-tbl.h: Regenerated.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (VecZMMScatter): New.
+	(VecMScatter): Likewise.
+	(PREFIX_VEX_38A0): Likewise.
+	(PREFIX_VEX_3AD1): Likewise.
+	(names_vec): Likewise.
+	(intel_names_vec): Likewise.
+	(att_names_vec): Likewise.
+	(Vec_int_DownConv32): Likewise.
+	(Vec_int_DownConv64): Likewise.
+	(prefix_table): Add PREFIX_VEX_38A0 and PREFIX_VEX_3AD1.
+	(vex_table): Likewise.
+	(print_insn): Set names_vec.
+	(putop): Handle "LW".
+	(OP_E_memory): Handle LRB2 vec_scatter_mode.
+	(OP_XMM): Likewise.
+
+	* i386-opc.tbl: Add vcvtinsps2u10, vpscatterdd and vpscatterdq.
+	* i386-tbl.h: Regenerated.
+
+2009-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-gen.c (opcode_modifiers): Add L1OMNI2LRB2NI.
+
+	* i386-dis.c (MaskVexZMM): New.
+	(mask_zmm_mode): Likewise.
+	(PREFIX_VEX_38F0): Likewise.
+	(Vec_reg_Swizzle): Likewise.
+	(Vec_reg_Rounding): Likewise.
+	(Vec_fp_mem_Swizzle32): Likewise.
+	(Vec_fp_mem_Swizzle64): Likewise.
+	(Vec_int_mem_Swizzle32): Likewise.
+	(Vec_int_mem_Swizzle64): Likewise.
+	(PREFIX_0F388F): Removed.
+	(vex): Rename nt to eh.
+	(prefix_table): Remove PREFIX_0F388F.  Use MaskVexZMM on
+	vpadcd, vpaddsetcd and vpsbbd.  Add PREFIX_VEX_38F0.
+	(three_byte_table):Remove PREFIX_0F388F.  Add PREFIX_VEX_38F0.
+	(get_valid_dis386): Set vex.eh instead of vex.nt.
+	(OP_E_memory): Display "{eh}" for EVEX.  Handle Vec_Disp8 for
+	evex_w_*_mode.
+	(OP_EX): Handle static rounding.
+	(OP_VEX): Handle mask_zmm_mode.
+
+	* i386-opc.h (L1OMNI2LRB2NI): New.
+	(i386_opcode_modifier): Add l1omni2lrb2ni.
+
+	* i386-opc.tbl: Update -bitinterleave11 entry.
+	* i386-tbl.h: Regenerated.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (PREFIX_VEX_3856): New.
+	(PREFIX_VEX_3857): Likewise.
+	(PREFIX_VEX_385D): Likewise.
+	(PREFIX_VEX_385E): Likewise.
+	(PREFIX_VEX_38CE): Likewise.
+	(prefix_table): Add PREFIX_VEX_3856, PREFIX_VEX_3857,
+	PREFIX_VEX_385D, PREFIX_VEX_385E and PREFIX_VEX_38CE.
+	(vex_table): Likewise.
+
+	* i386-opc.tbl: Add vabsdiffps, vclampzpd, vclampzps, vpabsdiffd,
+	vpaddsetcd and vpsbbd.
+	* i386-tbl.h: Regenerated.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (EXxEVexWd): New.
+	(evex_w_d_mode): Likewise.
+	(PREFIX_VEX_385C): Likewise.
+	(prefix_table): Add PREFIX_VEX_385C.
+	(vex_table): Add PREFIX_VEX_385C and vkextract.
+	(intel_operand_size): Handle evex_w_d_mode.
+	(OP_E_memory): Likewise.
+
+	* i386-opc.tbl: Add vkextract and vpadcd.
+	* i386-tbl.h: Regenerated.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (MaskVex128): New.
+	(vex_table): Add kconcathd and kconcatld.
+	(OP_VEX): Handle mask_mode.
+
+	* i386-opc.tbl: Add kconcathd and kconcatld.
+	* i386-tbl.h: Regenerated.
+
+2009-08-31  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (vex_table): Move kand.  Add kandn and kandnr.
+
+	* i386-opc.tbl: Use opcode 0x41 for kand.  Add kandn and kandnr.
+	* i386-tbl.h: Regenerated.
+
+2009-08-31  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-dis.c (vex_table): Add kmovd.
+
+	* i386-opc.tbl: Add kmovd.
+	* i386-tbl.h: Regenerated.
+
+2009-08-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (EXxEVexWpd): New.
+	(EXxEVexWps): Likewwise.
+	(evex_w_pd_mode): Likewise.
+	(evex_w_ps_mode): Likewise.
+	(prefix_table): Replace EXxEVexWpX with EXxEVexWps/EXxEVexWpd.
+	(intel_operand_size): Handle evex_w_pd_mode and evex_w_ps_mode.
+	(OP_E_memory): Likewise.
+
+2009-08-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.5
+	* i386-opc.tbl: Change AVX3 to LRB2.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.5
+	* i386-dis.c (vrex): New.
+	(vrex_used): Likewise.
+	(USED_VREX): Likewise.
+	(EXxEVexWpX): Likewise.
+	(EXxEVexWdq): Likewise.
+	(MaskR): Likewise.
+	(MaskG): Likewise.
+	(evex_w_fp_mode): Likewise.
+	(evex_w_dq_mode): Likewise.
+	(PREFIX_0F388F): Likewise.
+	(PREFIX_VEX_38CC): Likewise.
+	(opcode_62_map): Likewise.
+	(current_opcode_62_map): Likewise.
+	(USE_L1OM_62_TABLE): Renamed to ...
+	(USE_62_TABLE): This.
+	(vex): Add evex, r, v, nt, mask_register_specifier, swizzle.
+	(prefix_table): Add PREFIX_0F388F and PREFIX_VEX_38CC.  Replace
+	EXx with EXxEVexWpX on vaddps and vaddpd.
+	(three_byte_table): Add PREFIX_0F388F, PREFIX_VEX_38CC and kand.
+	(ckprefix): Clear vrex and vrex_used.
+	(get_valid_dis386): Replace rex_ignored with vrex and clear
+	vex.evex for USE_VEX_C4_TABLE and USE_VEX_C5_TABLE.  Check
+	current_opcode_62_map and handle EVEX for USE_62_TABLE.
+	(print_insn): Set current_opcode_62_map to l1om_map for
+	Intel L1OM.  Also check vrex_used for unused REX prefix.
+	(intel_operand_size): Handle evex_w_fp_mode and evex_w_dq_mode.
+	(OP_E_memory): Likewise.
+	(OP_XMM): Support EVEX.
+	(OP_EX): Likewise.
+	(OP_VEX): Likewise.
+
+	* i386-gen.c (operand_type_init): Add OPERAND_TYPE_REGZMM.
+	(opcode_modifiers): Add EVex and EVex512.
+	(operand_types): Add RegZMM.
+
+	* i386-opc.h (EVex): New.
+	(EVex512): Likewise.
+	(RegZMM): Likewise.
+	(RegVRex): Likewise.
+	(i386_opcode_modifier): Add evex and evex512.
+	(i386_operand_type): Add regzmm.
+
+	* i386-opc.tbl: Add kand, bitinterleave11, vaddpd, vaddps and
+	vaddsetsps.
+
+	* i386-reg.tbl: Add zmm0 to zmm31.
+
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-dis.c (LRBVecENoSwizzle): Removed.
+	(LRBMaskSrc): Likewise.
+	(LRBMaskGq): Likewise.
+	(LRBMaskRq): Likewise.
+	(LRBI2Modrmext): New.
+	(LRBI3Modrmext): Likewise.
+	(LRBI3Mask): Likewise.
+	(LRBI16): Likewise.
+	(LRB_mask_src_mode): Likewise.
+	(LRB_mask_g_q_mode): Likewise.
+	(LRB_mask_r_q_mode): Likewise.
+	(LRB_vec_no_swizzle_mode): Likewise.
+	(LRB_imm2_modrmext_mode): Likewise.
+	(LRB_imm3_modrmext_mode): Likewise.
+	(LRB_imm3_mask_mode): Likewise.
+	(LRB_imm16_mode): Likewise.
+	(PREFIX_LRB_D618): Likewise.
+	(PREFIX_LRB_D61C): Likewise.
+	(prefix_table): Remove PREFIX_LRB_D618 and PREFIX_LRB_D61C.
+	(LRB_D6_table): Add vkmovld, vkmovhd, vkinsert, vkextract,
+	vgetmantpX, vexp2ps, vlog2ps, vrsqrtps, vrecipps, vpermd,
+	vabsdiffps, vabsdiffpi, valignd, and vfixupnanpX.  Replace
+	Replace PREFIX_LRB_D618 with vgatherd.  Replace PREFIX_LRB_D61C
+	with vscatterd.  Replace vclampzpX with vclampzps.  Replace
+	vroundpX with vroundps.  Replace vgetexppX with vgetexpps.
+	(OP_LRB_ER): Remove support of LRB_vec_no_swizzle_mode. Don't
+	allow 64bit for LRB_vec_gather_mode, LRB_vec_gather_prefetch_mode,
+	LRB_vec_scatter_mode and LRB_vec_scatter_prefetch_mode.
+	(OP_LRB_Reg): Remove support of LRB_mask_src_mode,
+	LRB_mask_g_q_mode and LRB_mask_r_q_mode.
+	(OP_LRB_I): Remove support of LRB_imm2_modrmext_mode,
+	LRB_imm3_modrmext_mode, LRB_imm3_mask_mode and LRB_imm16_mode.
+
+	* i386-gen.c (opcode_modifiers): Remove LRB_Mask.
+
+	* i386-opc.h (LRB_Mask): Removed.
+	(LRB_NoDefMask): Updated.
+	(i386_opcode_modifier): Remove lrb_mask.
+
+	* i386-opc.tbl: Remove Larrabee2 vector and mask instructions.
+	* i386-tbl.h: Regenerated.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Renamed CPU_L1OM2NI_FLAGS to
+	CPU_LRB2NI_FLAGS.  Renamed CPU_L1OM2_FLAGS to CPU_LRB2_FLAGS.
+	(cpu_flags): Renamed CpuL1OM2 to CpuLRB2.  Renamed CpuL1OM2NI
+	to CpuLRB2NI.
+
+	* i386-init.h: Regeneated.
+
+	* i386-opc.h (CpuL1OM2): Renamed to ...
+	(CpuLRB2): This.
+	(CpuL1OM2NI): Renamed to ...
+	(CpuLRB2NI): This.
+	(i386_cpu_flags): Renamed cpul1om2/cpul1om2ni to cpulrb2/cpulrb2ni.
+
+	* i386-opc.tbl: Replace CpuL1OM2/CpuL1OM2NI with CpuLRB2/CpuLRB2NI.
+
+2009-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-opc.tbl: Remove CpuL1OM2NI from L1OM instructions.
+	* i386-tbl.h: Regenerated.
+
+2009-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (cpu_flag_init): Remove CPU_LARRABEE2_FLAGS and
+	CPU_LRB_FLAGS.  Add CPU_L1OM2NI_FLAGS and CPU_L1OM2_FLAGS.
+
+	* i386-opc.h (CpuLarrabee2): Renamed to ...
+	(CpuL1OM2): This.
+	(CpuLRB2): Renamed to ...
+	(CpuL1OM2NI): This.
+	(i386_cpu_flags): Remove cpularrabee2 and cpulrb2.  Add cpul1om2
+	and cpul1om2ni.
+
+2009-06-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* i386-opc.tbl: Remove CpuLarrabee2 on cmpxchg16b.
+	* i386-tbl.h: Regenerated.
+
+2009-04-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.4
+	* i386-dis.c (LRB_D6_table): Remove vstorehid and vstorelod.
+	* i386-opc.tbl: Likewise.
+	* i386-tbl.h: Regenerated.
+
+2009-02-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.3
+	* i386-opc.tbl: Remove CpuLarrabee2 on clflush.
+	* i386-tbl.h: Regenerated.
+
+2009-01-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.2
+	* i386-dis.c (LRB_D6_table): Swap reg and rm operands for
+	vkmovld, vkmovhd, vkinsert and vkextract.
+	(OP_LRB_Reg): Update LRB_mask_r_q_mode handling.
+
+	* i386-opc.tbl: Add RegMem to vkextract, vkinsert, vkmovhd
+	and vkmovld.
+	* i386-tbl.h: Regenerated.
+
+2009-01-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.2
+	* i386-opc.tbl: Remove CpuLRB2 on vstorebmskd.
+	* i386-tbl.h: Regenerated.
+
+2008-12-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (set_bitfield): Take an argument to set the
+	value field.
+	(process_i386_cpu_flag): Support ~CpuXXX and ~(CpuXXX|CpuYYY).
+	(process_i386_opcode_modifier): Updated.
+	(process_i386_operand_type): Likewise.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRBI2Modrmext): New.
+	(LRBI3Modrmext): Likewise.
+	(LRB_imm2_modrmext_mode): Likewise.
+	(LRB_imm3_modrmext_mode): Likewise.
+	(LRB_D6_table): Add vgetmantpX.
+	(OP_LRB_I): Handle LRB_imm2_modrmext_mode and
+	LRB_imm3_modrmext_mode.
+
+	* i386-opc.tbl: Add vgetmantpd and vgetmantps.
+	* i386-tbl.h: Regenerated.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Replace vgetexpps with vgetexppX.
+
+	* i386-opc.tbl: Add vgetexppd.
+	* i386-tbl.h: Regenerated.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Add vpermd.
+
+	* i386-opc.tbl: Add vpermd.  Replace LRB_VecNormInt with
+	LRB_VecNormFP on vexp2ps, vlog2ps, vrecipps and vrsqrtps.
+	* i386-tbl.h: Regenerated.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Add vstorelod and vstorehid.
+
+	* i386-opc.tbl: Add vstorehid and vstorelod.
+	* i386-tbl.h: Regenerated.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Add LRB_VecRoundInf.
+
+	* i386-opc.h (LRB_VecRoundInf): New.
+	(i386_opcode_modifier): Add lrb_vecroundinf.
+
+	* i386-opc.tbl: Add LRB_VecRoundInf to vcvtpd2pi, vcvtpd2ps,
+	vcvtpd2pu, vcvtps2pi, vcvtps2pu, vroundps and vroundpd.
+	* i386-tbl.h: Regenerated.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Add LRB_VecExpadj.
+
+	* i386-opc.h (LRB_VecExpadj): New.
+	(i386_opcode_modifier): Add lrb_vecexpadj.
+
+	* i386-opc.tbl: Add LRB_VecExpadj to vcvtpi2ps, vcvtps2pi,
+	vcvtps2pu, vcvtpu2ps, vroundps and vroundpd.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Replace vroundps with vroundpX.
+
+	* i386-opc.tbl: Add vroundpd.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Add vlog2ps, vrsqrtps and vrecipps.
+
+	* i386-opc.tbl: Add vlog2ps, vrecipps and vrsqrtps.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (PREFIX_LRB_D61C): New.
+	(prefix_table): Add PREFIX_LRB_D61C.
+	(LRB_D6_table): Replace vscatterd with PREFIX_LRB_D61C.
+
+	* i386-opc.tbl: Add vscatterq.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (PREFIX_LRB_D618): New.
+	(PREFIX_LRB_D690): Updated.
+	(prefix_table): Add PREFIX_LRB_D618.
+	(LRB_D6_table): Replace vgatherd with PREFIX_LRB_D618.
+	(OP_LRB_ER): Support 64bit for LRB_vec_gather_mode,
+	LRB_vec_gather_prefetch_mode, LRB_vec_scatter_mode and
+	LRB_vec_scatter_prefetch_mode.
+
+	* i386-opc.tbl: Add vgatherq.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Add vexp2ps.
+
+	* i386-opc.tbl: Add vexp2ps.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRBVecENoSwizzle): New.
+	(LRBI16): Likewise.
+	(LRB_vec_no_swizzle_mode): Likewise.
+	(LRB_imm16_mode): Likewise.
+	(LRB_vec_dest_mode): Updated.
+	(LRB_imm16_rot_mode): Likewise.
+	(LRB_D6_table): Add valignd.
+	(OP_LRB_ER): Handle LRB_vec_no_swizzle_mode.
+	(OP_LRB_I): Handle LRB_imm16_mode.
+
+	* i386-opc.tbl: Add valignd.
+	* i386-tbl.h: Regenerated.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRBMaskSrc): New.
+	(LRBMaskGq): Likewise.
+	(LRBMaskRq): Likewise.
+	(LRBI3Mask): Likewise.
+	(LRB_mask_src_mode): Likewise.
+	(LRB_mask_g_q_mode): Likewise.
+	(LRB_mask_r_q_mode): Likewise.
+	(LRB_imm3_mask_mode): Likewise.
+	(LRB_mem_mode): Updated.
+	(LRB_imm5_low_mode): Likewise.
+	(LRB_D6_table): Add vkmovld, vkmovhd, vkinsert and vkextract.
+	(OP_LRB_Reg): Handle LRB_mask_src_mode, LRB_mask_g_q_mode and
+	LRB_mask_r_q_mode.
+	(OP_LRB_I): Handle LRB_imm3_mask_mode.
+
+	* i386-gen.c (opcode_modifiers): Add LRB_Mask.
+
+	* i386-opc.h (LRB_Mask): New.
+	(LRB_NoDefMask): Updated.
+	(i386_opcode_modifier): Add lrb_mask.
+
+	* i386-opc.tbl: Add vkextract, vkinsert, vkmovhd and vkmovld.
+	* i386-tbl.h: Regenerated.
+
+2008-12-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386-gen.c (opcode_modifiers): Add LRB_Erex.
+
+	* i386-opc.h (LRB_Erex): New.
+	(LRB_RexWInOpc): Updated.
+	(i386_opcode_modifier): Add lrb_erex.
+
+	* i386-opc.tbl: Add LRB_Erex to LRB vector instructions.
+	* i386-tbl.h: Regenerated.
+
+2008-11-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Add vfixupnanpX.
+
+	* i386-opc.tbl: Add vfixupnanpd and vfixupnanps.
+	* i386-tbl.h: Regenerated.
+
+2008-11-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Replace vclampzps with vclampzpX.
+
+	* i386-opc.tbl: Add vclampzpd.
+	* i386-tbl.h: Regenerated.
+
+2008-11-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-dis.c (LRB_D6_table): Add vabsdiffps and vabsdiffpi.
+
+	* i386-gen.c (opcode_modifiers): Add LRB.
+
+	* i386-opc.h (LRB): New.
+	(LRB_RexWInOpc): Updated.
+	(i386_opcode_modifier): Add lrb.
+
+	* i386-opc.tbl: Add LRB to LRB instructions.  Add vabsdiffpi
+	and vabsdiffps.
+	* i386-tbl.h: Regenerated.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-gen.c (cpu_flag_init): Remove CpuLRB from
+	CPU_LARRABEE2_FLAGS.
+
+	* i386-opc.tbl: Add CpuLRB2 to LRB2 instructions.
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-gen.c (cpu_flag_init): Replace CpuLarrabee with
+	CpuLarrabee2 for CPU_LARRABEE2_FLAGS.
+	(cpu_flags): Add CpuLarrabee2.
+
+	* i386-opc.h (CpuLarrabee2): New.
+	(CpuK6): Updated.
+	(i386_cpu_flags): Add cpularrabee2.
+
+	* i386-opc.tbl: Enable nop, clflush and cmpxchg16b for
+	CpuLarrabee2.
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* i386-gen.c (cpu_flag_init): Add CPU_LARRABEE2_FLAGS and
+	CPU_LRB2_FLAGS.
+	(cpu_flags): Add CpuLRB2.
+
+	* i386-opc.h (CpuLRB2): New.
+	(CpuLM): Updated.
+	(i386_cpu_flags): Add cpulrb2.
+
+	* i386-init.h: Regenerated.
+	* i386-tbl.h: Likewise.

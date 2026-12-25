@@ -1,0 +1,14 @@
+2012-07-20  Michael Zolotukhin  <michael.v.zolotukhin@intel.com>
+
+	* gas/i386/k1omni.s: Update according to fixed RC/SAE syntax, remove
+	redundant tests.
+	* gas/i386/k1omni.d: Likewise.
+	* gas/i386/k1omni-intel.d: Likewise.
+
+2011-06-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/k1om.d: New.
+	* gas/i386/k1om-inval.l: Likewise.
+	* gas/i386/k1om-inval.s: Likewise.
+
+	* gas/i386/i386.exp: Run k1om-inval and k1om.

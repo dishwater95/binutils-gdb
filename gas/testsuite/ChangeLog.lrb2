@@ -1,0 +1,312 @@
+2011-07-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/k1omni-branch-intel.d: Replace LRB2 with K1OMNI.
+	* gas/i386/k1omni-branch.d: Likewise.
+	* gas/i386/k1omni-intel.d: Likewise.
+	* gas/i386/k1omni.d: Likewise.
+	* gas/i386/k1omni.s: Likewise.
+
+2011-04-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	KNC EAS 2.5
+	* gas/i386/lrb2.s: Replace kmovd, kconcathd, kconcatld and
+	kortestd with kmov, kconcath, kconcatl and kortest.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-11-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	KNC EAS 2.4
+	* gas/i386/lrb2.s: Add tests for vgatherpf0hintdps,
+	vgatherpf0hintdpd, vgatherpf0hintdps and vgatherpf0hintdpd.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run lrb2-inval-reg.
+
+	* gas/i386/lrb2-inval-reg.l: New.
+	* gas/i386/lrb2-inval-reg.s: Likewise.
+
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/lrb2.s: Add lzcnt tests.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-09-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/lrb2.s: Add "kmovd k1, k2" tests.
+
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-l1om and x86-64-l1om-intel.
+
+	* gas/i386/x86-64-l1om-intel.d: New.
+	* gas/i386/x86-64-l1om.d: Likewise.
+	* gas/i386/x86-64-l1om.s: Likewise.
+
+2010-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* gas/i386/lrb2.s: Replace vblendpd/vblendps with
+	vblendmpd/vblendmps.  Add vpblendmd and vpblendmq tests.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* gas/i386/lrb2.s: Add SAE tests to vcmpXXpd, vcmpXXps, vcmppd
+	and vcmpps.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2-intel.d: Updated clevict0, clevict1, vprefetch0,
+	vprefetch1, vprefetch2, vprefetche0, vprefetche1, vprefetche2,
+	vprefetchenta and vprefetchnta with vector 8bit displacement.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2.s: Add SAE tests to vclampzpd, vclampzps,
+	vcvtfxpntpd2dq, vcvtfxpntpd2udq, vcvtfxpntps2dq, vcvtfxpntps2udq,
+	vcvtps2srgb8, vexp223ps, vfixupnanpd, vfixupnanps, vgetexppd,
+	vgetexpps, vgetmantpd, vgetmantps, vgmaxabsps, vgmaxpd, vgmaxps,
+	vgminpd, vgminps, vlog2ps, vrcp23ps, vrndfxpntpd, vrndfxpntps
+	and vrsqrt23ps.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2.s: Add vblendpd and vblendps tests.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2.s: Add vgatherpf1dps/vscatterpf1dps tests.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-08-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2.s: Add vbroadcastaddss tests.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-07-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/i386.exp: Run lrb2-branch and lrb2-branch-intel.
+
+	* gas/i386/lrb2-branch-intel.d: New.
+	* gas/i386/lrb2-branch.d: Likewise.
+	* gas/i386/lrb2-branch.s: Likewise.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2.s: Add SAE tests.
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* gas/i386/lrb2-intel.d: Updated for vpbroadcastq opcode change.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-06-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/lrb2-intel.d: Update clevictX and vprefetchXXX tests.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-05-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/lrb2.s: Update vgatherdps tests.
+
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-05-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run nops-1-lrb2 and nops-4-lrb2 instead
+	of x86-64-nops-1-lrb2 and x86-64-nops-4-lrb2.
+
+	* gas/i386/x86-64-nops-1-lrb2.d: Moved to ...
+	* gas/i386/nops-1-lrb2.d: New.  Here.
+
+	* gas/i386/x86-64-nops-4-lrb2.d: Moved to ...
+	* gas/i386/nops-4-lrb2.d: New.  Here.
+
+2010-05-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Don't run l1omni-only, lrb2-l1omni nor
+	lrb2-depre.
+
+	* gas/i386/l1omni-only.d: Removed.
+	* gas/i386/l1omni-only.s: Likewise.
+	* gas/i386/lrb2-depre.l: Likewise.
+	* gas/i386/lrb2-depre.s: Likewise.
+	* gas/i386/lrb2-l1omni.d: Likewise.
+	* gas/i386/lrb2-l1omni.s: Likewise.
+
+2010-05-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/lrb2.s: Add VSIB tests without base, but with scale.
+
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-03-31  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* gas/i386/lrb2.s: Add ymm source operand tests for vcvtdq2pd,
+	vcvtps2pd and vcvtudq2pd.
+
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2010-03-30  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* gas/i386/lrb2.s: Update broadcast tests for vcvtdq2pd,
+	vcvtps2pd and vcvtudq2pd.
+
+	* gas/i386/lrb2-intel.d: Updated.
+	* gas/i386/lrb2.d: Likewise.
+
+2009-11-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.10
+	* gas/i386/lrb2-intel.d: Update expected opcodes for kextract.
+	* gas/i386/lrb2.d: Likewise.
+
+2009-11-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run lrb2 and lrb2-intel.
+
+	* gas/i386/lrb2-intel.d: New.
+	* gas/i386/lrb2.d: Likewise.
+	* gas/i386/lrb2.s: Likewise.
+
+2009-11-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-nops-1-lrb2.d: Updated for prefix processing.
+	* gas/i386/x86-64-nops-4-lrb2.d: Likewise.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/att-regs.s: Add zmm tests.
+	* gas/i386/intel-regs.s: Likewise.
+
+	* gas/i386/att-regs.d: Updated.
+	* gas/i386/intel-regs.d: Likewise.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb2-depre.l: Renamed to ...
+	* gas/i386/lrb2-depre.l: This.
+
+	* gas/i386/x86-64-lrb2-depre.s: Renamed to ...
+	* gas/i386/lrb2-depre.s: This.
+
+	* gas/i386/x86-64-lrb2-lrb.d: Renamed to ...
+	* gas/i386/lrb2-l1omni.d: This.
+
+	* gas/i386/x86-64-lrb2-lrb.s: Renamed to ...
+	* gas/i386/lrb2-l1omni.s: This.
+
+	* gas/i386/x86-64-lrb-only.d: Renamed to ...
+	* gas/i386/l1omni-only.d: This.
+
+	* gas/i386/x86-64-lrb-only.s: Renamed to ...
+	* gas/i386/l1omni-only.s: This.
+
+	* gas/i386/i386.exp: Updated.
+
+	* gas/i386/x86-64-nops-1-lrb2.d: Updated.
+	* gas/i386/x86-64-nops-4-lrb2.d: Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Replace l1om2 with lrb2.
+	* gas/i386/x86-64-lrb2-lrb.d: Likewise.
+	* gas/i386/x86-64-lrb2-lrb.s: Likewise.
+	* gas/i386/x86-64-nops-1-lrb2.d: Likewise.
+	* gas/i386/x86-64-nops-4-lrb2.d: Likewise.
+
+2009-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb2-lrb.s: Replace .lrb with .l1omni.
+
+	* gas/i386/x86-64-lrb-only.d: Fix a typo.
+
+2009-06-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-only.s: Remove vstorebmskd.
+	* gas/i386/x86-64-lrb-only.d: Updated.
+	* gas/i386/x86-64-lrb2-depre.l: Likewise.
+
+2009-06-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb2-lrb.
+
+	* gas/i386/x86-64-lrb2-lrb.d: New.
+	* gas/i386/x86-64-lrb2-lrb.s: Likewise.
+
+2009-01-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.2
+	* gas/i386/x86-64-lrb-only.s: Add vstorebmskd.
+
+	* gas/i386/x86-64-lrb-only.d: Updated.
+	* gas/i386/x86-64-lrb2-depre.l: Likewise.
+
+2009-01-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-nops-1-lrb2.d: Remove trailing white spaces
+	after nop.
+	* gas/i386/x86-64-nops-4-lrb2.d: Likewise.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* gas/i386/i386.exp: Run x86-64-lrb-only and x86-64-lrb2-depre.
+
+	* gas/i386/x86-64-lrb-only.d: New.
+	* gas/i386/x86-64-lrb-only.s: Likewise.
+	* gas/i386/x86-64-lrb2-depre.l: Likewise.
+	* gas/i386/x86-64-lrb2-depre.s: Likewise.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-nops-1-lrb2.d: Replace lrb2 with larrabee2.
+	* gas/i386/x86-64-nops-4-lrb2.d: Likewise.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* gas/i386/i386.exp: Run x86-64-nops-1-lrb2 and
+	x86-64-nops-4-lrb2.
+
+	* gas/i386/x86-64-nops-1-lrb2.d: New.
+	* gas/i386/x86-64-nops-4-lrb2.d: Likewise.

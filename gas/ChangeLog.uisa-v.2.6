@@ -1,0 +1,10 @@
+2011-10-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_evex_prefix): Check EH1 instead of
+	implied EH bit.
+
+2011-10-20  Kirill Yukhin <kirill.yukhin@intel.com>
+
+	KNC UISA v2.6 Spec
+	* config/tc-i386.c (build_evex_prefix): Handle implied EH bit.
+	(check_VecMem): Check noEH for memory operand.

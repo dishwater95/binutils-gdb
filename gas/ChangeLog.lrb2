@@ -1,0 +1,553 @@
+2011-07-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/k1omni-branch-intel.d: Replace LRB2 with K1OMNI.
+	* gas/i386/k1omni-branch.d: Likewise.
+	* gas/i386/k1omni-intel.d: Likewise.
+	* gas/i386/k1omni.d: Likewise.
+	* gas/i386/k1omni.s: Likewise.
+
+2011-07-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c: Replace LRB2 with K1OM in comments.
+
+	* doc/c-i386.texi: Replace lrb2ni with k1omni.
+
+2011-04-12  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Use BROADCAST64BIT and
+	BROADCASTNOSECOND.
+	(check_VecOperands): Likewise.
+
+2010-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (i386_error): Add no_vector_broadcast.
+	(check_VecNorm): Set no_vector_broadcast.
+	(match_template): Handle no_vector_broadcast.
+
+2010-08-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Don't allow SAE if
+	NoSAE is true.
+	(match_template): Add the missing break for
+	no_supress_all_exceptions.
+
+2010-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* config/tc-i386.c (process_immext): Allow i.imm_operands <= 1.
+	(build_modrm_byte): Handle EVEX instructions with 5 operands.
+
+2010-08-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.2
+	* config/tc-i386.c (i386_error): Add try_vector_disp8.
+	(check_VecOperands): Clear i.vec.swizzle for scalar instructions
+	with vector 8bit displacement.  Optimize scalar instructions for
+	vector 8bit displacement.
+
+2010-08-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (i386_align_code): Check cpunop for LRB2.
+
+2010-08-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* config/tc-i386.c (Vec_Immediate): Add sae.
+	(i386_error): Add no_static_rounding and no_supress_all_exceptions.
+	(Vec_ImmediateTable): Replace round_inf_sae with sae on "{sae}".
+	(check_VecNorm): Set i.error on error.
+	(check_VecOperands): Check if SAE or static rounding are allowed.
+	(match_template): Handle no_static_rounding and
+	no_supress_all_exceptions.
+
+2010-08-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Set the default swizzle
+	only if needed.
+
+2010-07-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* config/tc-i386-intel.c (i386_intel_operand): Don't allow
+	mask register as memory operand.
+
+	* config/tc-i386.c (COND_JUMPVEX): New.
+	(md_relax_table): Add COND_JUMPVEX entries.
+	(output_branch): Use COND_JUMPVEX on VEX branch instructions.
+	(md_estimate_size_before_relax): Handle COND_JUMPVEX.
+	(md_convert_frag): Handle COND_JUMPVEX.
+
+2010-07-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* config/tc-i386.c (build_vex_prefix): Support VEX.
+	(build_modrm_byte): Support VEX branch instructions.
+	(output_branch): Likewise.
+	(md_estimate_size_before_relax): Likewise.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS 2.1
+	* config/tc-i386.c (Vec_Immediate): Add round_inf_sae.
+	(Vec_ImmediateTable): Add SAE entries.
+	(check_VecOperands): Handle round_inf_sae.
+
+2010-07-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Fix a typo in comments.
+
+2010-05-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Update dispX fields for
+	VSIB without base.
+
+2010-05-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Set i.log2_scale_factor
+	for VSIB without base.
+
+2010-03-31  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* config/tc-i386.c (check_VecNorm): Allow YMM registers with
+	broadcastonly == 3.  Remove opcode_modifier.vecesize assert
+	with broadcastonly == 3.
+	(parse_real_register): Allow YMM registers in LRB2 instructions.
+
+2010-03-30  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2.7 EAS
+	* config/tc-i386.c (check_VecNorm): Handle broadcastonly == 3.
+	(check_VecOperands): Likewise.
+
+2010-03-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (i386_error): Add invalid_eh/invalid_nt.
+	(check_VecOperands): Updated.
+	(match_template): Likewise.
+
+2010-02-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Set err_msg on failure.
+	Use {eh} for EVEX in err_msg.
+
+2010-02-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Add an assert for
+	RegVRex.
+
+2010-01-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Remove l1omni2lrb2ni.
+	Don't check cpul1omni for regvec as index register.
+
+2010-01-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Don't allow RegVRex on
+	the 3rd source register operand encoded in Imm8.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecMem): Replace vecnorm with
+	vectype.  Replace VECNORMXXX with VECXXX.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecMem): Use VECNORMFP, VECNORMINT,
+	VECNORMGFP, VECNORMPGFP, VECLOAD and VECSTORE.
+
+2009-12-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Check vexvvvv instead
+	of vexndd.
+
+2009-12-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_evex_prefix): Replace vex0f, vex0f38
+	and vex0f3a with vexopcode.  Replace vexw0/vexw1 with vexw.
+
+2009-11-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Don't set register
+	operand twice.
+
+2009-11-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (output_insn): Abort if i.vrex != 0.
+
+2009-11-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (build_evex_prefix): Assert EVEX instructions
+	don't the REX prefix. 
+
+2009-11-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (build_evex_prefix): Handle uppper 16
+	vector index register.
+	(build_modrm_byte): Likewise.
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (build_modrm_byte): Don't allow Vec_Disp8 if
+	there is no base.
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (check_VecNorm): Don't allow non-identity
+	swizzle if the second broadcast isn't allowed. 
+
+2009-11-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (check_VecNorm): Check if the second broadcast
+	is allowed.
+
+2009-11-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (md_show_usage): Add lrb2ni.
+
+2009-10-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (Vec_Swizzle): Remove register_rounding.
+	(Vec_SwizzleTable): Remove {rn}, {rd}, {ru} and {rz}.
+	(check_VecNorm): Remove register_rounding check.  Handle static
+	rounding.
+	(check_VecOperands): Check EVEX vector Imm2.
+	(output_imm): Skip EVEX vector Imm operands.
+
+2009-10-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.9
+	* config/tc-i386.c (check_VecMem): Check nobroadcast.
+
+2009-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Set i.vec_ops.nt.operand
+	for static rounding.
+
+2009-10-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.8
+	* config/tc-i386.c (check_VecMem): Don't allow broadcast with
+	VSIB.
+
+2009-10-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (check_VecNorm): Check broadcastonly
+	and memory_broadcast.
+
+2009-10-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7+
+	* config/tc-i386.c (Vec_SwizzleTable): Enable {float16rz}
+	for LRB2.  Remove {float16_rz}.
+
+2009-09-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecMem): Check vecesize instead
+	of vec64from.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Check vecnorm instead of
+	vecnormfp, vecnormint, vecnormgfp and vecnormpgfp.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecMem): Check vecmem instead of
+	vecload and vecstore.
+	(check_VecOperands): Likewise.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (Vec_SwizzleTable): Correct shift for
+	{16to16}, {1to8}, {4to8}, {uint8}, {sint8}, {unorm8}, {float16},
+	{uint16}, {sint16}, {float16_rz}, {srgb8}, {snorm8}, {unorm16},
+	and {snorm16}.
+	(check_VecMem): Set i.vec.shift based on vecmemshift.
+	(check_VecOperands): Set i.vec.shift to -1 for vecload and
+	vecstore.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (Vec_SwizzleTable): Correct shift for
+	{16to16}, {8to8}, {unorm10A}, {unorm10B}, {unorm10C},
+	{unorm2D}, {float11A}, {float11B} and {float10C}.
+
+2009-09-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (build_modrm_byte): Handle VexNDD with
+	memory source operand.
+
+2009-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (Vec_SwizzleTable): Disable {float16rz}
+	for LRB2.  Add {float16_rz}.
+	(check_VecMem): Handle vecnormfp, vecnormgfp and vecnormpgfp.
+
+2009-09-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (check_VecNorm): Support norounding.
+
+2009-09-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Set i.vec.shift to 6
+	if vecdisp8 is set.  Check vecop and vecdisp8 instead of l1om
+	and cpulrb2ni.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.7
+	* config/tc-i386.c (build_evex_prefix): Assert evex instead of
+	evex512.
+	(check_VecOperands): Check cpulrb2ni instead of evex512/evex.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (build_evex_prefix): Check i.vec.swizzle != -1.
+	(check_VecMem): Set default i.vec.swizzle to 0.
+	(build_modrm_byte): Set i.sib.index for VecSIB.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (build_modrm_byte): Set i.rm.regmem to
+	ESCAPE_TO_TWO_BYTE_ADDRESSING for VecSIB.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (check_VecMem): New.
+	(check_VecOperands): Don't check swizzle here for LRB2.  Call
+	check_VecMem for EVEX.
+
+2009-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (check_VecOperands): Only one swizzle is
+	allowed for LRB2.
+
+2009-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_Swizzle_Bits): Remove load, store,
+	fullup, down, load_int, load_fp, load_gfp, load_pgfp,
+	store_int, store_fp, store_gfp and store_pgfp.  Add load and
+	store arrays.
+	(Vec_SwizzleTable): Updated.
+	(check_VecMem): Likewise.
+
+2009-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_SwizzleTable): Update LRB2 integer
+	memory swizzle entries.
+	(check_VecNorm): Turn on {eh} for static rounding.
+	(check_VecOperands): Allow regvec as index register for
+	VecSIB only if opcode_modifier.l1omni2lrb2ni or
+	cpu_flags.bitfield.cpul1omni are 1.
+	(output_insn): Don't generate explicit prefix for EVEX.
+
+2009-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_Swizzle_Kind): New.
+	(Vec_Swizzle): Use it.
+	(Vec_SwizzleTable): Updated.  Fix entries for static rounding.
+	(check_VecNorm): Don't allow {eh} with register swizzle on
+	register source.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_Swizzle): Add kind.
+	(Vec_SwizzleTable): Updated.  Add entries for static rounding.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_SwizzleTable): Update LRB2 entries.
+	(check_VecNorm): Properly use LRB2 entries in Vec_SwizzleTable.
+	(check_VecMem): Likewise.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (check_VecOperands): Check {eh} and {nt}.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_NT_Operation): Add eh.
+	(check_VecOperations): Handle {eh}.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_SwizzleTable): Update LRB2 entries.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_Swizzle): Increase size of bits array
+	to 4 elements.
+	(Vec_SwizzleTable): Updated.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (Vec_Swizzle_Bits): Add load_int, load_fp,
+	load_gfp, load_pgfp, store_int, store_fp, store_gfp and
+	store_pgfp.
+	(Vec_SwizzleTable): Updated.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (check_VecOperands): Allow regzmm as index
+	register for VecSIB.
+	(i386_index_check): Likewise.
+	(parse_real_register): Don't return zmm register when LRB2ni
+	isn't enabled.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (build_modrm_byte): Allow regmask with VEX NDS
+	and a memory source.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.6
+	* config/tc-i386.c (regmask): New.
+	(build_modrm_byte): Allow regmask with VEX NDS.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.5
+	* config/tc-i386.c (vex_prefix): Increase prefix to 4 bytes.
+	(_i386_insn): Add vrex.
+	(regzmm): New.
+	(build_evex_prefix):Likewise.
+	(fits_in_disp8): Check i.vec.shift != -1.
+	(type_names): Add OPERAND_TYPE_REGZMM.
+	(build_vex_prefix): Check RegVRex on vector register operand.
+	(process_immext): Support evex.
+	(md_assemble): Call build_evex_prefix for evex.
+	(check_VecNorm): Support regzmm.
+	(check_VecOperands): Support regzmm and evex.  Initialize
+	i.vec.shift to 6 only for L1OM and 512bit EVEX instructions.
+	(process_suffix): Add DATA_PREFIX_OPCODE for L1OM double
+	precision instructions only.
+	(build_modrm_byte): Check RegVRex on vector register operand.
+	Support regzmm.
+	(output_insn): Support evex.  Handle the VREX prefix.
+	(parse_real_register): Don't allow RegVRex if LRB2 isn't
+	available nor in 32bit mode.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Remove support of
+	LRB2 mask instructions.
+	(LRB_update_insn): Likewise.
+	(build_modrm_byte): Likewise.
+	(LRB_update_Mask): Removed.
+	(output_imm): Remove support of "vop imm16, v/m, v, v{k}".
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Replace l1om2/l1om2ni with
+	lrb2/lrb2ni.
+	(i386_align_code): Replace PROCESSOR_L1OM2 with PROCESSOR_LRB2.
+	Replace cpul1om2 with cpulrb2.
+
+	* config/tc-i386.h (processor_type): Replace PROCESSOR_L1OM2 with
+	PROCESSOR_LRB2.
+
+	* doc/c-i386.texi: Replace l1om2/l1om2ni with lrb2/lrb2ni.
+
+2009-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Remove larrabee and .lrb2.  Add
+	l1om2 and .l1om2ni.
+	(i386_align_code): Updated.
+
+	* config/tc-i386.h (processor_type): Rename PROCESSOR_LARRABEE2
+	to PROCESSOR_L1OM2.
+
+2009-01-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.2
+	* config/tc-i386.c (LRB_update_Mask): Swap dest and src if
+	the regmem field is set.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Check
+	opcode_modifier.lrb_vecroundinf for invalid round_inf usage.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Check
+	opcode_modifier.lrb_vecexpadj for invalid exp_adj usage.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* config/tc-i386.c (LRB_check_operands): Allow vroundpd.
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* config/tc-i386.c (output_imm): Handle "vop imm16, v/m, v, v{k}".
+
+2008-12-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* config/tc-i386.c (LRB_check_operands): Handle LRB2 mask
+	instructions.
+	(LRB_update_insn): Likewise.
+	(build_modrm_byte): Likewise.
+	(LRB_update_Mask): New.
+
+2008-12-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Check
+	opcode_modifier.lrb_erex instead of opcode_modifier.lrb_vecXXX.
+	(LRB_update_insn): Likewise.
+	(build_modrm_byte): Likewise.
+
+2008-11-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Check opcode_modifier.lrb
+	instead of cpu_flags.bitfield.cpulrb.
+	(build_modrm_byte): Likewise.
+	(output_disp): Likewise.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* config/tc-i386.c (i386_align_code): Check cpularrabee2 and
+	cpularrabee instead of cpulrb2 and cpulrb.
+
+2008-11-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB2 EAS 1.1
+	* config/tc-i386.c (cpu_arch): Add larrabee2 and .lrb2.
+	(i386_align_code): Handle PROCESSOR_LARRABEE2.
+
+	* config/tc-i386.h (processor_type): Add PROCESSOR_LARRABEE2.
+
+	* doc/c-i386.texi: Add larrabee2/.lrb2 to -march/-mtune/.arch.
