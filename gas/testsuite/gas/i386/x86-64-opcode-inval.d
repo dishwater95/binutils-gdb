@@ -28,22 +28,18 @@ Disassembly of section .text:
 0+9 <aas>:
 [ 	]*[a-f0-9]+:	3f                   	\(bad\)  
 
-0+a <bound>:
-[ 	]*[a-f0-9]+:	62                   	\(bad\)  
-[ 	]*[a-f0-9]+:	10 27                	adc    %ah,\(%rdi\)
-
-0+c <daa>:
+0+a <daa>:
 [ 	]*[a-f0-9]+:	27                   	\(bad\)  
 
-0+d <das>:
+0+b <das>:
 [ 	]*[a-f0-9]+:	2f                   	\(bad\)  
 
-0+e <into>:
+0+c <into>:
 [ 	]*[a-f0-9]+:	ce                   	\(bad\)  
 
-0+f <pusha>:
+0+d <pusha>:
 [ 	]*[a-f0-9]+:	60                   	\(bad\)  
 
-0+10 <popa>:
+0+e <popa>:
 [ 	]*[a-f0-9]+:	61                   	\(bad\)  
 #pass

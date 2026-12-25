@@ -95,7 +95,7 @@ Contents of the .eh_frame section:
   DW_CFA_undefined: r16 \(rip\)
   DW_CFA_nop
 
-000000e8 000000c8 00000018 FDE cie=000000d4 pc=00000058..00000097
+000000e8 00000144 00000018 FDE cie=000000d4 pc=00000058..000000c0
   DW_CFA_advance_loc: 1 to 00000059
   DW_CFA_undefined: r0 \(rax\)
   DW_CFA_advance_loc: 1 to 0000005a
@@ -220,5 +220,87 @@ Contents of the .eh_frame section:
   DW_CFA_undefined: r47 \(mm6\)
   DW_CFA_advance_loc: 1 to 00000096
   DW_CFA_undefined: r48 \(mm7\)
+  DW_CFA_advance_loc: 1 to 00000097
+  DW_CFA_undefined: r126 \(vxcsr\)
+  DW_CFA_advance_loc: 1 to 00000098
+  DW_CFA_undefined: r118 \(k0\)
+  DW_CFA_advance_loc: 1 to 00000099
+  DW_CFA_undefined: r119 \(k1\)
+  DW_CFA_advance_loc: 1 to 0000009a
+  DW_CFA_undefined: r120 \(k2\)
+  DW_CFA_advance_loc: 1 to 0000009b
+  DW_CFA_undefined: r121 \(k3\)
+  DW_CFA_advance_loc: 1 to 0000009c
+  DW_CFA_undefined: r122 \(k4\)
+  DW_CFA_advance_loc: 1 to 0000009d
+  DW_CFA_undefined: r123 \(k5\)
+  DW_CFA_advance_loc: 1 to 0000009e
+  DW_CFA_undefined: r124 \(k6\)
+  DW_CFA_advance_loc: 1 to 0000009f
+  DW_CFA_undefined: r125 \(k7\)
+  DW_CFA_advance_loc: 1 to 000000a0
+  DW_CFA_undefined: r86 \(v0\)
+  DW_CFA_advance_loc: 1 to 000000a1
+  DW_CFA_undefined: r87 \(v1\)
+  DW_CFA_advance_loc: 1 to 000000a2
+  DW_CFA_undefined: r88 \(v2\)
+  DW_CFA_advance_loc: 1 to 000000a3
+  DW_CFA_undefined: r89 \(v3\)
+  DW_CFA_advance_loc: 1 to 000000a4
+  DW_CFA_undefined: r90 \(v4\)
+  DW_CFA_advance_loc: 1 to 000000a5
+  DW_CFA_undefined: r91 \(v5\)
+  DW_CFA_advance_loc: 1 to 000000a6
+  DW_CFA_undefined: r92 \(v6\)
+  DW_CFA_advance_loc: 1 to 000000a7
+  DW_CFA_undefined: r93 \(v7\)
+  DW_CFA_advance_loc: 1 to 000000a8
+  DW_CFA_undefined: r94 \(v8\)
+  DW_CFA_advance_loc: 1 to 000000a9
+  DW_CFA_undefined: r95 \(v9\)
+  DW_CFA_advance_loc: 1 to 000000aa
+  DW_CFA_undefined: r96 \(v10\)
+  DW_CFA_advance_loc: 1 to 000000ab
+  DW_CFA_undefined: r97 \(v11\)
+  DW_CFA_advance_loc: 1 to 000000ac
+  DW_CFA_undefined: r98 \(v12\)
+  DW_CFA_advance_loc: 1 to 000000ad
+  DW_CFA_undefined: r99 \(v13\)
+  DW_CFA_advance_loc: 1 to 000000ae
+  DW_CFA_undefined: r100 \(v14\)
+  DW_CFA_advance_loc: 1 to 000000af
+  DW_CFA_undefined: r101 \(v15\)
+  DW_CFA_advance_loc: 1 to 000000b0
+  DW_CFA_undefined: r102 \(v16\)
+  DW_CFA_advance_loc: 1 to 000000b1
+  DW_CFA_undefined: r103 \(v17\)
+  DW_CFA_advance_loc: 1 to 000000b2
+  DW_CFA_undefined: r104 \(v18\)
+  DW_CFA_advance_loc: 1 to 000000b3
+  DW_CFA_undefined: r105 \(v19\)
+  DW_CFA_advance_loc: 1 to 000000b4
+  DW_CFA_undefined: r106 \(v20\)
+  DW_CFA_advance_loc: 1 to 000000b5
+  DW_CFA_undefined: r107 \(v21\)
+  DW_CFA_advance_loc: 1 to 000000b6
+  DW_CFA_undefined: r108 \(v22\)
+  DW_CFA_advance_loc: 1 to 000000b7
+  DW_CFA_undefined: r109 \(v23\)
+  DW_CFA_advance_loc: 1 to 000000b8
+  DW_CFA_undefined: r110 \(v24\)
+  DW_CFA_advance_loc: 1 to 000000b9
+  DW_CFA_undefined: r111 \(v25\)
+  DW_CFA_advance_loc: 1 to 000000ba
+  DW_CFA_undefined: r112 \(v26\)
+  DW_CFA_advance_loc: 1 to 000000bb
+  DW_CFA_undefined: r113 \(v27\)
+  DW_CFA_advance_loc: 1 to 000000bc
+  DW_CFA_undefined: r114 \(v28\)
+  DW_CFA_advance_loc: 1 to 000000bd
+  DW_CFA_undefined: r115 \(v29\)
+  DW_CFA_advance_loc: 1 to 000000be
+  DW_CFA_undefined: r116 \(v30\)
+  DW_CFA_advance_loc: 1 to 000000bf
+  DW_CFA_undefined: r117 \(v31\)
   DW_CFA_nop
-
+#pass

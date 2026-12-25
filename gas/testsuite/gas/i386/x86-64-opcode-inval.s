@@ -12,8 +12,6 @@ aam1:
 	aam $2
 aas:
 	aas
-bound:
-	bound  %edx,(%eax)
 daa:
 	daa
 das:
