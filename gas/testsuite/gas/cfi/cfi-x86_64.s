@@ -204,4 +204,46 @@ func_all_registers:
 	.cfi_undefined mm6	; nop
 	.cfi_undefined mm7	; nop
 
+	.cfi_undefined vxcsr	; nop
+	.cfi_undefined k0	; nop
+	.cfi_undefined k1	; nop
+	.cfi_undefined k2	; nop
+	.cfi_undefined k3	; nop
+	.cfi_undefined k4	; nop
+	.cfi_undefined k5	; nop
+	.cfi_undefined k6	; nop
+	.cfi_undefined k7	; nop
+	.cfi_undefined v0	; nop
+	.cfi_undefined v1	; nop
+	.cfi_undefined v2	; nop
+	.cfi_undefined v3	; nop
+	.cfi_undefined v4	; nop
+	.cfi_undefined v5	; nop
+	.cfi_undefined v6	; nop
+	.cfi_undefined v7	; nop
+	.cfi_undefined v8	; nop
+	.cfi_undefined v9	; nop
+	.cfi_undefined v10	; nop
+	.cfi_undefined v11	; nop
+	.cfi_undefined v12	; nop
+	.cfi_undefined v13	; nop
+	.cfi_undefined v14	; nop
+	.cfi_undefined v15	; nop
+	.cfi_undefined v16	; nop
+	.cfi_undefined v17	; nop
+	.cfi_undefined v18	; nop
+	.cfi_undefined v19	; nop
+	.cfi_undefined v20	; nop
+	.cfi_undefined v21	; nop
+	.cfi_undefined v22	; nop
+	.cfi_undefined v23	; nop
+	.cfi_undefined v24	; nop
+	.cfi_undefined v25	; nop
+	.cfi_undefined v26	; nop
+	.cfi_undefined v27	; nop
+	.cfi_undefined v28	; nop
+	.cfi_undefined v29	; nop
+	.cfi_undefined v30	; nop
+	.cfi_undefined v31	; nop
+
 	.cfi_endproc

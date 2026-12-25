@@ -44,6 +44,8 @@ vfmadd132pd %xmm4,%xmm6,%xmm2
 movbe   (%rcx),%ebx
 # EPT
 invept  (%rcx),%rbx
+# L1OMni
+vadcpi %v3,%k2,%v1{%k1}
 # RDTSCP
 rdtscp
 # 3DNow or PRFCHW
