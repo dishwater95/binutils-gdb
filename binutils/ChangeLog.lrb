@@ -1,0 +1,13 @@
+2009-12-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* dwarf.c (dwarf_regnames_i386): Remove reserved registers.
+
+2008-02-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* dwarf.c (dwarf_regnames_i386): Reserve 8 GSSE registers.
+	(dwarf_regnames_x86_64): Reserve 16 GSSE registers.
+
+2008-01-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* dwarf.c (dwarf_regnames_i386): Add reserved registers.
+	(dwarf_regnames_x86_64): Add LRB registers.
