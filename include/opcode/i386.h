@@ -127,11 +127,37 @@
 /* High extension to base field of modrm or SIB, or reg field of opcode.  */
 #define REX_B	1
 
+/* L1OM EREX order is
+ 
+   high		     low
+   REX.X REX.B REX.R REX.W
+
+   High extension to SIB index field.  */
+#define L1OM_REX_X	8
+/* High extension to base field of modrm or SIB, or reg field of opcode.  */
+#define L1OM_REX_B	4
+/* High extension to reg field of modrm byte.  */
+#define L1OM_REX_R	2
+/*  Indicates 64 bit operand size.  */
+#define L1OM_REX_W	1
+
+/* Convert L1OM REX bits to REX prefix bits: XBRW => WRXB.  */
+#define L1OM_CONVERT_REX_BITS(rex)		\
+  ((((rex) & (L1OM_REX_X | L1OM_REX_B)) >> 2)	\
+   | (((rex) & L1OM_REX_R) << 1)			\
+   | (((rex) & L1OM_REX_W) << 3))
+
+/* Convert REX bits to L1OM EREX prefix bits: WRXB => XBRW.  */
+#define L1OM_CONVERT_EREX_BITS(rex)		\
+  ((((rex) & (REX_X | REX_B)) << 2)		\
+   | (((rex) & REX_R) >> 1)			\
+   | (((rex) & REX_W) >> 3))
+
 /* max operands per insn */
-#define MAX_OPERANDS 5
+#define MAX_OPERANDS 6
 
 /* max immediates per insn (lcall, ljmp, insertq, extrq) */
-#define MAX_IMMEDIATE_OPERANDS 2
+#define MAX_IMMEDIATE_OPERANDS 3
 
 /* max memory refs per insn (string ops) */
 #define MAX_MEMORY_OPERANDS 2

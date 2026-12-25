@@ -136,6 +136,10 @@ enum
   CpuLZCNT,
   /* INVPCID Instructions required */
   CpuINVPCID,
+  /* Intel L1OM New Instructions required */
+  CpuL1OMNI,
+  /* Intel K1OM New Instructions required */
+  CpuK1OMNI,
   /* 64bit support available, used by -march= in assembler.  */
   CpuLM,
   /* 64bit support required  */
@@ -213,6 +217,8 @@ typedef union i386_cpu_flags
       unsigned int cpubmi2:1;
       unsigned int cpulzcnt:1;
       unsigned int cpuinvpcid:1;
+      unsigned int cpul1omni:1;
+      unsigned int cpuk1omni:1;
       unsigned int cpulm:1;
       unsigned int cpu64:1;
       unsigned int cpuno64:1;
@@ -315,6 +321,10 @@ enum
 #define VEX256		2
 #define VEXScalar	3
   Vex,
+  /* insn has EVEX prefix:
+	1: 512bit EVEX prefix.
+   */
+  EVex,
   /* How to encode VEX.vvvv:
      0: VEX.vvvv must be 1111b.
      1: VEX.NDS.  Register-only source is encoded in VEX.vvvv where
@@ -357,6 +367,7 @@ enum
 #define XOP08		3
 #define XOP09		4
 #define XOP0A		5
+#define VEX		6
   VexOpcode,
   /* number of VEX source operands:
      0: <= 2 source operands.
@@ -379,6 +390,96 @@ enum
   SSE2AVX,
   /* No AVX equivalent */
   NoAVX,
+  /* Instruction with vector operations.
+     1: Normal vector instruction.
+     2: Conversion vector instruction.
+     3: Compare vector instruction.
+   */
+#define VECNORMAL	1
+#define VECCONVERT	2
+#define VECCOMPARE	3
+  VecOp,
+  /* Vector instruction type:
+	1: Floating point.
+	2: Integer.
+	3: Shuffle. 
+	4: Graphics floating point.
+	5: Packed graphics floating point.
+   */
+#define VECFP		1
+#define VECINT		2
+#define VECSHUF		3
+#define VECGFP		4
+#define VECPGFP		5
+  VecType,
+  /* Memory vector instruction:
+	1: Load.
+	2: Store.
+   */
+#define VECLOAD		1
+#define VECSTORE	2
+  VecMem,
+  /* Memory instruction shift.  */
+  VecMemShift,
+  /* No default mask.  */
+  NoDefMask,
+  /* No swizzle.  */
+  NoSwizzle,
+  /* No rounding.  */
+  NoRounding,
+  /* No EH:
+     1: The EH bit is 0.
+     2: The EH bit is 1.
+   */
+#define EH0		1
+#define EH1		2
+  NoEH,
+  /* No SAE.  */
+  NoSAE,
+  /* SAE only.  */
+  SAEOnly,
+  /* No broadcast.  */
+  NoBroadcast,
+  /* Broadcast only:
+     1. All broadcasts are allowed.
+     2. Don't allow the second broadcast.
+     3. Accept {8to8}/{1to8}/{4to8} instead {16to16}/{1to16}/{4to16}.
+   */
+#define BROADCASTALL		1
+#define BROADCASTNOSECOND	2
+#define BROADCAST64BIT		3
+  BroadcastOnly,
+  /* Element size of vector insn:
+	0: 32bit.
+	1: 64bit.
+   */
+  VecESize,
+  /* Need data prefix.  */
+  DataPrefix,
+  /* Vector insn with expadj operand */
+  VecExpadj,
+  /* Vector insn with round to infinity operand */
+  VecRoundInf,
+  /* Instruction with vector 8bit displacement. */
+  VecDisp8,
+
+  /* insn uses L1OM encoding. */
+  L1OM,
+  /* insn has L1OM EREX byte. */
+  L1OM_Erex,
+  /* !REX.W in opcode.  */
+  L1OM_RexWInOpc,
+  /* !REX.R in opcode.  */
+  L1OM_RexRInOpc,
+  /* !REX.B in opcode.  */
+  L1OM_RexBInOpc,
+  /* !REX.X in opcode.  */
+  L1OM_RexXInOpc,
+  /* L1OM instruction with 16bit immediate.  */
+  L1OM_IWord,
+  /* L1OM instruction with 32bit immediate.  */
+  L1OM_IDword,
+
   /* Compatible with old (<= 2.8.1) versions of gcc  */
   OldGcc,
   /* AT&T mnemonic.  */
@@ -432,6 +533,7 @@ typedef struct i386_opcode_modifier
   unsigned int rex64:1;
   unsigned int ugh:1;
   unsigned int vex:2;
+  unsigned int evex:1;
   unsigned int vexvvvv:2;
   unsigned int vexw:2;
   unsigned int vexopcode:3;
@@ -440,6 +542,31 @@ typedef struct i386_opcode_modifier
   unsigned int vecsib:2;
   unsigned int sse2avx:1;
   unsigned int noavx:1;
+  unsigned int vecop:2;
+  unsigned int vectype:3;
+  unsigned int vecmem:2;
+  unsigned int vecmemshift:3;
+  unsigned int nodefmask:1;
+  unsigned int noswizzle:1;
+  unsigned int norounding:1;
+  unsigned int noeh:2;
+  unsigned int nosae:1;
+  unsigned int saeonly:1;
+  unsigned int nobroadcast:1;
+  unsigned int broadcastonly:2;
+  unsigned int vecesize:1;
+  unsigned int dataprefix:1;
+  unsigned int vecexpadj:1;
+  unsigned int vecroundinf:1;
+  unsigned int vecdisp8:1;
+  unsigned int l1om:1;
+  unsigned int l1om_erex:1;
+  unsigned int l1om_rexwinopc:1;
+  unsigned int l1om_rexrinopc:1;
+  unsigned int l1om_rexbinopc:1;
+  unsigned int l1om_rexxinopc:1;
+  unsigned int l1om_iword:1;
+  unsigned int l1om_idword:1;
   unsigned int oldgcc:1;
   unsigned int attmnemonic:1;
   unsigned int attsyntax:1;
@@ -466,6 +593,12 @@ enum
   RegXMM,
   /* AVX registers */
   RegYMM,
+  /* K1OM registers */
+  RegZMM,
+  /* Vector register */
+  RegVec,
+  /* Vector Mask register */
+  RegMask,
   /* Control register */
   Control,
   /* Debug register */
@@ -478,12 +611,22 @@ enum
   SReg3,
   /* 1 bit immediate */
   Imm1,
+  /* 2 bit immediate */
+  Imm2,
+  /* 3 bit immediate */
+  Imm3,
+  /* 5 bit immediate */
+  Imm5,
+  /* 6 bit immediate */
+  Imm6,
   /* 8 bit immediate */
   Imm8,
   /* 8 bit immediate sign extended */
   Imm8S,
   /* 16 bit immediate */
   Imm16,
+  /* 21 bit immediate */
+  Imm21,
   /* 32 bit immediate */
   Imm32,
   /* 32 bit immediate sign extended */
@@ -545,13 +688,27 @@ enum
   Xmmword,
   /* YMMWORD memory. */
   Ymmword,
+  /* ZMMWORD memory. */
+  Zmmword,
   /* Unspecified memory size.  */
   Unspecified,
   /* Any memory size.  */
   Anysize,
 
+  /* Vector operands. We added Vec_Imm1, Vec_Imm8 and Vec_Imm16 even if
+     there are Imm1, Imm8 and Imm16 already due to L1OM encoding
+     difference.  See output_imm in tc-i386.c.  */
+
+  /* Vector 1 bit immediate */
+  Vec_Imm1,
   /* Vector 4 bit immediate.  */
   Vec_Imm4,
+  /* Vector 8 bit immediate */
+  Vec_Imm8,
+  /* Vector 16 bit immediate */
+  Vec_Imm16,
+  /* Vector 8bit displacement */
+  Vec_Disp8,
 
   /* The last bitfield in i386_operand_type.  */
   OTMax
@@ -578,15 +735,23 @@ typedef union i386_operand_type
       unsigned int regmmx:1;
       unsigned int regxmm:1;
       unsigned int regymm:1;
+      unsigned int regzmm:1;
+      unsigned int regvec:1;
+      unsigned int regmask:1;
       unsigned int control:1;
       unsigned int debug:1;
       unsigned int test:1;
       unsigned int sreg2:1;
       unsigned int sreg3:1;
       unsigned int imm1:1;
+      unsigned int imm2:1;
+      unsigned int imm3:1;
+      unsigned int imm5:1;
+      unsigned int imm6:1;
       unsigned int imm8:1;
       unsigned int imm8s:1;
       unsigned int imm16:1;
+      unsigned int imm21:1;
       unsigned int imm32:1;
       unsigned int imm32s:1;
       unsigned int imm64:1;
@@ -612,9 +777,14 @@ typedef union i386_operand_type
       unsigned int tbyte:1;
       unsigned int xmmword:1;
       unsigned int ymmword:1;
+      unsigned int zmmword:1;
       unsigned int unspecified:1;
       unsigned int anysize:1;
+      unsigned int vec_imm1:1;
       unsigned int vec_imm4:1;
+      unsigned int vec_imm8:1;
+      unsigned int vec_imm16:1;
+      unsigned int vec_disp8:1;
 #ifdef OTUnused
       unsigned int unused:(OTNumOfBits - OTUnused);
 #endif
@@ -676,6 +846,7 @@ typedef struct
   unsigned char reg_flags;
 #define RegRex	    0x1  /* Extended register.  */
 #define RegRex64    0x2  /* Extended 8 bit register.  */
+#define RegVRex	    0x4  /* Extended vector register.  */
   unsigned char reg_num;
 #define RegRip	((unsigned char ) ~0)
 #define RegEip	(RegRip - 1)
