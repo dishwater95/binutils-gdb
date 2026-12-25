@@ -1,0 +1,5 @@
+2011-06-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* binutils-all/elfedit.exp: Run elfedit-4.
+
+	* binutils-all/elfedit-4.d: New.

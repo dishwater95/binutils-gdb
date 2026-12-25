@@ -1,0 +1,42 @@
+2011-05-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Updated.
+
+	* gas/i386/k1om.d: Don't use x86_64.s as source.  Updated.
+
+	* gas/i386/k1om.s: New.
+
+	* gas/i386/lrb2-branch-intel.d: Renamed to ...
+	* gas/i386/k1omni-branch-intel.d: This.  Replace -march=lrb2
+	with -march=k1om.
+
+	* gas/i386/lrb2-branch.d: Renamed to ...
+	* gas/i386/k1omni-branch.d: This.  Replace -march=lrb2 with
+	-march=k1om.
+
+	* gas/i386/lrb2-branch.s: Renamed to ...
+	* gas/i386/k1omni-branch.s: This.
+
+	* gas/i386/lrb2-intel.d: Renamed to ...
+	* gas/i386/k1omni-intel.d: This. Replace -march=lrb2 with
+	-march=k1om.
+
+	* gas/i386/lrb2-inval-reg.l: Renamed to ...
+	* gas/i386/k1omni-inval-reg.l: This.
+
+	* gas/i386/lrb2-inval-reg.s: Renamed to ...
+	* gas/i386/k1omni-inval-reg.s: This.
+
+	* gas/i386/lrb2.d: Renamed to ...
+	* gas/i386/k1omni.d: This.  Replace -march=lrb2 with -march=k1om.
+
+	* gas/i386/lrb2.s: Renamed to ...
+	* gas/i386/k1omni.s: This.
+
+	* gas/i386/nops-1-lrb2.d: Renamed to ...
+	* gas/i386/nops-1-k1om.d: This.  Replace -mtune=lrb2 with
+	-mtune=k1om.
+
+	* gas/i386/nops-4-lrb2.d: Renamed to ...
+	* gas/i386/nops-4-k1om.d: This.  Replace -mtune=lrb2 with
+	-mtune=k1om.

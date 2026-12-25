@@ -1,0 +1,112 @@
+2010-01-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* Makefile.am: Rename updelfhdr to elfedit.
+	* doc/binutils.texi: Likewise.
+	* doc/Makefile.am: Likewise.
+	* Makefile.in: Regenerated.
+	* doc/Makefile.in: Likewise.
+
+	* updelfhdr.c: Renamed to ...
+	* elfedit.c: This.
+
+2009-12-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* doc/binutils.texi: Revert the change on readelf -h.
+
+2009-08-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* updelfhdr.c (main): Update argc check.
+
+2009-08-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* rename.c (template_in_dir, make_tempname, make_tempdir): Moved
+	back to ...
+	* bucomm.c: Here.
+
+2009-08-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* updelfhdr.c (copy_file): Removed.
+	(usage): Remove [outfile].  Replace infile with elffile(s).
+	(main): Support multiple input files.
+
+	* doc/binutils.texi: Updated.
+
+2009-08-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* Makefile.am: Rename upd-elf-hdr to updelfhdr.
+	* doc/binutils.texi: Likewise.
+	* doc/Makefile.am: Likewise.
+	* Makefile.in: Regenerated.
+	* doc/Makefile.in: Likewise.
+
+	* upd-elf-hdr.c: Renamed to ...
+	* updelfhdr.c: This.
+
+2009-08-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* upd-elf-hdr.c (update_file_header): Renamed to ...
+	(update_elf_header): This.
+	(process_object): Updated.
+	(options): Change 'H' to 'h'.
+	(usage): Updated.
+	(main): Call expandargv.  Support -h and -v.
+
+	* doc/binutils.texi: Document updelfhdr.
+
+	* doc/Makefile.am (man_MANS): Add updelfhdr.1.
+	(updelfhdr.1): New.
+	* doc/Makefile.in: Regenerated.
+
+2009-08-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* upd-elf-hdr.c (process_object): Break long lines.
+
+2009-08-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* upd-elf-hdr.c (process_object): Remove trailing `.' in
+	error message.
+	(process_archive): Likewise.
+	(process_file): Likewise.
+	(copy_file): Likewise.
+	(elf_machine): Add `\n' in error message.
+
+2009-08-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* upd-elf-hdr.c (update_file_header): Return if e_machine is
+	the same as output_elf_machine.
+	(check_file): Take a pointer to struct stat.
+	(process_file): Updated.
+	(copy_file): Call chmod on output.
+	(command_line_switch): New.
+	(options): Updated.
+	(usage): Likewise.
+	(main): Likewise.
+
+2009-08-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* upd-elf-hdr.c (ehdr32): New.
+	(ehdr64): Likewise.
+	(BYTE_PUT): Likewise.
+	(byte_put): Likewise.
+	(output_elf_class): Removed.
+	(update_file_header): Finish.
+	(get_file_header): Remove ehdr32 and ehdr64.
+	(process_object): Set and restore file position when updating
+	ELF file header.
+	(main): Don't set output_elf_class.
+
+2009-08-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* bucomm.c (template_in_dir, make_tempname, make_tempdir): Moved
+	to ...
+	* rename.c: Here.
+
+	* upd-elf-hdr.c: New.
+
+	* Makefile.am (UPDELFHDR_PROG): New.
+	(bin_PROGRAMS): Add $(UPDELFHDR_PROG).
+	(updelfhdr_DEPENDENCIES): New.
+	(updelfhdr_SOURCES): Likewise.
+	(updelfhdr_LDADD): Likewise.
+	(CFILES): Add updelfhdr.c.
+	* Makefile.in: Regenerated.

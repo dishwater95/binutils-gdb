@@ -1,0 +1,26 @@
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386.h (LRB_REX_X): Renamed to ...
+	(L1OM_REX_X): This.
+	(LRB_REX_B): Renamed to ...
+	(L1OM_REX_B): This.
+	(LRB_REX_R): Renamed to ...
+	(L1OM_REX_R): This.
+	(LRB_REX_W): Renamed to ...
+	(L1OM_REX_W): This.
+	(LRB_CONVERT_REX_BITS): Renamed to ...
+	(L1OM_CONVERT_REX_BITS): This.
+	(LRB_CONVERT_EREX_BITS): Renamed to ...
+	(L1OM_CONVERT_EREX_BITS): This.
+
+2007-07-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* i386.h (LRB_REX_X): New.
+	(LRB_REX_B): Likewise.
+	(LRB_REX_R): Likewise.
+	(LRB_REX_W): Likewise.
+	(LRB_CONVERT_REX_BITS): Likewise.
+	(LRB_CONVERT_EREX_BITS): Likewise.
+	(MAX_OPERANDS): Changed to 6.
+	(MAX_IMMEDIATE_OPERANDS): Changed to 3.
+	(MAX_MNEM_SIZE): Changed to 19.

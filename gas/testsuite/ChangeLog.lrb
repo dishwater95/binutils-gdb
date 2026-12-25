@@ -1,0 +1,439 @@
+2010-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run l1omni-inval-reg.
+
+	* gas/i386/l1omni-inval-reg.l: New.
+	* gas/i386/l1omni-inval-reg.s: Likewise.
+
+2010-09-03  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run L1OM tests for 64bit ELF targets only.
+
+2010-08-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/l1om.s: Add ud1/ud2 tests.
+
+	* gas/i386/l1om-intel.d: Updated.
+	* gas/i386/l1om.d: Likewise.
+
+2010-05-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/l1omni-vector.d: Correct vgatherpfd without base.
+
+2010-03-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB EAS 4.3.0
+	* gas/i386/l1omni-inval.s: Add invalid "delay imm5".
+
+	* gas/i386/l1omni.s: Add tests for "delay imm5", vscatterpf2d
+	and vscatterpf2d.
+
+	* gas/i386/l1omni-intel.d: Updated.
+	* gas/i386/l1omni-inval.l: Likewise.
+	* gas/i386/l1omni.d: Likewise.
+
+2009-11-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/l1omni-intel.d: Updated for prefix processing.
+	* gas/i386/l1omni-misc-intel.d: Likewise.
+	* gas/i386/l1omni-misc.d: Likewise.
+	* gas/i386/l1omni-mixed.d: Likewise.
+	* gas/i386/l1omni-rex.d: Likewise.
+	* gas/i386/l1omni-scalar.d: Likewise.
+	* gas/i386/l1omni.d: Likewise.
+
+2009-10-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/l1om-intel.d: Updated.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/l1omni-misc.s: Add Disp8 tests for vloadd and
+	vloadunpackhd.
+
+	* gas/i386/l1omni-misc.d: Updated.
+	* gas/i386/l1omni-misc-intel.d: Likewise.
+
+2009-09-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/l1omni-misc.s: Replace displacement 0xcaf00000 with
+	0xffffffffcaf00000.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/att-regs.s: Add L1OM vector register tests.
+	* gas/i386/intel-regs.s: Likewise.
+
+	* gas/i386/att-regs.d: Updated.
+	* gas/i386/intel-regs.d: Likewise.
+
+2009-08-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-arch-2.s: Update comments.
+
+	* gas/i386/x86-64-lrb.d: Moved to ...
+	* gas/i386/l1omni.d: This.
+
+	* gas/i386/x86-64-lrb-intel.d: Moved to ...
+	* gas/i386/l1omni-intel.d: This.
+
+	* gas/i386/x86-64-lrb-inval-imm.l: Moved to ...
+	* gas/i386/l1omni-inval-imm.l: This.
+
+	* gas/i386/x86-64-lrb-inval-imm.s: Moved to ...
+	* gas/i386/l1omni-inval-imm.s: This.
+
+	* gas/i386/x86-64-lrb-inval.l: Moved to ...
+	* gas/i386/l1omni-inval.l: This.
+
+	* gas/i386/x86-64-lrb-inval-op.l: Moved to ...
+	* gas/i386/l1omni-inval-op.l: This.
+
+	* gas/i386/x86-64-lrb-inval-op.s: Moved to ...
+	* gas/i386/l1omni-inval-op.s: This.
+
+	* gas/i386/x86-64-lrb-inval.s: Moved to ...
+	* gas/i386/l1omni-inval.s: This.
+
+	* gas/i386/x86-64-lrb-mask.d: Moved to ...
+	* gas/i386/l1omni-mask.d: This.
+
+	* gas/i386/x86-64-lrb-mask.s: Moved to ...
+	* gas/i386/l1omni-mask.s: This.
+
+	* gas/i386/x86-64-lrb-misc.d: Moved to ...
+	* gas/i386/l1omni-misc.d: This.
+
+	* gas/i386/x86-64-lrb-misc-intel.d: Moved to ...
+	* gas/i386/l1omni-misc-intel.d: This.
+
+	* gas/i386/x86-64-lrb-misc.s: Moved to ...
+	* gas/i386/l1omni-misc.s: This.
+
+	* gas/i386/x86-64-lrb-mixed.d: Moved to ...
+	* gas/i386/l1omni-mixed.d: This.
+
+	* gas/i386/x86-64-lrb-mixed.s: Moved to ...
+	* gas/i386/l1omni-mixed.s: This.
+
+	* gas/i386/x86-64-lrb-rel.d: Moved to ...
+	* gas/i386/l1omni-rel.d: This.
+
+	* gas/i386/x86-64-lrb-rel.s: Moved to ...
+	* gas/i386/l1omni-rel.s: This.
+
+	* gas/i386/x86-64-lrb-rex.d: Moved to ...
+	* gas/i386/l1omni-rex.d: This.
+
+	* gas/i386/x86-64-lrb-rex.s: Moved to ...
+	* gas/i386/l1omni-rex.s: This.
+
+	* gas/i386/x86-64-lrb-rip.d: Moved to ...
+	* gas/i386/l1omni-rip.d: This.
+
+	* gas/i386/x86-64-lrb-rip.s: Moved to ...
+	* gas/i386/l1omni-rip.s: This.
+
+	* gas/i386/x86-64-lrb.s: Moved to ...
+	* gas/i386/l1omni.s: This.
+
+	* gas/i386/x86-64-lrb-scalar.d: Moved to ...
+	* gas/i386/l1omni-scalar.d: This.
+
+	* gas/i386/x86-64-lrb-scalar.s: Moved to ...
+	* gas/i386/l1omni-scalar.s: This.
+
+	* gas/i386/x86-64-lrb-vector.d: Moved to ...
+	* gas/i386/l1omni-vector.d: This.
+
+	* gas/i386/x86-64-lrb-vector.s: Moved to ...
+	* gas/i386/l1omni-vector.s: This.
+
+	* gas/i386/x86-64-nops-1-lrb.d: Moved to ...
+	* gas/i386/nops-1-l1om.d: This.
+
+	* gas/i386/x86-64-nops-2-lrb.d: Moved to ...
+	* gas/i386/nops-2-l1om.d: This.
+
+	* gas/i386/x86-64-nops-3-lrb.d: Moved to ...
+	* gas/i386/nops-3-l1om.d: This.
+
+	* gas/i386/x86-64-nops-4-lrb.d: Moved to ...
+	* gas/i386/nops-4-l1om.d: This.
+
+	* gas/i386/i386.exp: Updated.
+
+2009-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run l1om-intel.
+
+	* gas/i386/l1om.d: Remove x86_64.s.  Updated.
+
+	* gas/i386/l1om.s: New.
+	* gas/i386/l1om-intel.d: Likewise.
+
+	* gas/i386/x86-64-arch-2.d: Replace lrb with l1iomni.
+
+	* gas/i386/x86-64-nops-1-lrb.d: Replace larrabee with l1om.
+	* gas/i386/x86-64-nops-2-lrb.d: Likewise.
+	* gas/i386/x86-64-nops-3-lrb.d: Likewise.
+	* gas/i386/x86-64-nops-4-lrb.d: Likewise.
+
+2009-06-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb.s: Remove vcmpbmskpu, vstorebmskd and
+	xchgnl.
+	* gas/i386/x86-64-lrb-misc.s: Likewise.
+	* gas/i386/x86-64-lrb-mixed.s: Likewise.
+	* gas/i386/x86-64-lrb-rip.s: Likewise.
+	* gas/i386/x86-64-lrb-scalar.s: Likewise.
+	* gas/i386/x86-64-lrb-vector.s: Likewise.
+
+	* gas/i386/x86-64-lrb.d: Updated.
+	* gas/i386/x86-64-lrb-intel.d: Likewise.
+	* gas/i386/x86-64-lrb-misc.d: Likewise.
+	* gas/i386/x86-64-lrb-misc-intel.d: Likewise.
+	* gas/i386/x86-64-lrb-mixed.d: Likewise.
+	* gas/i386/x86-64-lrb-rip.d: Likewise.
+	* gas/i386/x86-64-lrb-scalar.d: Likewise.
+	* gas/i386/x86-64-lrb-vector.d: Likewise.
+
+2009-04-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-inval.l: Updated.
+
+2009-02-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-arch-2.s: Replace ldvxcsr with vadcpi.
+	* gas/i386/x86-64-arch-2.d: Updated.
+
+2009-01-10  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-misc.s: Include original x86-64-lrb.s.
+
+	* gas/i386/x86-64-lrb-misc.d: Updated.
+	* gas/i386/x86-64-lrb-misc-intel.d: Likewise.
+
+2009-01-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-misc and x86-64-lrb-misc-intel.
+
+	* gas/i386/x86-64-lrb.s: Regenerated.
+
+	* gas/i386/x86-64-lrb.d: Updated.
+
+	* gas/i386/x86-64-lrb-intel.d: Renamed to ...
+	* gas/i386/x86-64-lrb-misc-intel.d: This.
+
+	* gas/i386/x86-64-lrb-intel.s: Renamed to ...
+	* gas/i386/x86-64-lrb-misc.s: This.
+
+	* gas/i386/x86-64-lrb-intel.d: New.
+	* gas/i386/x86-64-lrb-misc.d: Likewise.
+
+2009-01-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-nops-1-lrb.d: Remove trailing white spaces
+	after nop.
+	* gas/i386/x86-64-nops-2-lrb.d: Likewise.
+	* gas/i386/x86-64-nops-3-lrb.d: Likewise.
+	* gas/i386/x86-64-nops-4-lrb.d: Likewise.
+
+2008-12-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/914
+	* gas/i386/x86-64-lrb-vector.s: Add tests for vgatherd,
+	vgatherpfd, vscatterd and vscatterpfd with zero displacement
+	and no base register.
+
+	* gas/i386/x86-64-lrb-vector.d: Updated.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-inval.l: Updated.
+
+2008-07-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/850
+	* gas/i386/i386.exp: Run x86-64-nops-1-lrb, x86-64-nops-2-lrb,
+	x86-64-nops-3-lrb and x86-64-nops-4-lrb.
+
+	* gas/i386/x86-64-nops-1-lrb.d: New.
+	* gas/i386/x86-64-nops-2-lrb.d: Likewise.
+	* gas/i386/x86-64-nops-3-lrb.d: Likewise.
+	* gas/i386/x86-64-nops-4-lrb.d: Likewise.
+
+2008-02-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/cfi/cfi-x86_64.s: Add tests for LRB register maps.
+
+	* gas/i386/x86-64-arch-2.s: Add ldvxcsr.
+
+	* gas/i386/x86-64-arch-2.d: Updated.
+	* gas/cfi/cfi-x86_64.d: Likewise.
+
+2008-02-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/754
+	* gas/i386/x86-64-lrb.s: Remove vaddsetsps/vaddsetspi with
+	default mask.
+
+	* gas/i386/x86-64-lrb-inval.s: Add vaddsetsps/vaddsetspi with
+	default mask.
+
+	* gas/i386/x86-64-lrb.d: Updated.
+	* gas/i386/x86-64-lrb-inval.l: Likewise.
+
+2008-02-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/753
+	* gas/i386/x86-64-lrb-mixed.d: Updated vector compare encoding.
+	* gas/i386/x86-64-lrb-vector.d: Likewise.
+
+2007-10-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-intel.s: Updated vgatherpfd/vscatterpfd
+	tests for EAS 4.1.5.
+	* gas/i386/x86-64-lrb-inval.s: Likewise.
+	* gas/i386/x86-64-lrb-vector.s: Likewise.
+	* gas/i386/x86-64-lrb-intel.d: Likewise.
+	* gas/i386/x86-64-lrb-inval.l: Likewise.
+	* gas/i386/x86-64-lrb-vector.d: Likewise.
+
+2007-09-30  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-opcode-inval.s: Remove bound test.
+	* gas/i386/x86-64-opcode-inval-intel.d: Updated.
+	* gas/i386/x86-64-opcode-inval.d: Likewise.
+
+2007-09-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-rel and x86-64-lrb-rip.
+
+	* gas/i386/x86-64-lrb-rel.d: New.
+	* gas/i386/x86-64-lrb-rel.s: Likewise.
+
+	* gas/i386/x86-64-lrb-rip.d: Updated
+	* gas/i386/x86-64-lrb-mixed.d: Likewise.
+	* gas/i386/x86-64-lrb-vector.d: Likewise.
+	* gas/i386/x86-64-lrb.d: Likewise.
+
+2007-09-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-inval.s: Add tests for invalid vector
+	memory vgather/vscatter.
+	* gas/i386/x86-64-lrb-inval.l: Updated.
+
+2007-09-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-vector.d: Updated.
+
+	* gas/i386/x86-64-lrb-intel.s: Add tests for vgather/vscatter.
+	* gas/i386/x86-64-lrb-intel.d: Updated.
+
+2007-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-vector.s: Updated vgather/vscatter for
+	EAS 4.1.4.
+	* gas/i386/x86-64-lrb-vector.d: Likewise.
+	* gas/i386/x86-64-lrb-inval.l: Likewise.
+	* gas/i386/x86-64-lrb-inval.s: Likewise.
+
+2007-09-13  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/x86-64-lrb-scalar.s: Add tests for spflt.
+	* gas/i386/x86-64-lrb-intel.s: Likewise.
+
+	* gas/i386/x86-64-lrb-scalar.d: Updated.
+	* gas/i386/x86-64-lrb-intel.d: Likewise.
+
+2007-08-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	*  gas/i386/x86-64-lrb-intel.d: Updated for r16/r32 changes
+	on vkmov.
+	* gas/i386/x86-64-lrb-intel.s: Likewise.
+	* gas/i386/x86-64-lrb-inval.l: Likewise.
+	* gas/i386/x86-64-lrb-inval.s: Likewise.
+	* gas/i386/x86-64-lrb-mask.d: Likewise.
+	* gas/i386/x86-64-lrb-mask.s: Likewise.
+	* gas/i386/x86-64-lrb-mixed.d: Likewise.
+	* gas/i386/x86-64-lrb-mixed.s: Likewise.
+	* gas/i386/x86-64-lrb-rex.d: Likewise.
+	* gas/i386/x86-64-lrb-rex.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-inval.
+
+	* gas/i386/x86-64-lrb-inval.l: New.
+	* gas/i386/x86-64-lrb-inval.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-rip.
+
+	* gas/i386/x86-64-lrb-rip.d: New.
+	* gas/i386/x86-64-lrb-rip.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-inval-op.
+
+	* gas/i386/x86-64-lrb-inval-op.l: New.
+	* gas/i386/x86-64-lrb-inval-op.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-inval-imm.
+
+	* gas/i386/x86-64-lrb-inval-imm.l: New.
+	* gas/i386/x86-64-lrb-inval-imm.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-intel.
+
+	* gas/i386/x86-64-lrb-intel.d: New.
+	* gas/i386/x86-64-lrb-intel.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb.
+
+	* gas/i386/x86-64-lrb.d: New.
+	* gas/i386/x86-64-lrb.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-mixed.
+
+	* gas/i386/x86-64-lrb-mixed.d: New.
+	* gas/i386/x86-64-lrb-mixed.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-vector.
+
+	* gas/i386/x86-64-lrb-vector.d: New.
+	* gas/i386/x86-64-lrb-vector.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-mask.
+
+	* gas/i386/x86-64-lrb-mask.d: New.
+	* gas/i386/x86-64-lrb-mask.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-scalar.
+
+	* gas/i386/x86-64-lrb-scalar.d: New.
+	* gas/i386/x86-64-lrb-scalar.s: Likewise.
+
+2007-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/i386/i386.exp: Run x86-64-lrb-rex.
+
+	* gas/i386/x86-64-lrb-rex.d: New.
+	* gas/i386/x86-64-lrb-rex.s: Likewise.

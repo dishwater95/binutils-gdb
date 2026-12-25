@@ -1,0 +1,664 @@
+2011-07-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Remove larrabee.
+	(i386_align_code): Remove PROCESSOR_LARRABEE.
+
+	* config/tc-i386.h (processor_type): Remove PROCESSOR_LARRABEE.
+
+2011-04-12  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperations): Start error message
+	with lower case.
+
+2010-09-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperations): Use "goto duplicated;"
+	instead of "goto duplicate;".
+
+2010-09-07  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperations): Use "goto duplicate;".
+
+2010-05-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (L1OM_update_VecMem): Update dispX fields
+	if there is no base for VSIB.
+
+2010-05-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (VEX_check_operands): Fix a typo in comments.
+	(check_VecOperands): Likewise.
+	(match_template): Remove a blank line.
+	(build_modrm_byte): Update comments.
+
+2010-05-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (L1OM_update_VecMem): Set i.log2_scale_factor
+	for VSIB without base.
+
+2010-03-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (i386_error): Add L1OM failures.
+	(check_VecNorm): Updated.
+	(L1OM_check_VecMem): Likewise.
+	(check_VecOperands): Likewise.
+	(match_template): Likewise.
+
+2010-03-08  H.J. Lu  <hongjiu.lu@intel.com>
+
+	LRB EAS 4.3.0
+	* config/tc-i386.c (L1OM_update_insn): Handle special "op imm5"
+	insns.
+
+2010-02-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Set err_msg on failure.
+	(L1OM_check_VecMem): Likewise.
+	(check_VecOperands): Likewise.
+
+2010-01-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (i386_index_check): Don't allow regvec in 16bit.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Check vecop instead
+	of veccompare and veccvt.  Remove vcmpbmskpu support.
+	(L1OM_update_VecNorm): Likewise.
+	(L1OM_update_insn): Likewise.
+	(build_modrm_byte): Likewise.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Replace vecnorm with
+	vectype. Replace VECNORMXXX with VECXXX.
+	(check_VecOperands): Likewise.
+	(build_modrm_byte): Likewise.
+	(output_imm): Likewise.
+
+2009-12-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Use VECNORMFP and VECNORMINT.
+	(L1OM_check_VecMem): Use VECLOAD and VECSTORE.
+	(check_VecOperands): Use VECNORMFP, VECNORMSHUF and VECSTORE.
+	(L1OM_update_VecMem): Use VECSTORE and VECLOAD.
+	(L1OM_update_insn): Use VECSTORE.
+	(output_imm): Use VECNORMSHUF.
+
+2009-12-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386-intel.c (i386_intel_operand): Replace LRB with
+	vector in comments.
+
+2009-12-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c: Fix shadowed variable warnings.
+
+2009-10-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Revert the last change.
+
+2009-10-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Allow vector immediates 
+	on L1OM instructions only.
+
+2009-10-14  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_Swizzle_Kind): Removed.
+	(Vec_Swizzle): Replace kind with type.
+	(check_VecOperations): Updated.
+
+2009-10-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_Swizzle_Kind): Add memory_broadcast.
+	(Vec_SwizzleTable): Change memory_swizzle to memory_broadcast
+	for {16to16}, {1to16}, {4to16}, {8to8}, {1to8} and {4to8}.
+
+2009-09-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecNorm): Check vecesize instead
+	of vec64from.
+	(L1OM_check_VecMem): Likewise.
+	(process_suffix): Check dataprefix instead of vec64from and
+	vec64to.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecMem): Check vecnorm instead of
+	vecnormfp and vecnormint.
+	(check_VecOperands): Check vecnorm instead of vecnormfp,
+	vecnormint and vecshuf.
+	(build_modrm_byte): Likewise.
+	(output_imm): Likewise.
+
+2009-09-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (fits_in_vec_disp8): Check shift != -1.
+	(check_VecOperands): Initialize i.vec.shift to 6 only for
+	non-memory L1OM instructions with Vec_Disp8.
+
+2009-09-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (L1OM_check_VecMem): Check vecmem instead
+	of vecload and vecstore.
+	(check_VecOperands): Likewise.
+	(L1OM_update_VecMem): Likewise.
+	(L1OM_update_insn): Likewise.
+	(build_modrm_byte): Likewise.
+
+2009-09-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_SwizzleTable): Correct shift for
+	{16to16}, {8to8}, {unorm10A}, {unorm10B}, {unorm10C},
+	{unorm2D}, {float11A}, {float11B} and {float10C}.
+
+2009-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (update_L1OM_insn): Renamed to ...
+	(L1OM_update_insn): This.
+
+2009-09-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Check vecop instead of
+	l1om_erex.  Check vector Disp8 only if vecdisp8 is set.
+
+2009-09-09  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecOperands): Change "vector Disp16"
+	to "vector Disp8" in comments.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (L1OM_check_VecMem): Simplified.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_Swizzle_Kind): Add transform_swizzle.
+	(Vec_operations): Replace op1/op2 with transform/swizzle.
+	(Vec_SwizzleTable): Updated.
+	(swap_2_operands): Likewise.
+	(check_VecNorm): Likewise.
+	(L1OM_check_VecMem): Likewise.
+	(check_VecOperands): Likewise.
+	(check_VecOperations): Likewise.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c: Remove trailing white spaces.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_L1OM_VecMem): Renamed to ...
+	(L1OM_check_VecMem): This.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_Swizzle_Bits): Remove load, store,
+	fullup, down.  Add load and store arrays.
+	(Vec_Swizzle_Kind): New.
+	(Vec_Swizzle): Use it.
+	(Vec_SwizzleTable): Updated.
+	(check_VecNorm): Only allow one vector operation.
+	(Vec_Shift): Renamed to ...
+	(L1OM_Vec_Shift): This.
+	(Vec_DefaultShifts): Renamed to ...
+	(L1OM_Vec_DefaultShifts): This.
+	(check_VecMem): Renamed to ...
+	(check_L1OM_VecMem): This.  Updated.
+	(check_VecOperands): Updated.
+
+2009-09-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (check_VecMem): Don't check notrans.
+
+2009-09-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (Vec_SwizzleTable): Remove an redundant
+	comment.
+
+2009-09-01  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (parse_real_register): Don't return L1OM
+	vector register when L1OMni isn't enabled.
+
+2009-08-28  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Add "larrabee".
+	(i386_align_code): Handle PROCESSOR_LARRABEE.
+
+	* config/tc-i386.h (processor_type): Add PROCESSOR_LARRABEE.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (its_in_ImmX): Renamed to ...
+	(fits_in_immX): This.
+	(type_names): Re-order.
+	(check_VecOperands): Updated.
+	(process_suffix): Add L1OM to comments.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Check
+	i.tm.opcode_modifier.l1om_erex instead of
+	opcode_modifier.lrb_vecXXX.
+
+2009-08-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (_i386_insn): Rename lrb/lrb_ops/lrb_imms
+	to vec/vec_ops/vec_imms.
+	(operand_type): Rename lrb_imm/lrb_mem to vec_imm/vec_me.
+	(operand_type_check): Updated.
+	(fits_in_vec_disp8): Likewise.
+	(swap_2_operands): Likewise.
+	(check_VecNorm): Likewise.
+	(check_VecMem): Likewise.
+	(check_VecOperands): Likewise.
+	(L1OM_update_VecNorm): Likewise.
+	(L1OM_update_VecMem): Likewise.
+	(update_L1OM_insn): Likewise.
+	(build_modrm_byte): Likewise.
+	(output_disp): Likewise.
+	(check_VecOperations): Likewise.
+	(Vec_32bit_permutation): Likewise.
+	(Vec_128bit_permutation): Likewise.
+	(Vec_immediate_table): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_maximum_immediate): Renamed to ...
+	(Vec_maximum_immediate): This.
+	(Vec_32bit_permutation): Updated.
+	(Vec_128bit_permutation): Likewise.
+	(Vec_immediate_table): Likewise.
+	(i386_att_operand): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (update_VecNorm): Renamed to ...
+	(L1OM_update_VecNorm): This.
+	(update_VecMem): Renamed to ...
+	(L1OM_update_VecMem): This.
+	(LRB_check_operations): Renamed to ...
+	(check_VecOperations): This.
+	(LRB_record_immediate): Renamed to ...
+	(Vec_record_immediate): This.
+	(LRB_32bit_permutation): Renamed to ...
+	(Vec_32bit_permutation): This.
+	(LRB_128bit_permutation): Renamed to ...
+	(Vec_128bit_permutation): This.
+	(build_modrm_byte): Updated.
+	(output_imm): Likewise.
+	(i386_immediate): Likewise.
+	(Vec_immediate): Likewise.
+	* config/tc-i386-intel.c (i386_intel_operand): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_fits_in_disp8): Renamed to ...
+	(fits_in_vec_disp8): This.
+	(LRB_fits_in_Imm1): Renamed to ...
+	(fits_in_Imm1): This.
+	(LRB_fits_in_Imm2): Renamed to ...
+	(fits_in_Imm2): This.
+	(LRB_fits_in_Imm3): Renamed to ...
+	(fits_in_Imm3): This.
+	(LRB_fits_in_Imm5): Renamed to ...
+	(fits_in_Imm5): This.
+	(LRB_fits_in_Imm6): Renamed to ...
+	(fits_in_Imm6): This.
+	(LRB_fits_in_Imm21): Renamed to ...
+	(fits_in_Imm21): This.
+	(LRB_check_VecNorm): Renamed to ...
+	(check_VecNorm): This.
+	(LRB_check_VecMem ): Renamed to ...
+	(check_VecMem): This.
+	(LRB_check_operands): Renamed to ...
+	(check_vecOperands): This.
+	(LRB_update_VecNorm): Renamed to ...
+	(update_VecNorm): This.
+	(LRB_update_VecMem): Renamed to ...
+	(update_VecMem): This.
+	(LRB_update_insn): Renamed to ...
+	(update_L1OM_insn): This.
+	(LRB_fits_in_Imm4): Removed.
+	(type_names): Updated.
+	(match_template): Likewise.
+	(process_suffix): Likewise.
+	(build_modrm_byte): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_Swizzle_Shift): Renamed to ...
+	(Vec_Swizzle_Shift): This.
+	(LRB_Swizzle_Bits): Renamed to ...
+	(Vec_Swizzle_Bits): This.
+	(LRB_Swizzle): Renamed to ...
+	(Vec_Swizzle): This.
+	(LRB_Immediate): Renamed to ...
+	(Vec_Immediate): This.
+	(LRB_NT_Operation): Renamed to ...
+	(Vec_NT_Operation): This.
+	(LRB_Mask_Operation): Renamed to ...
+	(Mask_Operation): This.
+	(LRB_Swizzle_Operation): Renamed to ...
+	(Vec_Swizzle_Operation): This.
+	(LRB_operations): Renamed to ...
+	(Vec_operations): This.
+	(LRB_extensions): Renamed to ...
+	(Vec_extensions): This.
+	(LRB_ImmediateTable): Renamed to ...
+	(Vec_ImmediateTable): This.
+	(LRB_ImmediateTable_Naked): Renamed to ...
+	(Vec_ImmediateTable_Naked): This.
+	(LRB_SwizzleTable): Renamed to ...
+	(Vec_SwizzleTable): This.
+	(LRB_DefaultShifts): Renamed to ...
+	(Vec_DefaultShifts): This.
+	(LRB_Shift): Renamed to ...
+	(Vec_Shift): This.
+	(LRB_immediate_table): Renamed to ...
+	(Vec_immediate_table): This.
+	(LRB_immediate): Renamed to ...
+	(Vec_immediate): This.
+	(_i386_insn): Updated.
+	(swap_2_operands): Likewise.
+	(LRB_check_VecNorm): Likewise.
+	(LRB_check_VecMem): Likewise.
+	(LRB_check_operands): Likewise.
+	(disp_size): Likewise.
+	(LRB_check_operations): Likewise.
+	(LRB_record_immediate): Likewise.
+	(LRB_32bit_permutation): Likewise.
+	(LRB_128bit_permutation): Likewise.
+	(i386_att_operand): Likewise.
+	* config/tc-i386-intel.c (i386_intel_operand): Likewise.
+
+2009-08-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_update_insn): Replace LRB_CONVERT_EREX_BITS
+	with L1OM_CONVERT_EREX_BITS.
+
+2009-08-19  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (lrb_imm2): Renamed to ...
+	(imm2): This.
+	(lrb_imm3): Renamed to ...
+	(imm3): This.
+	(lrb_imm5): Renamed to ...
+	(imm5): This.
+	(lrb_imm6): Renamed to ...
+	(imm3): This.
+	(lrb_imm6): Renamed to ...
+	(imm6): This.
+	(lrb_imm8): Renamed to ...
+	(vec_imm8): This.
+	(lrb_imm16): Renamed to ...
+	(vec_imm16): This.
+	(lrb_imm21): Renamed to ...
+	(imm21): This.
+	(operand_type_check): Updated.
+	(i386_operand_type): Likewise.
+	(LRB_check_VecNorm): Likewise.
+	(LRB_check_VecMem): Likewise.
+	(LRB_check_operands): Likewise.
+	(process_suffix): Likewise.
+	(LRB_update_VecNorm): Likewise.
+	(LRB_update_VecMem): Likewise.
+	(LRB_update_insn): Likewise.
+	(build_modrm_byte): Likewise.
+	(disp_size): Likewise.
+	(output_disp): Likewise.
+	(output_imm): Likewise.
+	(i386_index_check): Likewise.
+	(lrb_immdown): Removed.
+
+2009-07-27  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Use PROCESSOR_L1OM on l1om.
+	Replace .lrb with .l1omni.
+	(i386_align_code): Updated.
+	(md_show_usage): Likewise.
+
+	* config/tc-i386.h (processor_type): Replace PROCESSOR_LARRABEE
+	with PROCESSOR_L1OM.
+
+	* doc/c-i386.texi: Replace lrb with l1omni.
+
+2009-07-25  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Replace larrabee with l1om.
+	(md_show_usage): Likewise.
+	* doc/c-i386.texi: Likewise.
+
+2009-06-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c: Replace assert with gas_assert.
+
+2009-04-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386-intel.c (i386_intel_operand): Call
+	LRB_check_operations.
+
+2009-04-21  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_32bit_permutation): Always call
+	LRB_record_immediate.
+	(LRB_128bit_permutation): Likewise.
+	(LRB_immediate_table): Likewise.
+
+	* config/tc-i386-intel.c (O_zmmword_ptr): New.
+	(i386_types): Add zmmword.
+	(i386_intel_simplify): Handle O_zmmword_ptr.
+	(i386_intel_operand): Call LRB_immediate.  Handle O_zmmword_ptr.
+
+2009-02-23  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* gas/config/tc-i386.c (type_names): Replace OPERAND_TYPE_LRB_IMMM6
+	with OPERAND_TYPE_LRB_IMM16.
+
+2008-12-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_VecNorm): Return 1 if there
+	is swizzle and opcode_modifier.lrb_noswizzle is set.
+
+2008-12-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Check
+	opcode_modifier.lrb_erex instead of opcode_modifier.lrb_vecXXX.
+	Check opcode_modifier.lrb_vecexpadj for invalid exp_adj usage.
+	Check opcode_modifier.lrb_vecroundinf for invalid round_inf usage.
+	Check opcode_modifier.lrb instead of cpu_flags.bitfield.cpulrb.
+	(LRB_update_insn): Check opcode_modifier.lrb_erex instead of
+	opcode_modifier.lrb_vecXXX.
+	(build_modrm_byte): Likewise.  Check opcode_modifier.lrb instead
+	of cpu_flags.bitfield.cpulrb.
+	(output_disp): Check opcode_modifier.lrb instead of
+	cpu_flags.bitfield.cpulrb.
+
+2008-12-06  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/914
+	* config/tc-i386.c (build_modrm_byte): Properly handle LRB
+	instructions with VSIB byte, zero displacement and no base
+	register.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_Immediate): Remove vscatter.
+	(LRB_check_operands): Don't check vscatter prefetch.
+	(LRB_immediate_table): Don't check down conversion for
+	vscatter prefetch.
+
+2008-12-04  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c: Fix a few typos in comments.
+
+2008-12-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (build_modrm_byte): Re-indent.
+
+2008-11-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.h (processor_type): Add PROCESSOR_LARRABEE.
+
+2008-08-22  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (md_show_usage): Add larrabee for -mtune.
+
+2008-07-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch_tune): Set to PROCESSOR_UNKNOWN.
+
+2008-07-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (processor_type): Rename PROCESSOR_LRB to
+	PROCESSOR_LARRABEE.
+	(cpu_arch_tune): Updated.
+	(i386_align_code): Likewise.
+	(cpu_arch): Add larrabee.  Use PROCESSOR_UNKNOWN on .lrb.
+	(md_show_usage): Add larrabee.
+
+	* doc/c-i386.texi: Add larrabee to -march= and .arch.
+
+2008-07-24  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/850
+	* config/tc-i386.c (processor_type): Add PROCESSOR_LRB.
+	(cpu_arch_tune): Default to PROCESSOR_LRB.
+	(cpu_arch): Use PROCESSOR_LRB on .lrb.
+	(i386_align_code): Support PROCESSOR_LRB.
+
+2008-02-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (cpu_arch): Add .lrb.
+	(md_show_usage): Add lrb.
+
+	* doc/c-i386.texi: Add lrb to -march= and .lrb to .arch.
+
+2008-02-05  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/754
+	* config/tc-i386.c (LRB_check_operands): Check if default mask
+	is allowed.
+
+2008-02-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	PR as/753
+	* config/tc-i386.c (LRB_update_VecNorm): Properly handle
+	source register for vector compare.
+
+2008-02-02  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (regnames_32): Reserve 8 GSSE registers.
+	(regnames_64): Reserve 16 GSSE registers.
+
+2008-01-29  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (regnames_32): Add reserved registers.
+	(regnames_64): Add LRB registers.
+
+2008-01-16  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (match_mem_size): Also check zmmword.
+	(operand_type_match): Clear zmmword.
+	(process_suffix): Handle ZMMWORD_MNEM_SUFFIX.
+
+	* config/tc-i386.h (ZMMWORD_MNEM_SUFFIX): New.
+
+2007-10-11  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Don't check the
+	second operand for mask register in VSIB instructions.
+	Handle VSIB instructions with 1 operand.
+	(LRB_update_VecNorm): Handle VSIB instructions with 1 operand.
+
+2007-09-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (output_disp): Restore handling of LRB
+	instructions with LRB immediates.
+
+2007-09-20  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (output_disp): Properly handle LRB
+	instructions with 16bit and 32bit immediates.
+
+2007-09-18  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Don't allow vector
+	index register fo SIB.  Don't allow k0 for vgather/vscatter.
+	For VSIB, use the first operand as destination if the second
+	operand is a mask register.
+	(LRB_update_VecMem): For VSIB, support vector index register
+	and clear the lrb_disp8 bit if there is no base register.
+	(build_modrm_byte): Skip i.index_reg handling for VSIB. Assert
+	!VSIB if i.index_reg == NULL.
+
+2007-09-17  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_check_operands): Check vector index
+	register for VSIB.
+	(i386_index_check): Allow vector index register.
+
+2007-07-26  H.J. Lu  <hongjiu.lu@intel.com>
+
+	* config/tc-i386.c (LRB_Swizzle_Shift): New.
+	(LRB_Swizzle_Bits): Likewise.
+	(LRB_Swizzle): Likewise.
+	(LRB_Immediate): Likewise.
+	(LRB_NT_Operation): Likewise.
+	(LRB_Mask_Operation): Likewise.
+	(LRB_Swizzle_Operation): Likewise.
+	(LRB_operations): Likewise.
+	(LRB_extensions): Likewise.
+	(LRB_ImmediateTable): Likewise.
+	(LRB_ImmediateTable_Naked): Likewise.
+	(LRB_SwizzleTable): Likewise.
+	(LRB_fits_in_disp8): Likewise.
+	(LRB_fits_in_Imm1): Likewise.
+	(LRB_fits_in_Imm2): Likewise.
+	(LRB_fits_in_Imm3): Likewise.
+	(LRB_fits_in_Imm4): Likewise.
+	(LRB_fits_in_Imm5): Likewise.
+	(LRB_fits_in_Imm6): Likewise.
+	(LRB_fits_in_Imm21): Likewise.
+	(LRB_Shift): Likewise.
+	(LRB_DefaultShifts): Likewise.
+	(LRB_check_VecNorm): Likewise.
+	(LRB_check_operands): Likewise.
+	(LRB_update_VecNorm): Likewise.
+	(LRB_update_VecMem): Likewise.
+	(LRB_update_insn): Likewise.
+	(LRB_check_operations): Likewise.
+	(LRB_maximum_immediate): Likewise.
+	(LRB_record_immediate): Likewise.
+	(LRB_32bit_permutation): Likewise.
+	(LRB_128bit_permutation): Likewise.
+	(LRB_immediate_table): Likewise.
+	(LRB_immediate): Likewise.
+	(T_ZMMWORD): Likewise.
+	(_i386_insn): Add lrb, lrb_ops and lrb_imms.
+	(extra_symbol_chars): Add '{'.
+	(mode_from_disp_size): Support LRB_Disp8.
+	(md_begin): Allow '{' and '}'.
+	(type_names): Add LRB_RegMask, LRB_RegVec, LRB_Imm1, LRB_Imm2,
+	LRB_Imm3, LRB_Imm5, LRB_Imm6, LRB_Imm8, LRB_ImmDown and LRB_Disp8.
+	(swap_2_operands): Also swap lrb_imms and lrb_ops.
+	(swap_operands): Support swapping 5 and 6 operands.
+	(match_template): Support 6 operands. Check if Larrabee operands
+	are valid.
+	(process_suffix): Add DATA_PREFIX_OPCODE for Larrabee double
+	precision instructions.
+	(build_modrm_byte): Support Larrabee MODRM extension.
+	(output_insn): Support Larrabee vector instructions with 4 byte
+	opcodes.
+	(disp_size): Support LRB_Disp8 and LRB_ImmX.
+	(output_imm): Support LRB_ImmX.
+	(i386_immediate): Support Larrabee operations.
+	(i386_operand): Support Larrabee operations and immediates.
+	(intel_get_token): Likewise.
+	(intel_e09): Support ZMMWORD.
+	(intel_e11): Likewise.
+	(intel_get_token): Likewise.
+	(intel_parser_s): Add op_start.
+	(i386_intel_operand): Support Larrabee immediates.
