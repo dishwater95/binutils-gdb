@@ -160,6 +160,10 @@ enum
   CpuINVPCID,
   /* VMFUNC Instruction required */
   CpuVMFUNC,
+  /* Intel L1OM New Instructions required */
+  CpuL1OMNI,
+  /* Intel K1OM New Instructions required */
+  CpuK1OMNI,
   /* Intel MPX Instructions required  */
   CpuMPX,
   /* 64bit support available, used by -march= in assembler.  */
@@ -319,6 +323,8 @@ typedef union i386_cpu_flags
       unsigned int cpurtm:1;
       unsigned int cpuinvpcid:1;
       unsigned int cpuvmfunc:1;
+      unsigned int cpul1omni:1;
+      unsigned int cpuk1omni:1;
       unsigned int cpumpx:1;
       unsigned int cpulm:1;
       unsigned int cpurdseed:1;
@@ -511,6 +517,7 @@ enum
 #define XOP08		3
 #define XOP09		4
 #define XOP0A		5
+#define VEX		6
   VexOpcode,
   /* number of VEX source operands:
      0: <= 2 source operands.
@@ -535,6 +542,92 @@ enum
   SSE2AVX,
   /* No AVX equivalent */
   NoAVX,
+  /* Instruction with vector operations.
+     1: Normal vector instruction.
+     2: Conversion vector instruction.
+     3: Compare vector instruction.
+   */
+#define VECNORMAL	1
+#define VECCONVERT	2
+#define VECCOMPARE	3
+  VecOp,
+  /* Vector instruction type:
+     1: Floating point.
+     2: Integer.
+     3: Shuffle.
+     4: Graphics floating point.
+     5: Packed graphics floating point.
+   */
+#define VECFP		1
+#define VECINT		2
+#define VECSHUF		3
+#define VECGFP		4
+#define VECPGFP		5
+  VecType,
+  /* Memory vector instruction:
+     1: Load.
+     2: Store.
+   */
+#define VECLOAD		1
+#define VECSTORE	2
+  VecMem,
+  /* Memory instruction shift.  */
+  VecMemShift,
+  /* No swizzle.  */
+  NoSwizzle,
+  /* No rounding.  */
+  NoRounding,
+  /* No EH:
+     1: The EH bit is 0.
+     2: The EH bit is 1.
+   */
+#define EH0		1
+#define EH1		2
+  NoEH,
+  /* No SAE.  */
+  NoSAE,
+  /* SAE only.  */
+  SAEOnly,
+  /* No broadcast.  */
+  NoBroadcast,
+  /* Broadcast factor (AVX512), kept ahead of BroadcastOnly so that
+     "Broadcast=N" prefix-matches this field rather than BroadcastOnly.  */
+  Broadcast,
+  /* Broadcast only:
+     1. All broadcasts are allowed.
+     2. Don't allow the second broadcast.
+     3. Accept {8to8}/{1to8}/{4to8} instead {16to16}/{1to16}/{4to16}.
+   */
+#define BROADCASTALL		1
+#define BROADCASTNOSECOND	2
+#define BROADCAST64BIT		3
+  BroadcastOnly,
+  /* Need data prefix.  */
+  DataPrefix,
+  /* Vector insn with expadj operand */
+  VecExpadj,
+  /* Vector insn with round to infinity operand */
+  VecRoundInf,
+  /* Instruction with vector 8bit displacement. */
+  VecDisp8,
+  /* The first operand must be xmm0 */
+  FirstXmm0,
+  /* insn uses L1OM encoding. */
+  L1OM,
+  /* insn has L1OM EREX byte. */
+  L1OM_Erex,
+  /* !REX.W in opcode.  */
+  L1OM_RexWInOpc,
+  /* !REX.R in opcode.  */
+  L1OM_RexRInOpc,
+  /* !REX.B in opcode.  */
+  L1OM_RexBInOpc,
+  /* !REX.X in opcode.  */
+  L1OM_RexXInOpc,
+  /* L1OM instruction with 16bit immediate.  */
+  L1OM_IWord,
+  /* L1OM instruction with 32bit immediate.  */
+  L1OM_IDword,
 
   /* insn has EVEX prefix:
 	1: 512bit EVEX prefix.
@@ -574,8 +667,6 @@ enum
 #define BROADCAST_1TO8	2
 #define BROADCAST_1TO4	3
 #define BROADCAST_1TO2	4
-  Broadcast,
-
   /* Static rounding control is supported.  */
   StaticRounding,
 
@@ -661,10 +752,34 @@ typedef struct i386_opcode_modifier
   unsigned int vecsib:2;
   unsigned int sse2avx:1;
   unsigned int noavx:1;
+  unsigned int vecop:2;
+  unsigned int vectype:3;
+  unsigned int vecmem:2;
+  unsigned int vecmemshift:3;
+  unsigned int noswizzle:1;
+  unsigned int norounding:1;
+  unsigned int noeh:2;
+  unsigned int nosae:1;
+  unsigned int saeonly:1;
+  unsigned int nobroadcast:1;
+  unsigned int broadcast:3;
+  unsigned int broadcastonly:2;
+  unsigned int dataprefix:1;
+  unsigned int vecexpadj:1;
+  unsigned int vecroundinf:1;
+  unsigned int vecdisp8:1;
+  unsigned int firstxmm0:1;
+  unsigned int l1om:1;
+  unsigned int l1om_erex:1;
+  unsigned int l1om_rexwinopc:1;
+  unsigned int l1om_rexrinopc:1;
+  unsigned int l1om_rexbinopc:1;
+  unsigned int l1om_rexxinopc:1;
+  unsigned int l1om_iword:1;
+  unsigned int l1om_idword:1;
   unsigned int evex:3;
   unsigned int masking:2;
   unsigned int vecesize:1;
-  unsigned int broadcast:3;
   unsigned int staticrounding:1;
   unsigned int sae:1;
   unsigned int disp8memshift:3;
@@ -780,6 +895,27 @@ enum
   /* Bound register.  */
   RegBND,
 
+  /* Vector register.  */
+  RegVec,
+  /* Vector 1 bit immediate.  */
+  Vec_Imm1,
+  /* Vector 8 bit immediate.  */
+  Vec_Imm8,
+  /* Vector 16 bit immediate.  */
+  Vec_Imm16,
+  /* Vector 8bit displacement.  */
+  Vec_Disp8,
+  /* 2 bit immediate.  */
+  Imm2,
+  /* 3 bit immediate.  */
+  Imm3,
+  /* 5 bit immediate.  */
+  Imm5,
+  /* 6 bit immediate.  */
+  Imm6,
+  /* 21 bit immediate.  */
+  Imm21,
+
   /* The last bitfield in i386_operand_type.  */
   OTMax
 };
@@ -839,6 +975,16 @@ typedef union i386_operand_type
       unsigned int anysize:1;
       unsigned int vec_imm4:1;
       unsigned int regbnd:1;
+      unsigned int regvec:1;
+      unsigned int vec_imm1:1;
+      unsigned int vec_imm8:1;
+      unsigned int vec_imm16:1;
+      unsigned int vec_disp8:1;
+      unsigned int imm2:1;
+      unsigned int imm3:1;
+      unsigned int imm5:1;
+      unsigned int imm6:1;
+      unsigned int imm21:1;
 #ifdef OTUnused
       unsigned int unused:(OTNumOfBits - OTUnused);
 #endif
