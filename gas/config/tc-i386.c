@@ -281,7 +281,796 @@ enum i386_error
     unsupported_rc_sae,
     rc_sae_operand_not_last_imm,
     invalid_register_operand,
+    too_many_vector_swizzle,
+    no_vector_swizzle,
+    no_vector_broadcast,
+    invalid_vector_swizzle,
+    eh_not_on_memory_operand,
+    nt_not_on_memory_operand,
+    unsupported_vector_operation,
+    invalid_eh,
+    invalid_nt,
+    vector_swizzle_tranformation_not_on_source,
+    try_vector_disp8,
+    immediate_operand_too_big,
+    no_static_rounding,
+    invalid_vector_transformation,
   };
+
+/* Vector swizzle/conversion encoding.  Ported from the MPSS K1OM
+   assembler.  */
+
+struct Vec_Swizzle_Shift
+{
+  int encode;		/* Encode value */
+  int shift;		/* Shift for Vec_Disp8 */
+};
+
+struct Vec_Swizzle_Bits
+{
+  struct Vec_Swizzle_Shift reg;		/* Register SwizzUpConv */
+  struct Vec_Swizzle_Shift fp;		/* FP memory SwizzUpConv */
+  struct Vec_Swizzle_Shift integer;	/* Integer memory SwizzUpConv */
+  /* Load SwizzUpConv.
+     For L1OM:
+     0: Load UpConv.
+     1: FullUpConv.
+     For K1OM:
+     0: Integer load UpConv.
+     1: FP load UpConv.
+   */
+  struct Vec_Swizzle_Shift load[2];
+  /* Store DownConv.
+     For L1OM:
+     0: Store DownConv.
+     1: DownConv.
+     For K1OM:
+     0: Integer store DownConv.
+     1: FP store DownConv.
+   */
+  struct Vec_Swizzle_Shift store[2];
+};
+
+struct Vec_Swizzle
+{
+  /* Array elements in bits:
+
+	0: L1OM 32bit.
+	1: L1OM 64bit.
+	2: K1OM 32bit.
+	3: K1OM 64bit.
+   */
+  struct Vec_Swizzle_Bits bits[4];
+  enum
+    {
+      register_swizzle,
+      transform_swizzle,
+      memory_broadcast,
+      memory_swizzle
+    } type;
+  const char *name;
+  unsigned int len;
+};
+
+struct Vec_NT_Operation
+{
+  unsigned int nt;
+  unsigned int eh;
+  /* The operand where this operation is associated.  */
+  int operand;
+};
+
+struct Vec_Swizzle_Operation
+{
+  const struct Vec_Swizzle *swizzle;
+  /* The operand this operation is associated with.  */
+  int operand;
+};
+
+struct Vec_operations
+{
+  struct Vec_NT_Operation nt;
+  struct Mask_Operation mask;
+  /* There are at most one for swizzle and one for transform.  */
+  struct Vec_Swizzle_Operation transform;
+  struct Vec_Swizzle_Operation swizzle;
+};
+
+/* Vector extensions.  */
+struct Vec_extensions
+{
+  int shift;
+  int swizzle;
+  int transform;
+  /* These special Imm operands are encoded in opcode.  */
+  int op_imm2;			/* Imm2 operand.  */
+  int op_imm3;			/* Imm3 operand.  */
+};
+
+/* Vector swizzle/conversion table.  */
+
+static const struct Vec_Swizzle Vec_SwizzleTable[] =
+{
+  /*     reg        fp        int
+	 load
+	 store
+   */
+
+  /* register and store SwizzUpConv  */
+  {
+    {
+      { { 0, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ { 2,  2}, {-1, -1} } },
+      { { 0, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ { 2,  2}, {-1, -1} } },
+      { { 0, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 0, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{dcba}")
+  },
+  {
+    {
+      { { 1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{cdab}")
+  },
+  {
+    {
+      { { 2, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 2, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 2, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 2, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{badc}")
+  },
+  {
+    {
+      { { 3, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 3, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 4, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 4, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{aaaa}")
+  },
+  {
+    {
+      { { 4, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 4, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 5, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 5, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{bbbb}")
+  },
+  {
+    {
+      { { 5, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 5, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 6, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 6, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{cccc}")
+  },
+  {
+    {
+      { { 6, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 6, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 7, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 7, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{dddd}")
+  },
+  {
+    {
+      { { 7, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 7, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 3, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { 3, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    register_swizzle,
+    STRING_COMMA_LEN ("{dacb}")
+  },
+
+  /* floating-point, integer memory, load SwizzUpConv, FullUpConv and
+     DownConv. */
+  {
+    {
+      { {-1, -1}, { 0,  6}, { 0,  6},
+	{ { 0,  4}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 0,  6}, { 0,  6},
+	{ { 0,  2}, { 0,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_broadcast,
+    STRING_COMMA_LEN ("{16to16}")
+  },
+  {
+    {
+      { {-1, -1}, { 1,  2}, { 1,  2},
+	{ { 1,  0}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 1,  2}, { 1,  2},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_broadcast,
+    STRING_COMMA_LEN ("{1to16}")
+  },
+  {
+    {
+      { {-1, -1}, { 2,  4}, { 2,  4},
+	{ { 2,  2}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 2,  4}, { 2,  4},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_broadcast,
+    STRING_COMMA_LEN ("{4to16}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 0,  6}, { 0,  6},
+	{ { 0,  3}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 0,  6}, { 0,  6},
+	{ { 0,  3}, { 0,  3} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_broadcast,
+    STRING_COMMA_LEN ("{8to8}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 1,  3}, { 1,  3},
+	{ { 1,  0}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 1,  3}, { 1,  3},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_broadcast,
+    STRING_COMMA_LEN ("{1to8}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 2,  5}, { 2,  5},
+	{ { 2,  2}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 2,  5}, { 2,  5},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_broadcast,
+    STRING_COMMA_LEN ("{4to8}")
+  },
+  {
+    {
+      { {-1, -1}, { 4,  4}, { 4,  4},
+	{ {-1, -1}, { 4,  0} },
+	{ {-1, -1}, { 4,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 4,  4}, { 4,  4},
+	{ { 4,  0}, { 4,  0} },
+	{ { 4,  0}, { 4,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{uint8}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, { 5,  4},
+	{ {-1, -1}, { 5,  0} },
+	{ {-1, -1}, { 5,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 5,  4}, { 5,  4},
+	{ { 5,  0}, { 5,  0} },
+	{ { 5,  0}, { 5,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{sint8}")
+  },
+  {
+    {
+      { {-1, -1}, { 5,  4}, {-1, -1},
+	{ {-1, -1}, { 6,  0} },
+	{ {-1, -1}, { 6,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { -1,  -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{unorm8}")
+  },
+  {
+    {
+      { {-1, -1}, { 6,  5}, {-1, -1},
+	{ {-1, -1}, { 1,  1} },
+	{ {-1, -1}, { 1,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 3,  5}, {-1, -1},
+	{ {-1, -1}, { 3,  1} },
+	{ {-1, -1}, { 3,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{float16}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, { 6,  5},
+	{ {-1, -1}, { 8,  1} },
+	{ {-1, -1}, { 8,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 6,  5}, { 6,  5},
+	{ { 6,  1}, { 6,  1} },
+	{ { 6,  1}, { 6,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{uint16}")
+  },
+  {
+    {
+      { {-1, -1}, { 7,  5}, { 7,  5},
+	{ {-1, -1}, { 9,  1} },
+	{ {-1, -1}, { 9,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, { 7,  5}, { 7,  5},
+	{ { 7,  1}, { 7,  1} },
+	{ { 7,  1}, { 7,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{sint16}")
+  },
+
+  /* Store SwizzUpConv */
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ { 1,  0}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ { 1,  0}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    memory_swizzle,
+    STRING_COMMA_LEN ("{a}")
+  },
+
+  /* FullUpConv and DownConv. */
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, { 2,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{float16rz}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, { 3,  0} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{srgb8}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, { 7,  0} },
+	{ {-1, -1}, { 7,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{snorm8}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {10,  1} },
+	{ {-1, -1}, {10,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{unorm16}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {11,  1} },
+	{ {-1, -1}, {11,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{snorm16}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {12,  0} },
+	{ {-1, -1}, {12,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{uint8i}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {13,  0} },
+	{ {-1, -1}, {13,  0} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{sint8i}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {14,  1} },
+	{ {-1, -1}, {14,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{uint16i}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {15,  1} },
+	{ {-1, -1}, {15,  1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{sint16i}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {16,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{unorm10A}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {17,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{unorm10B}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {18,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{unorm10C}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {19,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{unorm2D}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {20,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } }
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{float11A}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {21,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{float11B}")
+  },
+  {
+    {
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {22,  2} },
+	{ {-1, -1}, {-1, -1} } },
+      { {-1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+      { { -1, -1}, {-1, -1}, {-1, -1},
+	{ {-1, -1}, {-1, -1} },
+	{ {-1, -1}, {-1, -1} } },
+    },
+    transform_swizzle,
+    STRING_COMMA_LEN ("{float10C}")
+  }
+};
 
 struct _i386_insn
   {
@@ -340,6 +1129,12 @@ struct _i386_insn
     rex_byte vrex;
     sib_byte sib;
     vex_prefix vex;
+
+    /* Vector extensions.  */
+    struct Vec_extensions vec;
+
+    /* Vector mask, swizzle and transform operations.  */
+    struct Vec_operations vec_ops;
 
     /* Masking attributes.  */
     struct Mask_Operation *mask;
@@ -682,7 +1477,8 @@ int x86_cie_data_alignment;
 /* Types.  */
 #define UNCOND_JUMP 0
 #define COND_JUMP 1
-#define COND_JUMP86 2
+#define COND_JUMPVEX 2
+#define COND_JUMP86 3
 
 /* Sizes.  */
 #define CODE16	1
@@ -741,6 +1537,16 @@ const relax_typeS md_relax_table[] =
   /* word conditionals add 3 bytes to frag:
      1 extra opcode byte, 2 displacement bytes.  */
   {0, 0, 3, 0},
+
+  /* COND_JUMPVEX states.  */
+  {127 + 1, -128 + 1, 1, ENCODE_RELAX_STATE (COND_JUMPVEX, BIG)},
+  {127 + 1, -128 + 1, 1, ENCODE_RELAX_STATE (COND_JUMPVEX, BIG16)},
+  /* dword conditionals adds 3 bytes to frag:
+     1 less VEX prefix byte, 4 displacement bytes.  */
+  {0, 0, 3, 0},
+  /* word conditionals add 3 bytes to frag:
+     1 less VEX prefix byte, 2 displacement bytes.  */
+  {0, 0, 1, 0},
 
   /* COND_JUMP86 states.  */
   {127 + 1, -128 + 1, 1, ENCODE_RELAX_STATE (COND_JUMP86, BIG)},
@@ -3214,9 +4020,13 @@ build_vex_prefix (const insn_template *t)
   /* Check register specifier.  */
   if (i.vex.register_specifier)
     {
-      register_specifier =
-	~register_number (i.vex.register_specifier) & 0xf;
-      gas_assert ((i.vex.register_specifier->reg_flags & RegVRex) == 0);
+      register_specifier = i.vex.register_specifier->reg_num;
+      if ((i.vex.register_specifier->reg_flags & RegRex))
+	register_specifier += 8;
+      /* K1OM mask registers (RegVRex) use the VREX X bit.  */
+      if ((i.vex.register_specifier->reg_flags & RegVRex))
+	i.vrex |= REX_X;
+      register_specifier = ~register_specifier & 0xf;
     }
   else
     register_specifier = 0xf;
@@ -3317,6 +4127,10 @@ build_vex_prefix (const insn_template *t)
 
       switch (i.tm.opcode_modifier.vexopcode)
 	{
+	case VEX:
+	  m = 0x0;
+	  i.vex.bytes[0] = 0xc4;
+	  break;
 	case VEX0F:
 	  m = 0x1;
 	  i.vex.bytes[0] = 0xc4;
@@ -3530,6 +4344,139 @@ build_evex_prefix (void)
     i.vex.bytes[3] |= i.mask->mask->reg_num;
 }
 
+/* Build the K1OM EVEX prefix.  This is the MPSS encoder used for
+   K1OM vector instructions (opcode_modifier.vecop), which differs
+   from the native AVX-512 EVEX prefix: the third byte carries the
+   non-temporal/{eh} bit and the vector swizzle, the fourth byte
+   carries the write mask register, and there is no vector length
+   (L'L) or broadcast field.  */
+
+static void
+build_k1om_evex_prefix (void)
+{
+  unsigned int register_specifier;
+  unsigned int implied_prefix;
+  unsigned int m, w;
+  rex_byte vrex_used = 0;
+
+  /* Check register specifier.  */
+  if (i.vex.register_specifier)
+    {
+      gas_assert ((i.vrex & REX_X) == 0);
+
+      register_specifier = i.vex.register_specifier->reg_num;
+      if ((i.vex.register_specifier->reg_flags & RegRex))
+	register_specifier += 8;
+      /* The upper 16 registers are encoded in the fourth byte of
+	 the EVEX prefix.  */
+      if (!(i.vex.register_specifier->reg_flags & RegVRex))
+	i.vex.bytes[3] = 0x8;
+      register_specifier = ~register_specifier & 0xf;
+    }
+  else
+    {
+      register_specifier = 0xf;
+
+      /* Encode upper 16 vector index register in the fourth byte of
+	 the EVEX prefix.  */
+      if (!(i.vrex & REX_X))
+	i.vex.bytes[3] = 0x8;
+      else
+	vrex_used |= REX_X;
+    }
+
+  switch ((i.tm.base_opcode >> 8) & 0xff)
+    {
+    case 0:
+      implied_prefix = 0;
+      break;
+    case DATA_PREFIX_OPCODE:
+      implied_prefix = 1;
+      break;
+    case REPE_PREFIX_OPCODE:
+      implied_prefix = 2;
+      break;
+    case REPNE_PREFIX_OPCODE:
+      implied_prefix = 3;
+      break;
+    default:
+      abort ();
+    }
+
+  /* 4 byte EVEX prefix.  */
+  i.vex.length = 4;
+  i.vex.bytes[0] = 0x62;
+
+  /* mmmm bits.  */
+  switch (i.tm.opcode_modifier.vexopcode)
+    {
+    case VEX0F:
+      m = 0x1;
+      break;
+    case VEX0F38:
+      m = 0x2;
+      break;
+    case VEX0F3A:
+      m = 0x3;
+      break;
+    default:
+      abort ();
+      break;
+    }
+
+  /* The high 3 bits of the second EVEX byte are 1's compliment of
+     RXB bits from REX.  */
+  i.vex.bytes[1] = (~i.rex & 0x7) << 5 | m;
+
+  /* The fifth bit of the second EVEX byte is 1's compliment of the
+     REX_R bit in VREX.  */
+  if (!(i.vrex & REX_R))
+    i.vex.bytes[1] |= 0x10;
+  else
+    vrex_used |= REX_R;
+
+  if ((i.reg_operands + i.imm_operands) == i.operands)
+    {
+      /* When all operands are registers, the REX_X bit in REX is not
+	 used.  We reuse it to encode the upper 16 registers, which is
+	 indicated by the REX_B bit in VREX.  The REX_X bit is encoded
+	 as 1's compliment.  */
+      if ((i.vrex & REX_B))
+	{
+	  vrex_used |= REX_B;
+	  i.vex.bytes[1] &= ~0x40;
+	}
+    }
+
+  /* EVEX instructions shouldn't need the REX prefix.  */
+  i.vrex &= ~vrex_used;
+  gas_assert (i.vrex == 0);
+
+  /* Check the REX.W bit.  */
+  w = (i.rex & REX_W) ? 1 : 0;
+  if (i.tm.opcode_modifier.vexw)
+    {
+      if (w)
+	abort ();
+
+      if (i.tm.opcode_modifier.vexw == VEXW1)
+	w = 1;
+    }
+
+  /* The third byte of the EVEX prefix.  */
+  i.vex.bytes[2] = (w << 7 | register_specifier << 3
+		    | implied_prefix);
+
+  gas_assert (i.vec.swizzle != -1);
+
+  /* The fourth byte of the EVEX prefix.  */
+  i.vex.bytes[3] |= (((i.vec_ops.nt.nt
+		       | (i.tm.opcode_modifier.noeh == EH1)) << 7)
+		     | (i.vec.swizzle << 4));
+  if (i.vec_ops.mask.mask)
+    i.vex.bytes[3] |= i.vec_ops.mask.mask->reg_num;
+}
+
 static void
 process_immext (void)
 {
@@ -3656,6 +4603,8 @@ md_assemble (char *line)
   memset (&i, '\0', sizeof (i));
   for (j = 0; j < MAX_OPERANDS; j++)
     i.reloc[j] = NO_RELOC;
+  /* Initialize vector swizzle to -1.  */
+  i.vec.swizzle = -1;
   memset (disp_expressions, '\0', sizeof (disp_expressions));
   memset (im_expressions, '\0', sizeof (im_expressions));
   save_stack_p = save_stack;
@@ -3858,6 +4807,9 @@ md_assemble (char *line)
 
       if (i.tm.opcode_modifier.vex)
 	build_vex_prefix (t);
+      else if (i.tm.opcode_modifier.vecop)
+	/* K1OM vector instructions use the MPSS EVEX encoder.  */
+	build_k1om_evex_prefix ();
       else
 	build_evex_prefix ();
     }
@@ -4368,6 +5320,38 @@ swap_2_operands (int xchg1, int xchg2)
       else if (i.rounding->operand == xchg2)
 	i.rounding->operand = xchg1;
     }
+
+  if (i.vec_ops.nt.nt)
+    {
+      if (i.vec_ops.nt.operand == xchg1)
+	i.vec_ops.nt.operand = xchg2;
+      else if (i.vec_ops.nt.operand == xchg2)
+	i.vec_ops.nt.operand = xchg1;
+    }
+
+  if (i.vec_ops.mask.mask)
+    {
+      if (i.vec_ops.mask.operand == xchg1)
+	i.vec_ops.mask.operand = xchg2;
+      else if (i.vec_ops.mask.operand == xchg2)
+	i.vec_ops.mask.operand = xchg1;
+    }
+
+  if (i.vec_ops.transform.swizzle)
+    {
+      if (i.vec_ops.transform.operand == xchg1)
+	i.vec_ops.transform.operand = xchg2;
+      else if (i.vec_ops.transform.operand == xchg2)
+	i.vec_ops.transform.operand = xchg1;
+    }
+
+  if (i.vec_ops.swizzle.swizzle)
+    {
+      if (i.vec_ops.swizzle.operand == xchg1)
+	i.vec_ops.swizzle.operand = xchg2;
+      else if (i.vec_ops.swizzle.operand == xchg2)
+	i.vec_ops.swizzle.operand = xchg1;
+    }
 }
 
 static void
@@ -4627,10 +5611,690 @@ optimize_disp (void)
 
 /* Check if operands are valid for the instruction.  */
 
+/* Check if the vector displacement operand fits in Vec_Disp8.
+   Ported from the MPSS K1OM assembler.  */
+
+static INLINE int
+fits_in_vec_disp8 (offsetT num)
+{
+  int shift = i.vec.shift;
+  unsigned int mask;
+
+  if (shift == -1)
+    abort ();
+
+  mask = (1 << shift) - 1;
+
+  /* Return 0 if NUM isn't properly aligned.  */
+  if ((num & mask))
+    return 0;
+
+  /* Check if NUM will fit in 8bit after shift.  */
+  return fits_in_signed_byte (num >> shift);
+}
+
+struct L1OM_Vec_Shift
+{
+  int swizzle;
+  int transform;
+};
+
+/* Default 32/64bit shifts for L1OM Vec_Disp8.  */
+static const struct L1OM_Vec_Shift L1OM_Vec_DefaultShifts[] =
+{
+  { 4, 2 },	/* 32bit */
+  { 3, 3 }	/* 64bit */
+};
+
+/* Check operands for K1OM vector register instructions.  */
+
+static int
+check_K1OM_VecNorm (const insn_template *t, int src)
+{
+  const struct Vec_Swizzle_Operation *op = NULL;
+
+  if (i.vec_ops.transform.swizzle)
+    {
+      /* Only one vector operation is allowed.  */
+      if (i.vec_ops.swizzle.swizzle)
+	{
+	  i.error = too_many_vector_swizzle;
+	  return 1;
+	}
+      op = &i.vec_ops.transform;
+    }
+  else if (i.vec_ops.swizzle.swizzle)
+    op = &i.vec_ops.swizzle;
+
+  /* Set swizzle.  */
+  if (op)
+    {
+      const struct Vec_Swizzle_Shift *swizzle;
+      unsigned int idx;
+      int half_broadcast = 0;
+
+      if (t->opcode_modifier.noswizzle)
+	{
+	  if (op->swizzle->type == memory_broadcast)
+	    {
+	      if (!t->opcode_modifier.broadcastonly)
+		{
+		  i.error = no_vector_broadcast;
+		  return 1;
+		}
+	    }
+	  else
+	    {
+	      i.error = no_vector_swizzle;
+	      return 1;
+	    }
+	}
+
+      if (t->opcode_modifier.evex)
+	idx = t->opcode_modifier.vecesize + 2;
+      else
+	idx = t->opcode_modifier.vecesize;
+
+      if (i.types [src].bitfield.zmmword
+	  || (i.types [src].bitfield.ymmword
+	      && t->opcode_modifier.broadcastonly == BROADCAST64BIT)
+	  || i.types [src].bitfield.regvec)
+	{
+	  swizzle = &op->swizzle->bits[idx].reg;
+
+	  switch (op->swizzle->type)
+	    {
+	    default:
+	      break;
+	    case register_swizzle:
+	      /* Don't allow {eh} with register swizzle on register
+		 source if it isn't the identity swizzle or static
+		 rounding is allowed.  */
+	      if (i.vec_ops.nt.eh
+		  && (swizzle->encode
+		      || !t->opcode_modifier.norounding))
+		{
+		  i.error = invalid_eh;
+		  return 1;
+		}
+
+	     /* Don't allow non-identity swizzle if the second
+		broadcast isn't allowed. */
+	      if (swizzle->encode
+		  && (t->opcode_modifier.broadcastonly
+		      == BROADCASTNOSECOND))
+		{
+		  i.error = invalid_vector_swizzle;
+		  return 1;
+		}
+
+	      break;
+	    }
+	}
+      else if (operand_type_check (i.types [src], anymem))
+	{
+	  if (t->opcode_modifier.broadcastonly
+	      && op->swizzle->type != memory_broadcast)
+	    {
+	      i.error = invalid_vector_swizzle;
+	      return 1;
+	    }
+
+	  if (t->opcode_modifier.broadcastonly == BROADCAST64BIT)
+	    {
+	      /* 64bit broadcast, {8to8}/{1to8}/{4to8}, is used on
+		 32bit element.  We need to decrement shift by 1.  */
+	      half_broadcast = 1;
+	      idx++;
+	    }
+
+	  switch (t->opcode_modifier.vectype)
+	    {
+	    case VECFP:
+	      swizzle = &op->swizzle->bits[idx].fp;
+	      break;
+	    case VECINT:
+	      swizzle = &op->swizzle->bits[idx].integer;
+	      break;
+	    default:
+	      abort ();
+	    }
+
+	  /* Check if the second broadcast is allowed. */
+	  if (t->opcode_modifier.broadcastonly == BROADCASTNOSECOND
+	      && swizzle->encode == 1)
+	    {
+	      i.error = invalid_vector_swizzle;
+	      return 1;
+	    }
+	}
+      else
+	abort ();
+
+      if (swizzle->encode == -1)
+	{
+	  i.error = invalid_vector_swizzle;
+	  return 1;
+	}
+
+      i.vec.swizzle = swizzle->encode;
+      if (half_broadcast)
+	i.vec.shift = swizzle->shift - 1;
+      else
+	i.vec.shift = swizzle->shift;
+    }
+  else
+    {
+      if (i.types [src].bitfield.zmmword
+	  || (t->opcode_modifier.broadcastonly == BROADCAST64BIT
+	      && i.types [src].bitfield.ymmword))
+	{
+	  /* Check of {eh} is allowed.  Don't allow naked {eh} on
+	     register source if static rounding is allowed.  */
+	  if (i.vec_ops.nt.eh
+	      && (t->opcode_modifier.noeh
+		  || !t->opcode_modifier.norounding))
+	    {
+	      i.error = invalid_eh;
+	      return 1;
+	    }
+
+	  if (!t->opcode_modifier.norounding)
+	    {
+	      /* Handle static rounding.  The rounding immediate
+		 operand machinery of MPSS is not ported here; only
+		 the {eh}/{nt} syntax reaches this point.  */
+	      if (i.vec_ops.nt.nt)
+		{
+		  gas_assert (i.vec_ops.nt.operand == src - 1);
+		  i.vec.swizzle = 0;
+		  return 0;
+		}
+	    }
+	}
+      else if (!i.types [src].bitfield.regvec
+	       && !operand_type_check (i.types [src], anymem))
+	abort ();
+
+      /* Set the default swizzle if needed.  */
+      if (i.vec.swizzle == -1)
+	i.vec.swizzle = 0;
+    }
+
+  return 0;
+}
+
+/* Check operands for K1OM vector load/store instructions.  */
+
+static int
+check_K1OM_VecMem (const insn_template *t)
+{
+  const struct Vec_Swizzle_Operation *op = NULL;
+  unsigned int type;
+
+  if (i.vec_ops.transform.swizzle)
+    {
+      /* Only one vector operation is allowed.  */
+      if (i.vec_ops.swizzle.swizzle)
+	return 1;
+      op = &i.vec_ops.transform;
+    }
+  else if (i.vec_ops.swizzle.swizzle)
+    op = &i.vec_ops.swizzle;
+
+  if (i.vec_ops.nt.eh && t->opcode_modifier.noeh)
+    {
+      i.error = invalid_eh;
+      return 1;
+    }
+
+  switch (t->opcode_modifier.vectype)
+    {
+    case VECFP:
+      /* Floating point.  */
+      type = 1;
+      break;
+    case VECINT:
+      /* Integer.  */
+      type = 0;
+      break;
+    default:
+      abort ();
+    }
+
+  if (op)
+    {
+      const struct Vec_Swizzle_Shift *swizzle;
+      unsigned int idx = t->opcode_modifier.vecesize + 2;
+
+      if (t->opcode_modifier.noswizzle
+	  || (t->opcode_modifier.nobroadcast
+	      && op->swizzle->type == memory_broadcast))
+	return 1;
+
+      switch (t->opcode_modifier.vecmem)
+	{
+	case VECLOAD:
+	  swizzle = &op->swizzle->bits[idx].load[type];
+	  break;
+	case VECSTORE:
+	  swizzle = &op->swizzle->bits[idx].store[type];
+	  break;
+	default:
+	  abort ();
+	}
+
+      /* No broadcast with VSIB.  */
+      if (swizzle->encode == -1
+	  || (t->opcode_modifier.vecsib
+	      && op->swizzle->type == memory_broadcast))
+	return 1;
+
+      i.vec.swizzle = swizzle->encode;
+      /* Check invalid shift.  */
+      gas_assert (swizzle->shift != -1);
+      i.vec.shift = swizzle->shift + t->opcode_modifier.vecmemshift;
+    }
+  else
+    {
+      i.vec.swizzle = 0;
+      i.vec.shift = (t->opcode_modifier.vecmemshift
+		     + t->opcode_modifier.vecesize + 2);
+    }
+
+  return 0;
+}
+
+/* Check operands for L1OM vector load/store instructions.  */
+
+static int
+check_L1OM_VecMem (const insn_template *t)
+{
+  unsigned int idx = t->opcode_modifier.vecesize;
+  int swizzle_shift, transform_shift;
+
+  if (i.vec_ops.transform.swizzle)
+    {
+      const struct Vec_Swizzle_Shift *transform;
+
+      switch (t->opcode_modifier.vecmem)
+	{
+	case VECLOAD:
+	  transform = &i.vec_ops.transform.swizzle->bits[idx].load[1];
+	  break;
+	case VECSTORE:
+	  transform = &i.vec_ops.transform.swizzle->bits[idx].store[1];
+	  break;
+	default:
+	  abort ();
+	}
+
+      if (transform->encode == -1)
+	{
+	  i.error = invalid_vector_transformation;
+	  return 1;
+	}
+
+      i.vec.transform = transform->encode;
+      /* Check invalid shift.  */
+      gas_assert (transform->shift != -1);
+      transform_shift = transform->shift;
+    }
+  else
+    transform_shift = L1OM_Vec_DefaultShifts[idx].transform;
+
+  if (i.vec_ops.swizzle.swizzle)
+    {
+      const struct Vec_Swizzle_Shift *swizzle;
+
+      if (t->opcode_modifier.noswizzle)
+	{
+	  i.error = no_vector_swizzle;
+	  return 1;
+	}
+
+      switch (t->opcode_modifier.vecmem)
+	{
+	case VECLOAD:
+	  swizzle = &i.vec_ops.swizzle.swizzle->bits[idx].load[0];
+	  break;
+	case VECSTORE:
+	  swizzle = &i.vec_ops.swizzle.swizzle->bits[idx].store[0];
+	  break;
+	default:
+	  abort ();
+	}
+
+      if (swizzle->encode == -1)
+	{
+	  i.error = invalid_vector_swizzle;
+	  return 1;
+	}
+
+      i.vec.swizzle = swizzle->encode;
+      /* Check invalid shift.  */
+      gas_assert (swizzle->shift != -1);
+      swizzle_shift = swizzle->shift;
+    }
+  else
+    {
+      /* Set the default swizzle only if there is no Imm2 operand.  */
+      if (i.vec.op_imm2 == -1)
+	i.vec.swizzle = 0;
+
+      swizzle_shift = L1OM_Vec_DefaultShifts[idx].swizzle;
+    }
+
+  /* If we have either swizzle or conversion, we can't use the default
+     Disp8 shift, which is 6, and we have to recompute it.  */
+  if (t->opcode_modifier.noswizzle)
+    i.vec.shift = transform_shift;
+  else
+    i.vec.shift = transform_shift + swizzle_shift;
+
+  return 0;
+}
+
+/* Check operands for K1OM vector instructions.  Ported from the
+   MPSS K1OM assembler.  */
+
+static int
+check_K1OM_VecOperands (const insn_template *t)
+{
+  int op;
+  int src = -1, dest = -1;
+
+  /* Without VSIB byte, we can't have a vector register for index.  */
+  if (!t->opcode_modifier.vecsib
+      && i.index_reg
+      && (i.index_reg->reg_type.bitfield.xmmword
+	  || i.index_reg->reg_type.bitfield.ymmword
+	  || i.index_reg->reg_type.bitfield.zmmword
+	  || i.index_reg->reg_type.bitfield.regvec))
+    {
+      i.error = unsupported_vector_index_register;
+      return 1;
+    }
+
+  /* For VSIB byte, we need a vector register for index and no PC
+     relative addressing is allowed.  */
+  if (t->opcode_modifier.vecsib
+      && (!i.index_reg
+	  || !((t->opcode_modifier.vecsib == VecSIB128
+		&& i.index_reg->reg_type.bitfield.xmmword)
+	       || (t->opcode_modifier.vecsib == VecSIB256
+		   && i.index_reg->reg_type.bitfield.ymmword)
+	       || i.index_reg->reg_type.bitfield.zmmword
+	       || i.index_reg->reg_type.bitfield.regvec)
+	  || (i.base_reg && i.base_reg->reg_num == RegRip)))
+    {
+      i.error = invalid_vsib_address;
+      return 1;
+    }
+
+  /* Check if vector operations are allowed.  */
+  if ((i.vec_ops.mask.mask
+       || i.vec_ops.transform.swizzle
+       || i.vec_ops.swizzle.swizzle)
+      && !t->opcode_modifier.vecop)
+    {
+      i.error = unsupported_vector_operation;
+      return 1;
+    }
+
+  /* Check {eh} and {nt}  */
+  if (i.vec_ops.nt.eh)
+    {
+      if (!t->opcode_modifier.evex)
+	{
+	  i.error = invalid_eh;
+	  return 1;
+	}
+    }
+  else if (i.vec_ops.nt.nt && !t->opcode_modifier.l1om_erex)
+    {
+      i.error = invalid_nt;
+      return 1;
+    }
+
+  /* Initialize special Imm operands to -1.  */
+  i.vec.op_imm2 = -1;
+  i.vec.op_imm3 = -1;
+
+  /* Initialize vector swizzle to -1.  */
+  i.vec.swizzle = -1;
+
+  /* For K1OM memory instructions, i.vec.shift depends on Vec64From
+     and VecMemShift.  We will compute in check_K1OM_VecMem.  For
+     L1OM memory instructions, i.vec.shift depends on swizzle and
+     conversion.  We will compute it in check_L1OM_VecMem.  For other
+     K1OM and L1OM instructions with Vec_Disp8, default memory read
+     size is 64byte and shift is 6.  We initialize i.vec.shift to 6.  */
+  if (t->opcode_modifier.vecdisp8 && !t->opcode_modifier.vecmem)
+    {
+      /* 64bit broadcast, {8to8}/{1to8}/{4to8}, is used on 32bit
+	 element.  We need to decrement shift by 1.  */
+      if (t->opcode_modifier.broadcastonly == BROADCAST64BIT)
+	{
+	  gas_assert (t->opcode_modifier.vecesize == 0);
+	  i.vec.shift = 5;
+	}
+      else
+	i.vec.shift = 6;
+    }
+  else
+    i.vec.shift = -1;
+
+  /* Check if default mask is allowed.  */
+  if (t->opcode_modifier.nodefmask
+      && (!i.vec_ops.mask.mask || i.vec_ops.mask.mask->reg_num == 0))
+    {
+      i.error = no_default_mask;
+      return 1;
+    }
+
+  /* Normal vector instructions:
+
+	 2 operands:
+	      vop s(v/m), v{k}
+	 3 operands:
+	   a. vop s(v/m), v, v{k}
+	   b. vop s(v/m), k, v{k}
+	   c. vop table, s(v/m), v{k}.
+	   d. vcvt expadj, s(v/m), k{k}
+	 4 operands:
+	      vshuf128x32 p32, p128, v/m, v{k}
+	      vcmp cmp, s(v/m), v, k{k}
+	      vcvt expadj, rc, s(v/m), k{k}
+	 5 operands:
+	      vcmpbmskpu field, cmp, s(v/m), v, k{k}
+	      vop high, low, rot, s(v/m), v{k}
+	 6 operands:
+	      vop high, low, rot, s(v/m), v, v{k}
+
+	 Memory vector instructions:
+
+	 2 operands:
+	      vop s(v/m), v/m{k}
+	 3 operands:
+	      vstorebmskd field, v, m{k}.
+       */
+
+  switch (t->operands)
+    {
+    case 1:
+      gas_assert (t->opcode_modifier.vecsib);
+      src = dest = 0;
+      break;
+
+    case 2:
+      src = 0;
+      dest = 1;
+      break;
+
+    case 3:
+      switch (i.imm_operands)
+	{
+	case 0:
+	case 1:
+	  src = i.imm_operands;
+	  break;
+	default:
+	  abort ();
+	  break;
+	}
+      dest = 2;
+      break;
+
+    case 4:
+      /* Check
+	 vshuf128x32 p32, p128, v/m, v{k}.
+	 vcmp cmp, s(v/m), v, k{k}
+       */
+      switch (i.imm_operands)
+	{
+	case 1:
+	case 2:
+	  src = i.imm_operands;
+	  break;
+	default:
+	  abort ();
+	  break;
+	}
+      dest = 3;
+      break;
+
+    case 5:
+      /* Check
+	 vcmpbmskpu field, cmp, s(v/m), v, k{k}
+	 vop high, low, rot, s(v/m), v{k}
+       */
+      switch (i.imm_operands)
+	{
+	case 2:
+	case 3:
+	  src = i.imm_operands;
+	  break;
+	default:
+	  abort ();
+	  break;
+	}
+      dest = 4;
+      break;
+
+    case 6:
+      /* Check vop high, low, rot, s(v/m), v, v{k}.  */
+      switch (i.imm_operands)
+	{
+	case 3:
+	  src = i.imm_operands;
+	  break;
+	default:
+	  abort ();
+	  break;
+	}
+      dest = 5;
+      break;
+
+    default:
+      abort ();
+      break;
+    }
+
+  gas_assert (src != -1 && dest != -1);
+
+  if (t->opcode_modifier.vecmem)
+    {
+      if (t->opcode_modifier.evex)
+	{
+	  if (check_K1OM_VecMem (t))
+	    return 1;
+	}
+      else if (check_L1OM_VecMem (t))
+	return 1;
+    }
+  else if (check_K1OM_VecNorm (t, src))
+    return 1;
+
+  /* Mask operation must be on the destination operand.  */
+  if (i.vec_ops.mask.mask
+      && i.vec_ops.mask.operand != dest)
+    {
+      i.error = mask_not_on_destination;
+      return 1;
+    }
+
+  /* NT operation must be on the memory operand.  */
+  if (i.vec_ops.nt.nt)
+    {
+      int mem = t->opcode_modifier.vecmem == VECSTORE ? dest : src;
+      if (i.vec_ops.nt.operand != mem)
+	{
+	  if (t->opcode_modifier.evex)
+	    i.error = eh_not_on_memory_operand;
+	  else
+	    i.error = nt_not_on_memory_operand;
+	  return 1;
+	}
+    }
+
+  /* Swizzle/tranform operation must be on the source operand.  */
+  if ((i.vec_ops.transform.swizzle
+       && i.vec_ops.transform.operand != src)
+      || (i.vec_ops.swizzle.swizzle
+	  && i.vec_ops.swizzle.operand != src))
+    {
+      i.error = vector_swizzle_tranformation_not_on_source;
+      return 1;
+    }
+
+  /* Check vector Disp8 operand last since it needs i.vec.shift.  */
+  if (t->opcode_modifier.vecdisp8)
+    {
+      for (op = i.operands; --op >= 0;)
+	if (operand_type_check (i.types[op], disp)
+	    && i.op[op].disps->X_op == O_constant)
+	  {
+	    offsetT value = i.op[op].disps->X_add_number;
+	    int vec_disp8_ok = fits_in_vec_disp8 (value);
+	    if (t->operand_types [op].bitfield.vec_disp8)
+	      {
+		if (vec_disp8_ok)
+		  i.types[op].bitfield.vec_disp8 = 1;
+		else
+		  {
+		    /* Vector insn can only have Vec_Disp8/Disp32 in
+		       32/64bit modes, and Vec_Disp8/Disp16 in 16bit
+		       mode.  */
+		    i.types[op].bitfield.disp8 = 0;
+		    if (flag_code != CODE_16BIT)
+		      i.types[op].bitfield.disp16 = 0;
+		  }
+	      }
+	    else if (flag_code != CODE_16BIT)
+	      {
+		/* One form of this instruction supports vector
+		   Disp8.  Try vector Disp8 if we need to use Disp32.  */
+		if (vec_disp8_ok && !fits_in_signed_byte (value))
+		  {
+		    i.error = try_vector_disp8;
+		    return 1;
+		  }
+	      }
+	  }
+    }
+
+  return 0;
+}
+
 static int
 check_VecOperands (const insn_template *t)
 {
   unsigned int op;
+
+  /* K1OM and L1OM vector instructions use the MPSS vector checks.  */
+  if (t->opcode_modifier.vecop)
+    return check_K1OM_VecOperands (t);
 
   /* Without VSIB byte, we can't have a vector register for index.  */
   if (!t->opcode_modifier.vecsib
@@ -5304,6 +6968,48 @@ check_reverse:
 	  break;
 	case invalid_register_operand:
 	  err_msg = _("invalid register operand");
+	  break;
+	case too_many_vector_swizzle:
+	  err_msg = _("too many vector swizzle");
+	  break;
+	case no_vector_swizzle:
+	  err_msg = _("no vector swizzle");
+	  break;
+	case no_vector_broadcast:
+	  err_msg = _("no vector broadcast");
+	  break;
+	case invalid_vector_swizzle:
+	  err_msg = _("invalid vector swizzle");
+	  break;
+	case eh_not_on_memory_operand:
+	  err_msg = _("{eh} not on memory operand");
+	  break;
+	case nt_not_on_memory_operand:
+	  err_msg = _("{nt} not on memory operand");
+	  break;
+	case unsupported_vector_operation:
+	  err_msg = _("unsupported vector operation");
+	  break;
+	case invalid_eh:
+	  err_msg = _("invalid {eh}");
+	  break;
+	case invalid_nt:
+	  err_msg = _("invalid {nt}");
+	  break;
+	case vector_swizzle_tranformation_not_on_source:
+	  err_msg = _("vector swizzle/tranformation not on source operand");
+	  break;
+	case try_vector_disp8:
+	  err_msg = _("operand doesn't fit in displacement; try vector displacement");
+	  break;
+	case immediate_operand_too_big:
+	  err_msg = _("immediate operand too big");
+	  break;
+	case no_static_rounding:
+	  err_msg = _("no static rounding");
+	  break;
+	case invalid_vector_transformation:
+	  err_msg = _("invalid vector transformation");
 	  break;
 	}
       as_bad (_("%s for `%s'"), err_msg,
@@ -6806,6 +8512,14 @@ build_modrm_byte (void)
 		i.rex |= REX_B;
 	    }
 	}
+      else if (i.tm.opcode_modifier.jump
+	       && i.tm.opcode_modifier.vex)
+	{
+	  /* VEX branch instructions.  */
+	  gas_assert (i.reg_operands == 1
+		      && i.types[1].bitfield.regmask);
+	  i.vex.register_specifier = i.op[1].regs;
+	}
       /* Fill in i.rm.reg or i.rm.regmem field with register operand
 	 (if any) based on i.tm.extension_opcode.  Again, we must be
 	 careful to make sure that segment/control/debug/test/MMX
@@ -6971,7 +8685,9 @@ output_branch (void)
       i.prefixes -= 1;
     }
 
-  if (i.prefixes != 0 && !intel_syntax)
+  if (i.prefixes != 0
+      && (!intel_syntax
+	  || i.tm.opcode_modifier.vex))
     as_warn (_("skipping prefixes on this instruction"));
 
   /* It's always a symbol;  End frag & setup for relax.
@@ -6979,24 +8695,44 @@ output_branch (void)
      instruction we may generate in md_convert_frag.  This is 2
      bytes for the opcode and room for the prefix and largest
      displacement.  */
-  frag_grow (prefix + 2 + 4);
-  /* Prefix and 1 opcode byte go in fr_fix.  */
-  p = frag_more (prefix + 1);
-  if (i.prefix[DATA_PREFIX] != 0)
-    *p++ = DATA_PREFIX_OPCODE;
-  if (i.prefix[SEG_PREFIX] == CS_PREFIX_OPCODE
-      || i.prefix[SEG_PREFIX] == DS_PREFIX_OPCODE)
-    *p++ = i.prefix[SEG_PREFIX];
-  if (i.prefix[REX_PREFIX] != 0)
-    *p++ = i.prefix[REX_PREFIX];
-  *p = i.tm.base_opcode;
+  if (i.tm.opcode_modifier.vex)
+    {
+      unsigned int j;
 
-  if ((unsigned char) *p == JUMP_PC_RELATIVE)
-    subtype = ENCODE_RELAX_STATE (UNCOND_JUMP, size);
-  else if (cpu_arch_flags.bitfield.cpui386)
-    subtype = ENCODE_RELAX_STATE (COND_JUMP, size);
+      /* Make room for VEX prefex + 1byte opcode + 4byte offset.  */
+      frag_grow (i.vex.length + 1 + 4);
+
+      /* Now the VEX prefix.  */
+      p = frag_more (i.vex.length + 1);
+      for (j = 0; j < i.vex.length; j++)
+	p[j] = i.vex.bytes[j];
+
+      p += j;
+      *p = i.tm.base_opcode;
+
+      subtype = ENCODE_RELAX_STATE (COND_JUMPVEX, size);
+    }
   else
-    subtype = ENCODE_RELAX_STATE (COND_JUMP86, size);
+    {
+      frag_grow (prefix + 2 + 4);
+      /* Prefix and 1 opcode byte go in fr_fix.  */
+      p = frag_more (prefix + 1);
+      if (i.prefix[DATA_PREFIX] != 0)
+	*p++ = DATA_PREFIX_OPCODE;
+      if (i.prefix[SEG_PREFIX] == CS_PREFIX_OPCODE
+	  || i.prefix[SEG_PREFIX] == DS_PREFIX_OPCODE)
+	*p++ = i.prefix[SEG_PREFIX];
+      if (i.prefix[REX_PREFIX] != 0)
+	*p++ = i.prefix[REX_PREFIX];
+      *p = i.tm.base_opcode;
+
+      if ((unsigned char) *p == JUMP_PC_RELATIVE)
+	subtype = ENCODE_RELAX_STATE (UNCOND_JUMP, size);
+      else if (cpu_arch_flags.bitfield.cpui386)
+	subtype = ENCODE_RELAX_STATE (COND_JUMP, size);
+      else
+	subtype = ENCODE_RELAX_STATE (COND_JUMP86, size);
+    }
   subtype |= code16;
 
   sym = i.op[0].disps->X_add_symbol;
@@ -8043,6 +9779,135 @@ pe_directive_secrel (int dummy ATTRIBUTE_UNUSED)
 }
 #endif
 
+/* Handle K1OM vector operations: {eh}, {nt}, swizzles and {kN}
+   write masks.  Ported from the MPSS K1OM assembler.  */
+
+static char *
+check_K1OM_VecOperations (char *op_string, char *op_end)
+{
+  const struct Vec_Swizzle *swizzle;
+  const reg_entry *mask;
+  int j;
+  const char *saved;
+  char *end_op;
+
+  while (*op_string
+	 && (op_end == NULL || op_string < op_end))
+    {
+      /* Check {eh}. */
+      if (strncasecmp (op_string, "{eh}", 4) == 0)
+	{
+	  if (i.vec_ops.nt.eh)
+	    {
+	      as_bad (_("Duplicated `%s'"), op_string);
+	      return NULL;
+	    }
+	  else if (i.vec_ops.nt.nt)
+	    {
+	      as_bad (_("Both `{nt}' and `%s' are specified"),
+		      op_string);
+	      return NULL;
+	    }
+
+	  i.vec_ops.nt.nt = 1;
+	  i.vec_ops.nt.eh = 1;
+	  i.vec_ops.nt.operand = this_operand;
+	  op_string += 4;
+	  continue;
+	}
+
+      /* Check {nt}. */
+      else if (strncasecmp (op_string, "{nt}", 4) == 0)
+	{
+	  if (i.vec_ops.nt.eh)
+	    {
+	      as_bad (_("Both `{eh}' and `%s' are specified"),
+		      op_string);
+	      return NULL;
+	    }
+	  else if (i.vec_ops.nt.nt)
+	    {
+	      as_bad (_("duplicated `%s'"), op_string);
+	      return NULL;
+	    }
+	  i.vec_ops.nt.nt = 1;
+	  i.vec_ops.nt.operand = this_operand;
+	  op_string += 4;
+	  continue;
+	}
+
+      /* Since there are at most 2 different operations, we check it
+	 twice.   */
+      swizzle = Vec_SwizzleTable;
+      for (j = ARRAY_SIZE (Vec_SwizzleTable); j; j--, swizzle++)
+	if (strncasecmp (op_string, swizzle->name, swizzle->len) == 0)
+	  {
+	    if (swizzle->type == transform_swizzle)
+	      {
+		if (i.vec_ops.transform.swizzle == NULL)
+		  {
+		    i.vec_ops.transform.swizzle = swizzle;
+		    i.vec_ops.transform.operand = this_operand;
+		  }
+		else
+		  goto duplicated;
+	      }
+	    else if (i.vec_ops.swizzle.swizzle == NULL)
+	      {
+		i.vec_ops.swizzle.swizzle = swizzle;
+		i.vec_ops.swizzle.operand = this_operand;
+	      }
+	    else
+	      {
+	duplicated:
+		as_bad (_("duplicated `%s'"), op_string);
+		return NULL;
+	      }
+	    op_string += swizzle->len;
+	    break;
+	  }
+
+      if (j)
+	continue;
+
+      /* Check mask register.  */
+      if (*op_string == '{'
+	  && (mask = parse_register (op_string + 1, &end_op)) != NULL)
+	{
+	  /* k0 can't be used for write mask.  */
+	  if (mask->reg_num == 0)
+	    {
+	      as_bad (_("`%s' can't be used for write mask"), op_string);
+	      return NULL;
+	    }
+
+	  if (i.vec_ops.mask.mask)
+	    goto duplicated;
+
+	  i.vec_ops.mask.mask = mask;
+	  i.vec_ops.mask.operand = this_operand;
+
+	  saved = op_string;
+	  op_string = end_op;
+	  if (is_space_char (*op_string))
+	    ++op_string;
+	  if (*op_string != '}')
+	    {
+	      as_bad (_("missig `}' in `%s'"), saved);
+	      return NULL;
+	    }
+	  ++op_string;
+	  continue;
+	}
+
+      /* We don't know this one.  */
+      as_bad (_("unknown vector operation: `%s'"), op_string);
+      return NULL;
+    }
+
+  return op_string;
+}
+
 /* Handle Vector operations.  */
 
 static char *
@@ -8051,6 +9916,14 @@ check_VecOperations (char *op_string, char *op_end)
   const reg_entry *mask;
   const char *saved;
   char *end_op;
+  const insn_template *tt;
+
+  /* K1OM vector instructions record their operations in i.vec_ops.
+     If any candidate template is a K1OM vector instruction, use the
+     MPSS parser.  */
+  for (tt = current_templates->start; tt != current_templates->end; tt++)
+    if (tt->opcode_modifier.vecop)
+      return check_K1OM_VecOperations (op_string, op_end);
 
   while (*op_string
 	 && (op_end == NULL || op_string < op_end))
@@ -9455,11 +11328,37 @@ md_convert_frag (bfd *abfd ATTRIBUTE_UNUSED, segT sec ATTRIBUTE_UNUSED,
 	  where_to_put_displacement = &opcode[2];
 	  break;
 
+	case ENCODE_RELAX_STATE (COND_JUMPVEX, BIG):
+	  gas_assert (opcode[-3] == 0xc4
+		       && opcode[-2] == 0xe0
+		       && (opcode[-1] & 0xc0) == 0x40);
+	  /* -1 VEX prefix + 4 displacement  */
+	  extension = 3;
+	  opcode[-3] = 0xc5;
+	  opcode[-2] = opcode[-1] | 0x80;
+	  opcode[-1] = opcode[0] + 0x10;
+	  where_to_put_displacement = &opcode[0];
+	  break;
+
 	case ENCODE_RELAX_STATE (COND_JUMP, BIG16):
 	  extension = 3;		/* 2 opcode + 2 displacement  */
 	  opcode[1] = opcode[0] + 0x10;
 	  opcode[0] = TWO_BYTE_OPCODE_ESCAPE;
 	  where_to_put_displacement = &opcode[2];
+	  break;
+
+	case ENCODE_RELAX_STATE (COND_JUMPVEX, BIG16):
+	  gas_assert (((opcode - 3)
+		       >= (unsigned char *) fragP->fr_literal)
+		       && opcode[-3] == 0xc4
+		       && opcode[-2] == 0xe0
+		       && (opcode[-1] & 0xc0) == 0x40);
+	  /* -1 VEX prefix + 2 displacement  */
+	  extension = 1;
+	  opcode[-3] = 0xc5;
+	  opcode[-2] = opcode[-1] | 0x80;
+	  opcode[-1] = opcode[0] + 0x10;
+	  where_to_put_displacement = &opcode[0];
 	  break;
 
 	case ENCODE_RELAX_STATE (COND_JUMP86, BIG16):
@@ -9791,14 +11690,19 @@ parse_real_register (char *reg_string, char **end_op)
   if (r->reg_type.bitfield.xmmword && !cpu_arch_flags.bitfield.cpuregxmm)
     return (const reg_entry *) NULL;
 
-  if (r->reg_type.bitfield.ymmword && !cpu_arch_flags.bitfield.cpuregymm)
+  /* Support YMM register source operand with K1OM vcvtdq2pd, vcvtps2pd
+     and vcvtudq2pd.  */
+  if (r->reg_type.bitfield.ymmword
+      && !cpu_arch_flags.bitfield.cpuavx
+      && !cpu_arch_flags.bitfield.cpuk1omni)
     return (const reg_entry *) NULL;
 
-  if (r->reg_type.bitfield.zmmword && !cpu_arch_flags.bitfield.cpuregzmm)
+  if (r->reg_type.bitfield.regvec && !cpu_arch_flags.bitfield.cpul1omni)
     return (const reg_entry *) NULL;
 
-  if (r->reg_type.bitfield.regmask
-      && !cpu_arch_flags.bitfield.cpuregmask)
+  if (r->reg_type.bitfield.zmmword
+      && !cpu_arch_flags.bitfield.cpuk1omni
+      && !cpu_arch_flags.bitfield.cpuregzmm)
     return (const reg_entry *) NULL;
 
   /* Don't allow fake index register unless allow_index_reg isn't 0. */
@@ -9806,9 +11710,10 @@ parse_real_register (char *reg_string, char **end_op)
       && (r->reg_num == RegEiz || r->reg_num == RegRiz))
     return (const reg_entry *) NULL;
 
-  /* Upper 16 vector register is only available with VREX in 64bit
-     mode.  */
-  if ((r->reg_flags & RegVRex))
+  /* Upper 16 vector registers: K1OM allows them via CpuK1OMNI; native
+     AVX-512 allows them via VREX in 64-bit EVEX mode.  */
+  if ((r->reg_flags & RegVRex)
+      && !cpu_arch_flags.bitfield.cpuk1omni)
     {
       if (i.vec_encoding == vex_encoding_default)
 	i.vec_encoding = vex_encoding_evex;
@@ -9819,7 +11724,7 @@ parse_real_register (char *reg_string, char **end_op)
 	return (const reg_entry *) NULL;
     }
 
-  if (((r->reg_flags & (RegRex64 | RegRex))
+  if (((r->reg_flags & (RegRex64 | RegRex | RegVRex))
        || r->reg_type.bitfield.qword)
       && (!cpu_arch_flags.bitfield.cpulm
 	  || !operand_type_equal (&r->reg_type, &control))
